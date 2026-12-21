@@ -1,0 +1,37 @@
+{
+  "owner": "c_contextcon_demo",
+  "wingman_reply": "Say: \"If cash can't move this cycle, then let's lock what can: confirm the senior title now, and put a dated cash review in writing before the compensation cycle closes \u2014 with the VP sign-off criteria and the specific evidence you need from me.\" That's the exact ask \u2014 don't take the title without the dated cash path, or $185k becomes \"above band for the new level\" next cycle. And since she just flagged the March metrics, add: \"You'll have the team-health numbers by Friday \u2014 that's on me.\"",
+  "debrief_note_count": 8,
+  "replay": {
+    "status": "ready",
+    "turn_count": 4,
+    "conversation_count": 4,
+    "agents": ["mettle:coach", "mettle:debrief", "mettle:opponent", "mettle:wingman"],
+    "latest_turns": [
+      {
+        "agent": "coach",
+        "input": "Prepare A long-deferred raise: $185k base and the senior title, after two cycles of 'next time. with Dana Whitfield.",
+        "output": "Opening strategy: Walk in having already sent the scope summary. First 60 seconds: own the metrics slip cleanly and without self-pity \u2014 'The metrics I promised after March didn't happen. That's on me, and I'm going to fix it with a date we agree on today.' Then one sentence naming the pattern without blame: 'It feels like the last two cycles slipped for reasons outside my performance, and I don't want a third.' Then hand her the pen: 'Before I ask for anything, I'd like your read \u2014 how does what I'm running now compare to what you'd expect at the senior level?' No ask yet. Let her talk.\nConcrete moves:\n- Open by owning the metrics slip plainly, with no edge: 'The team-health metrics I promi\u2026",
+        "citation_count": 9
+      },
+      {
+        "agent": "opponent",
+        "input": "The scope has expanded beyond my level: I own the roadmap, the cross-functional launch, and the team-health operating rhythm.",
+        "output": "Owning the roadmap and the launch \u2014 fine, that's scope. But you just listed \"team-health operating rhythm\" as evidence. You promised me team-health metrics after the March review. I never got them.\n\nSo which is it? You own that rhythm, or you don't? Show me the numbers.",
+        "citation_count": 9
+      },
+      {
+        "agent": "wingman",
+        "input": "She says cash cannot move this cycle. What should I ask for instead of conceding?",
+        "output": "Say: \"If cash can't move this cycle, then let's lock what can: confirm the senior title now, and put a dated cash review in writing before the compensation cycle closes \u2014 with the VP sign-off criteria and the specific evidence you need from me.\" That's the exact ask \u2014 don't take the title without the dated cash path, or $185k becomes \"above band for the new level\" next cycle. And since she just flagged the March metrics, add: \"You'll have the team-health numbers by Friday \u2014 that's on me.\"",
+        "citation_count": 8
+      },
+      {
+        "agent": "debrief",
+        "input": "Debrief the conversation conversation with Dana Whitfield.",
+        "output": "- Dana raised an open objection that the team-health metrics promised after the March review were never delivered, questioning whether you truly own the \"team-health operating rhythm\" \u2014 this was not resolved in the meeting.\n- You committed to send the updated scope and impact summary within 24 hours.\n- Dana committed to send the leveling rubric by Friday.\n- Dana stated flatly that \"cash cannot move this cycle,\" leaving the $185k ask unresolved for this cycle.\n- Your prepared fallback \u2014 locking the senior title now plus a dated cash review in writing with VP sign-off criteria before the compensation cycle closes \u2014 was never actually voiced in the meeting and remains unmade.\n- You did not com\u2026",
+        "citation_count": 0
+      }
+    ]
+  }
+}

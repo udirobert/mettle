@@ -48,6 +48,37 @@ Example: the Wingman is asked, “She says cash cannot move this cycle. What sho
 6. **Replay:** open **Shared memory — show your work** in the UI, then **Replay traced decisions**. The input, reasoning, output, agent identity, citations, and artifact hashes are visible without reading raw logs.
 7. **Audit:** Debrief writes a hash-verified report plus a cross-agent audit artifact summarizing agents, traced turns, memories, artifacts, citations, and retrieval quality.
 
+## Clean cross-agent demo episode
+
+The judge-facing `/contextcon` page is backed by a dedicated synthetic demo datapack: `4d45f6a2-7780-4b11-86d2-ecca57b23acf`. This is the same isolated synthetic datapack family used for benchmark measurement; unrelated synthetic counterpart memories are intentionally present as noise, while exact owner/counterpart metadata controls what Mettle promotes into prompts. Ordinary product users still use per-owner datapacks. The demo owner alone can be pinned to this public fixture with `METTLE_CONTEXTCON_DATAPACK_ID`, avoiding a deployment-wide shared datapack.
+
+The canonical episode was seeded and then run through the public backend API, not through a special judge-only graph path:
+
+1. `backend/scripts/contextcon_seed_demo.py` wrote six Dana memory facts, sixteen unrelated noise memories, the two self-learning tactic memories, and indexed `negotiation-playbook.md` plus `live-tactics.md`.
+2. `backend/scripts/contextcon_demo_episode.py` ran Coach → Opponent → Wingman → Debrief for the fixed Dana Whitfield scenario.
+3. `/meko/replay` reconstructed **4 turns across 4 agent conversations**, with agents `mettle:coach`, `mettle:debrief`, `mettle:opponent`, and `mettle:wingman`.
+4. Coach and Debrief produced hash-addressed artifacts; the Coach artifact readback was SHA-256 verified locally.
+5. A judge clicking **Run Wingman decision** appends another real Wingman turn. The page automatically refreshes replay after the decision so the new output can be inspected without a separate manual step.
+
+Evidence files:
+
+- episode summary: `docs/contextcon-demo-episode/summary.json`
+- replay payload: `docs/contextcon-demo-episode/replay.json`
+- seed/idempotency output: `docs/contextcon-demo-episode/seed.json`
+- artifact verification summary: `docs/contextcon-demo-episode/artifact-verification.json`
+
+Reproduce against a configured backend:
+
+```bash
+cd backend
+uv run python scripts/contextcon_seed_demo.py \
+  --owner c_contextcon_demo \
+  --datapack-id 4d45f6a2-7780-4b11-86d2-ecca57b23acf
+uv run python scripts/contextcon_demo_episode.py \
+  --base-url http://127.0.0.1:8123 \
+  --owner c_contextcon_demo
+```
+
 ## Token-efficiency evidence
 
 Final live benchmark: **10 baseline runs and 10 Meko runs**, four agents per run, same frozen input set, live Meko Cloud, live Fireworks `glm-5p3`, provider-reported usage, temperature 0.
@@ -127,6 +158,7 @@ Mettle existed before ContextCon as a conversation-agent product. The ContextCon
 ## Operational notes for judges
 
 - Live product: `https://mettle-xi.vercel.app`
+- Judge evidence page: `https://mettle-xi.vercel.app/contextcon`
 - Backend currently expected at `https://ungethe--mettle-agent.modal.run`
 - Backend endpoints: `/meko/status`, `/meko/replay`, `/meko/artifact`
 - UI evidence panel: **Shared memory — show your work** in Coach/Rehearse/Debrief flows

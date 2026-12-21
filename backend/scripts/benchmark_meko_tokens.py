@@ -1002,7 +1002,9 @@ def seed_datapack(
         "noise_write_count": noise_write_count,
         "memory_fixture_count": len(written)
         + sum(len(facts) for facts in grouped_noise.values()),
-        "conversation_seed_count": min(len(corpus.conversation_turns), 12),
+        "conversation_seed_count": min(len(corpus.conversation_turns), 12)
+        if seed_conversations
+        else 0,
     }
 
 

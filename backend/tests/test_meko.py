@@ -204,6 +204,29 @@ class MekoConfigTests(unittest.TestCase):
         ):
             self.assertEqual(meko._config().get("METTLE_MEKO_SHARED_DEMO"), "1")
 
+    def test_contextcon_demo_datapack_override_does_not_share_other_owners(self):
+        cfg = {
+            "MEKO_API_KEY": "k",
+            "METTLE_CONTEXTCON_DATAPACK_ID": "dp-contextcon-clean",
+        }
+        fake = FakeMekoClient()
+        with patch.object(meko, "_config", return_value=cfg):
+            self.assertEqual(
+                meko._datapack(fake, "c_contextcon_demo"), "dp-contextcon-clean"
+            )
+            self.assertEqual(meko._datapack(fake, "c_alice"), "dp-owner")
+
+    def test_config_reads_contextcon_demo_datapack_environment_flag(self):
+        with patch.dict(
+            os.environ,
+            {"METTLE_CONTEXTCON_DATAPACK_ID": "dp-contextcon-clean"},
+            clear=True,
+        ):
+            self.assertEqual(
+                meko._config().get("METTLE_CONTEXTCON_DATAPACK_ID"),
+                "dp-contextcon-clean",
+            )
+
     def test_disabled_without_key_is_fail_open(self):
         with patch.object(meko, "_config", return_value={}):
             snapshot = meko.recall("anything", state(), role="coach")

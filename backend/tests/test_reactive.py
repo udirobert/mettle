@@ -79,6 +79,23 @@ class ReactiveFallbackTests(unittest.TestCase):
         self.assertIn("dpi", reply.lower())
         self.assertNotEqual(reply, FALLBACK_REPLY)
 
+    def test_cash_constraint_fallback_uses_recalled_title_and_vp_path(self):
+        state = {
+            **LP_STATE,
+            "open_reactive_query": "She says cash cannot move this cycle. What should I ask for instead?",
+        }
+        snapshot = {
+            "memories": [
+                {
+                    "text": "When cash cannot move this cycle, the senior title can move faster; preserve a dated cash review with VP sign-off criteria."
+                }
+            ]
+        }
+        reply = _build_fallback_reply(state, snapshot)
+        self.assertIn("senior title now", reply)
+        self.assertIn("dated cash review", reply)
+        self.assertIn("VP sign-off", reply)
+
     def test_fallback_matches_fee_concern(self):
         state = {
             **LP_STATE,

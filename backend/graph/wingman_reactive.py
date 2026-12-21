@@ -138,7 +138,9 @@ def _format_transcript_context(transcript: list, max_turns: int = 4) -> str:
     return "\n".join(lines)
 
 
-def _build_fallback_reply(state: ConversationState) -> str:
+def _build_fallback_reply(
+    state: ConversationState, snapshot: dict | None = None
+) -> str:
     """Produce a deterministic reply that references the actual query and concerns."""
     query = (state.get("open_reactive_query") or "").lower()
     profile = state.get("counterpart_profile", {})
@@ -148,6 +150,27 @@ def _build_fallback_reply(state: ConversationState) -> str:
 
     if not query:
         return FALLBACK_REPLY
+
+    recalled_text = " ".join(
+        str(item.get("text") or "")
+        for key in ("memories", "knowledge", "conversation_hits")
+        for item in ((snapshot or {}).get(key) or [])
+    ).lower()
+    cash_blocked = "cash" in query and any(
+        phrase in query
+        for phrase in ("cannot move", "can't move", "not move", "no cash")
+    )
+    if (
+        cash_blocked
+        and "title" in recalled_text
+        and "vp" in recalled_text
+        and any(term in recalled_text for term in ("dated", "review", "sign-off"))
+    ):
+        return (
+            'Ask: "Can we confirm the senior title now and put a dated cash review '
+            'with VP sign-off criteria in writing before the compensation cycle closes?" '
+            "The title can move faster than cash; do not concede the dated cash path."
+        )
 
     # Match the query to the most relevant concern and give tactical advice
     query_words = _extract_keywords(query)
@@ -198,7 +221,7 @@ def answer_reactive_query(state: ConversationState) -> dict:
     usage = {"input_tokens": 0, "output_tokens": 0}
     llm = get_llm(max_tokens=250)
     if llm is None:
-        reply = _build_fallback_reply(state)
+        reply = _build_fallback_reply(state, snapshot)
     else:
         profile = state.get("counterpart_profile", {})
         analysis = state.get("coach_analysis", {})
@@ -229,10 +252,10 @@ def answer_reactive_query(state: ConversationState) -> dict:
             reply = (
                 response.content.strip()
                 if response.content
-                else _build_fallback_reply(state)
+                else _build_fallback_reply(state, snapshot)
             )
         except Exception:
-            reply = _build_fallback_reply(state)
+            reply = _build_fallback_reply(state, snapshot)
 
     publish_reply(reply)
 

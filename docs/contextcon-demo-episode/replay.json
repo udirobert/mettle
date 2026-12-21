@@ -1,0 +1,125 @@
+{
+  "status": "ready",
+  "datapack_id": "4d45f6a2-7780-4b11-86d2-ecca57b23acf",
+  "owner_id": "c_contextcon_demo",
+  "scenario_id": "salary-review",
+  "counterpart_key": "dana-whitfield--meridianlabs",
+  "agents": ["mettle:coach", "mettle:debrief", "mettle:opponent", "mettle:wingman"],
+  "conversation_count": 4,
+  "turn_count": 4,
+  "turns": [
+    {
+      "ts": "2026-12-21 17:41:50.385000+00:00",
+      "agent": "coach",
+      "agent_id": "mettle:coach",
+      "conversation_id": "02deab556a3bedef58def93b5c9a085f",
+      "message_id": "4fa3abddbfd89746c7cbfd01a33c0bce",
+      "scenario_id": "salary-review",
+      "input": "Prepare A long-deferred raise: $185k base and the senior title, after two cycles of 'next time. with Dana Whitfield.",
+      "output": "Opening strategy: Walk in having already sent the scope summary. First 60 seconds: own the metrics slip cleanly and without self-pity — 'The metrics I promised after March didn't happen. That's on me, and I'm going to fix it with a date we agree on today.' Then one sentence naming the pattern without blame: 'It feels like the last two cycles slipped for reasons outside my performance, and I don't want a third.' Then hand her the pen: 'Before I ask for anything, I'd like your read — how does what I'm running now compare to what you'd expect at the senior level?' No ask yet. Let her talk.\nConcrete moves:\n- Open by owning the metrics slip plainly, with no edge: 'The team-health metrics I promi…",
+      "reasoning": "The council weighed the scenario, approved evidence, and 9 recalled shared-context item(s). The brief preserves agreement and disagreement rather than flattening them into one generic answer.",
+      "plan": [
+        "Recall shared context before composing the council prompt.",
+        "Run the adversarial perspectives and synthesize their disagreements.",
+        "Store the resulting brief as a hash-verified Meko artifact."
+      ],
+      "citation_ids": [
+        "65fe5275-a43b-4dfd-a1a3-439ef7b7e211",
+        "122b4e3e-0de7-4cf2-809a-4163ca66591c",
+        "7af484fb-09af-4a23-99fb-d56ef07575ab",
+        "febb5735-90c8-4432-8736-c324ffe050f4",
+        "f59e8c1c-f9e7-4042-a554-25a3dbaa206b",
+        "d7d395f7-28e7-4d51-8126-5e9390c7500a",
+        "a7a9cf3e-0859-5651-a8cb-2bb349fb73ca",
+        "f2ebb9b0-5d7b-56f1-8658-5571ff095e1d",
+        "135fb91c-0edb-53da-89ae-3fb67fa33a31"
+      ],
+      "artifact_hash": "e6446916a53fef4894014d9745c28642f78461c86ea70b23265d2756f4de60fa",
+      "memory_ids": []
+    },
+    {
+      "ts": "2026-12-21 17:41:54.634000+00:00",
+      "agent": "opponent",
+      "agent_id": "mettle:opponent",
+      "conversation_id": "8e58b731ab10da3f2efdf5982fe77d66",
+      "message_id": "29dfde316142a9a44462a5dac0c1ef17",
+      "scenario_id": "salary-review",
+      "input": "The scope has expanded beyond my level: I own the roadmap, the cross-functional launch, and the team-health operating rhythm.",
+      "output": "Owning the roadmap and the launch — fine, that's scope. But you just listed \"team-health operating rhythm\" as evidence. You promised me team-health metrics after the March review. I never got them.\n\nSo which is it? You own that rhythm, or you don't? Show me the numbers.",
+      "reasoning": "Stayed in character as Dana Whitfield, pressing unresolved concerns rather than coaching the user; 13 shared-context item(s) were available to condition the persona.",
+      "plan": [
+        "Read the latest rehearsal turn and recent transcript.",
+        "Respond as the actual counterpart rather than a friendly sparring partner.",
+        "Preserve the turn so Debrief and later sessions inherit what happened."
+      ],
+      "citation_ids": [
+        "65fe5275-a43b-4dfd-a1a3-439ef7b7e211",
+        "f59e8c1c-f9e7-4042-a554-25a3dbaa206b",
+        "febb5735-90c8-4432-8736-c324ffe050f4",
+        "7af484fb-09af-4a23-99fb-d56ef07575ab",
+        "122b4e3e-0de7-4cf2-809a-4163ca66591c",
+        "d7d395f7-28e7-4d51-8126-5e9390c7500a",
+        "a7a9cf3e-0859-5651-a8cb-2bb349fb73ca",
+        "f2ebb9b0-5d7b-56f1-8658-5571ff095e1d",
+        "75d2c082-d3df-5550-b80b-87f9dfc79176"
+      ],
+      "artifact_hash": null,
+      "memory_ids": []
+    },
+    {
+      "ts": "2026-12-21 17:41:58.697000+00:00",
+      "agent": "wingman",
+      "agent_id": "mettle:wingman",
+      "conversation_id": "3e3c76756d93afae02f17a5572e01793",
+      "message_id": "0906287c618a5f8ecebc96a7191d74a9",
+      "scenario_id": "salary-review",
+      "input": "She says cash cannot move this cycle. What should I ask for instead of conceding?",
+      "output": "Say: \"If cash can't move this cycle, then let's lock what can: confirm the senior title now, and put a dated cash review in writing before the compensation cycle closes — with the VP sign-off criteria and the specific evidence you need from me.\" That's the exact ask — don't take the title without the dated cash path, or $185k becomes \"above band for the new level\" next cycle. And since she just flagged the March metrics, add: \"You'll have the team-health numbers by Friday — that's on me.\"",
+      "reasoning": "Answered the immediate question with a say-out-loud response, using 8 selectively recalled shared-context item(s) instead of replaying the whole history.",
+      "plan": [
+        "Recall only memory relevant to the urgent question.",
+        "Ground the answer in the current transcript and counterpart concerns.",
+        "Keep the response short enough to use mid-conversation."
+      ],
+      "citation_ids": [
+        "7af484fb-09af-4a23-99fb-d56ef07575ab",
+        "65fe5275-a43b-4dfd-a1a3-439ef7b7e211",
+        "122b4e3e-0de7-4cf2-809a-4163ca66591c",
+        "f59e8c1c-f9e7-4042-a554-25a3dbaa206b",
+        "febb5735-90c8-4432-8736-c324ffe050f4",
+        "d7d395f7-28e7-4d51-8126-5e9390c7500a",
+        "75d2c082-d3df-5550-b80b-87f9dfc79176",
+        "e135cb81-2ee2-5fa9-9b25-64c90b477869"
+      ],
+      "artifact_hash": null,
+      "memory_ids": []
+    },
+    {
+      "ts": "2026-12-21 17:42:03.493000+00:00",
+      "agent": "debrief",
+      "agent_id": "mettle:debrief",
+      "conversation_id": "59bc8e542759296447f06e5b0e88bde8",
+      "message_id": "c22e4afd8d18f2128545377e9e476256",
+      "scenario_id": "salary-review",
+      "input": "Debrief the conversation conversation with Dana Whitfield.",
+      "output": "- Dana raised an open objection that the team-health metrics promised after the March review were never delivered, questioning whether you truly own the \"team-health operating rhythm\" — this was not resolved in the meeting.\n- You committed to send the updated scope and impact summary within 24 hours.\n- Dana committed to send the leveling rubric by Friday.\n- Dana stated flatly that \"cash cannot move this cycle,\" leaving the $185k ask unresolved for this cycle.\n- Your prepared fallback — locking the senior title now plus a dated cash review in writing with VP sign-off criteria before the compensation cycle closes — was never actually voiced in the meeting and remains unmade.\n- You did not com…",
+      "reasoning": "The debrief separated open lessons from commitments and kept only 2 commitment(s) backed by verbatim transcript quotes. Those verified outcomes are what later agents may treat as durable memory.",
+      "plan": [
+        "Extract commitments, objections, and next actions from the transcript.",
+        "Verify every commitment-shaped note against a verbatim quote.",
+        "Write verified outcomes and the debrief report into shared memory."
+      ],
+      "citation_ids": [],
+      "artifact_hash": "6affe81b50be3d68eab1f2e7f13e757e00cf7fdaba1d5195f9246fa55657a335",
+      "memory_ids": [
+        "51bd85fe-cd2f-486e-a32a-4875d3158819",
+        "b70b8830-3a02-40cb-aa54-cae3d86d38a9",
+        "b0a144e1-3f07-489a-bfe8-8e85f9340706",
+        "fcaed01f-8e99-4822-8ddc-5a7835ad468b",
+        "020c0888-113f-44b8-a6f2-388ba8cc332e",
+        "561fc49f-53c0-4d3a-9657-14e6aba7f040",
+        "2f8184bf-df8d-4936-98ea-28e6bebd9edf"
+      ]
+    }
+  ]
+}

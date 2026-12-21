@@ -1,0 +1,64 @@
+{
+  "datapack_id": "4d45f6a2-7780-4b11-86d2-ecca57b23acf",
+  "owner": "c_contextcon_demo",
+  "base_seed": {
+    "datapack_id": "4d45f6a2-7780-4b11-86d2-ecca57b23acf",
+    "memory_write_count": 0,
+    "counterpart_memory_write_count": 0,
+    "noise_write_count": 0,
+    "memory_fixture_count": 22,
+    "conversation_seed_count": 0
+  },
+  "supplemental_memory_rows": [
+    {
+      "id": "65fe5275-a43b-4dfd-a1a3-439ef7b7e211",
+      "conversation_id": "59bc8e542759296447f06e5b0e88bde8",
+      "datapack": "4d45f6a2-7780-4b11-86d2-ecca57b23acf",
+      "existing": true
+    },
+    {
+      "id": "7af484fb-09af-4a23-99fb-d56ef07575ab",
+      "conversation_id": "59bc8e542759296447f06e5b0e88bde8",
+      "datapack": "4d45f6a2-7780-4b11-86d2-ecca57b23acf",
+      "existing": true
+    }
+  ],
+  "documents": [
+    {
+      "key": "ee4c1651-1233-40b4-ad79-c59bcd9685ec/4d45f6a2-7780-4b11-86d2-ecca57b23acf/292a2d08746e045a699665d9631f6e800ad0a655535903ff6999ee72109ef61d/negotiation-playbook.md",
+      "index_name": "datapacks.knowledge_bases",
+      "source_uri": "s3://meko-kb-uploads-launch-1/ee4c1651-1233-40b4-ad79-c59bcd9685ec/4d45f6a2-7780-4b11-86d2-ecca57b23acf/",
+      "document_name": "ee4c1651-1233-40b4-ad79-c59bcd9685ec/4d45f6a2-7780-4b11-86d2-ecca57b23acf/292a2d08746e045a699665d9631f6e800ad0a655535903ff6999ee72109ef61d/negotiation-playbook.md",
+      "document_status": "COMPLETED",
+      "chunks_processed": 9,
+      "document": {
+        "chunks_processed": 9,
+        "uploaded_at": "2026-12-21T17:40:24Z",
+        "size_bytes": 3845,
+        "status": "COMPLETED"
+      },
+      "document_key": "ee4c1651-1233-40b4-ad79-c59bcd9685ec/4d45f6a2-7780-4b11-86d2-ecca57b23acf/292a2d08746e045a699665d9631f6e800ad0a655535903ff6999ee72109ef61d/negotiation-playbook.md",
+      "filename": "negotiation-playbook.md",
+      "state": "completed",
+      "message": "The file is indexed and searchable."
+    },
+    {
+      "key": "ee4c1651-1233-40b4-ad79-c59bcd9685ec/4d45f6a2-7780-4b11-86d2-ecca57b23acf/e90ac8992d0666649fd0d6b9660eaa3290db499c0f11d8ed3f01fb45117dabfd/live-tactics.md",
+      "index_name": "datapacks.knowledge_bases",
+      "source_uri": "s3://meko-kb-uploads-launch-1/ee4c1651-1233-40b4-ad79-c59bcd9685ec/4d45f6a2-7780-4b11-86d2-ecca57b23acf/",
+      "document_name": "ee4c1651-1233-40b4-ad79-c59bcd9685ec/4d45f6a2-7780-4b11-86d2-ecca57b23acf/e90ac8992d0666649fd0d6b9660eaa3290db499c0f11d8ed3f01fb45117dabfd/live-tactics.md",
+      "document_status": "COMPLETED",
+      "chunks_processed": 4,
+      "document": {
+        "chunks_processed": 4,
+        "uploaded_at": "2026-12-21T17:40:27Z",
+        "size_bytes": 1389,
+        "status": "COMPLETED"
+      },
+      "document_key": "ee4c1651-1233-40b4-ad79-c59bcd9685ec/4d45f6a2-7780-4b11-86d2-ecca57b23acf/e90ac8992d0666649fd0d6b9660eaa3290db499c0f11d8ed3f01fb45117dabfd/live-tactics.md",
+      "filename": "live-tactics.md",
+      "state": "completed",
+      "message": "The file is indexed and searchable."
+    }
+  ]
+}

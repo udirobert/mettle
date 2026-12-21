@@ -63,7 +63,12 @@ def _config() -> dict[str, str]:
             k: v
             for k, v in os.environ.items()
             if (k.startswith("MEKO_") and not pytest_hermetic)
-            or k in {"METTLE_MEKO", "METTLE_MEKO_SHARED_DEMO"}
+            or k
+            in {
+                "METTLE_MEKO",
+                "METTLE_MEKO_SHARED_DEMO",
+                "METTLE_CONTEXTCON_DATAPACK_ID",
+            }
         },
     }
     return merged
@@ -332,7 +337,12 @@ def _datapack_name(owner: str | None = None) -> str:
 
 
 def _datapack(client: MekoClient, owner: str | None = None) -> str:
-    configured = (_config().get("MEKO_DATAPACK_ID") or "").strip()
+    cfg = _config()
+    if owner == "c_contextcon_demo":
+        demo_configured = (cfg.get("METTLE_CONTEXTCON_DATAPACK_ID") or "").strip()
+        if demo_configured:
+            return demo_configured
+    configured = (cfg.get("MEKO_DATAPACK_ID") or "").strip()
     if configured:
         return configured
     name = _datapack_name(owner)
