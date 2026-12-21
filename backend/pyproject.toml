@@ -23,6 +23,7 @@ dependencies = [
   "exa-py>=2.25.0",
   "agentmail>=2.0.8",
   "solari-browser>=0.1.2",
+  "httpx>=0.28,<1",
 ]
 
 [dependency-groups]

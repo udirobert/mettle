@@ -8,7 +8,11 @@ persona-conditioned response when no API key is configured.
 
 from __future__ import annotations
 
+import os
+
 from langchain_core.messages import HumanMessage, SystemMessage
+
+from context import meko
 
 from .llm import get_llm
 from .state import ConversationState
@@ -116,6 +120,29 @@ def run_opponent(state: ConversationState) -> dict:
     concerns = profile.get("concerns", [])
     first_name = _first_name(counterpart_name)
 
+    recall_state = dict(state)
+    recalled = meko.recall(
+        meko.context_query_for_state(
+            recall_state,
+            f"Opponent rehearsal response to the user's latest turn: {last_turn[:160]}",
+        ),
+        recall_state,
+        role="opponent",
+        limit=6,
+    )
+    snapshot = (
+        recalled
+        if recalled.get("status") == "ready"
+        else (state.get("meko_snapshot") or recalled)
+    )
+    citation_ids = [
+        item.get("id")
+        for key in ("memories", "knowledge", "conversation_hits")
+        for item in (snapshot.get(key) or [])
+        if item.get("id")
+    ]
+
+    usage = {"input_tokens": 0, "output_tokens": 0}
     llm = get_llm(max_tokens=250)
     if llm is None:
         response_text = _build_fallback_response(state)
@@ -133,6 +160,9 @@ def run_opponent(state: ConversationState) -> dict:
             transcript_history=_format_transcript_history(transcript[:-1]),
             first_name=first_name,
         )
+        shared_context = meko.format_snapshot_for_prompt(snapshot, limit=6)
+        if shared_context:
+            user_message = f"{user_message}\n\n{shared_context}"
         try:
             response = llm.invoke(
                 [
@@ -140,6 +170,11 @@ def run_opponent(state: ConversationState) -> dict:
                     HumanMessage(content=user_message),
                 ]
             )
+            response_usage = getattr(response, "usage_metadata", None) or {}
+            usage = {
+                "input_tokens": int(response_usage.get("input_tokens") or 0),
+                "output_tokens": int(response_usage.get("output_tokens") or 0),
+            }
             response_text = (
                 response.content.strip()
                 if response.content
@@ -155,7 +190,56 @@ def run_opponent(state: ConversationState) -> dict:
         "text": response_text,
         "timestamp": datetime.now(UTC).isoformat(),
     }
-    return {
+
+    citation_count = sum(
+        len(snapshot.get(key) or [])
+        for key in ("memories", "knowledge", "conversation_hits")
+    )
+    turn = meko.record_turn(
+        "opponent",
+        state,
+        input_text=last_turn,
+        output_text=response_text,
+        reasoning=(
+            f"Stayed in character as {counterpart_name}, pressing unresolved concerns "
+            f"rather than coaching the user; {citation_count} shared-context item(s) "
+            "were available to condition the persona."
+        ),
+        plan=[
+            "Read the latest rehearsal turn and recent transcript.",
+            "Respond as the actual counterpart rather than a friendly sparring partner.",
+            "Preserve the turn so Debrief and later sessions inherit what happened.",
+        ],
+        metadata={
+            "turn_index": len(transcript) - 1,
+            "source_event": state.get("conversation_source"),
+            "citation_ids": citation_ids[:12],
+        },
+    )
+    if usage["input_tokens"] or usage["output_tokens"]:
+        meko.track_token_usage(
+            "opponent",
+            state,
+            name="Opponent rehearsal turn",
+            input_tokens=usage["input_tokens"],
+            output_tokens=usage["output_tokens"],
+            model=os.environ.get("OPENAI_MODEL"),
+        )
+
+    update = {
         "phase": "rehearsal",
         "transcript": [*transcript, counterpart_turn],
+        "meko_snapshot": snapshot,
     }
+    if turn:
+        update["meko_events"] = meko.append_event(
+            state,
+            meko.evidence_event(
+                "opponent",
+                "trace",
+                "Traced the counterpart response and carried it into shared conversation context.",
+                snapshot=snapshot,
+                conversation_id=turn.get("conversation_id"),
+            ),
+        )
+    return update

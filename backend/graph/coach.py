@@ -12,7 +12,12 @@ because the LLM is unavailable.
 
 from __future__ import annotations
 
+import json
+import os
+
 from langchain_core.messages import HumanMessage, SystemMessage
+
+from context import meko
 
 from .context import format_evidence_for_coach
 from .llm import get_llm
@@ -418,15 +423,29 @@ def _build_scenario_context(
     )
 
 
+def _usage_totals(responses: list) -> dict[str, int]:
+    """Sum provider usage metadata where the model adapter exposes it."""
+    totals = {"input_tokens": 0, "output_tokens": 0}
+    for response in responses:
+        usage = getattr(response, "usage_metadata", None) or {}
+        totals["input_tokens"] += int(usage.get("input_tokens") or 0)
+        totals["output_tokens"] += int(usage.get("output_tokens") or 0)
+    return totals
+
+
 def _run_perspectives(
     llm,
     scenario_context: str,
     counterpart_name: str,
-) -> list[PerspectiveResult]:
+    counterpart_role: str = "",
+) -> tuple[list[PerspectiveResult], dict[str, int]]:
     """Run all three perspectives in parallel via llm.batch()."""
     message_sets = []
     for name, system_prompt in PERSPECTIVE_CONFIG:
-        prompt = system_prompt.format(counterpart_name=counterpart_name)
+        prompt = system_prompt.format(
+            counterpart_name=counterpart_name,
+            counterpart_role=counterpart_role,
+        )
         message_sets.append(
             [
                 SystemMessage(content=prompt),
@@ -440,23 +459,31 @@ def _run_perspectives(
         text = response.content.strip() if response.content else ""
         if text:
             perspectives.append({"name": name, "analysis": text})
-    return perspectives
+    return perspectives, _usage_totals(results)
 
 
-def _synthesize(llm, perspectives: list[PerspectiveResult]) -> CoachAnalysis:
+def _synthesize(
+    llm, perspectives: list[PerspectiveResult]
+) -> tuple[CoachAnalysis, dict[str, int]]:
     """Merge perspectives into structured CoachAnalysis via LLM synthesis."""
     perspective_text = "\n\n---\n\n".join(
         f"## {p['name'].upper()}\n\n{p['analysis']}" for p in perspectives
     )
 
-    structured_llm = llm.with_structured_output(CoachAnalysis)
+    structured_llm = llm.with_structured_output(CoachAnalysis, include_raw=True)
     result = structured_llm.invoke(
         [
             SystemMessage(content=SYNTHESIS_PROMPT),
             HumanMessage(content=perspective_text),
         ]
     )
-    return result  # type: ignore[return-value]
+    if isinstance(result, dict) and "parsed" in result:
+        parsed = result.get("parsed")
+        raw = result.get("raw")
+    else:
+        parsed = result
+        raw = None
+    return parsed, _usage_totals([raw] if raw is not None else [])  # type: ignore[return-value]
 
 
 def _ground_fallback_in_evidence(
@@ -501,22 +528,49 @@ def run_coach_perspectives(state: ConversationState) -> dict:
     """Stage 1: load scenario and land the three adversarial perspectives.
 
     Writes a partial coach_analysis so the UI can stage the council before
-    synthesis arrives.
+    synthesis arrives. Before the council runs, Coach recalls what Scout,
+    prior rehearsals, and earlier debriefs already learned through Meko.
     """
     scenario = scenario_for_state(state)
     weak_points = state.get("user_weak_points") or scenario["user_weak_points"]
     context_brief = state.get("context_brief")
+    recall_state = {**state, **scenario}
+
+    snapshot = meko.recall(
+        meko.context_query_for_state(recall_state, "Coach preparation"),
+        recall_state,
+        role="coach",
+    )
+    shared_context = meko.format_snapshot_for_prompt(snapshot)
 
     llm = get_llm(max_tokens=400)
     profile = scenario["counterpart_profile"]
 
     perspectives: list[PerspectiveResult] = []
+    usage = {"input_tokens": 0, "output_tokens": 0}
     if llm is not None:
         scenario_context = _build_scenario_context(scenario, weak_points, context_brief)
+        if shared_context:
+            scenario_context = f"{scenario_context}\n\n{shared_context}"
         try:
-            perspectives = _run_perspectives(llm, scenario_context, profile["name"])
+            perspectives, usage = _run_perspectives(
+                llm,
+                scenario_context,
+                profile["name"],
+                str(profile.get("role") or ""),
+            )
         except Exception:
             perspectives = []
+
+    if usage["input_tokens"] or usage["output_tokens"]:
+        meko.track_token_usage(
+            "coach",
+            recall_state,
+            name="Coach council perspectives",
+            input_tokens=usage["input_tokens"],
+            output_tokens=usage["output_tokens"],
+            model=os.environ.get("OPENAI_MODEL"),
+        )
 
     fallback_analysis = _fallback_analysis_for_scenario(scenario)
     if not perspectives:
@@ -526,12 +580,122 @@ def run_coach_perspectives(state: ConversationState) -> dict:
             ]
         )
 
-    return {
+    update = {
         **scenario,
         "phase": "prep",
         "user_weak_points": weak_points,
         "coach_stage": "perspectives",
         "coach_analysis": _empty_partial_analysis(perspectives),
+        "meko_snapshot": snapshot,
+    }
+    if snapshot.get("status") != "disabled":
+        count = (
+            len(snapshot.get("memories") or [])
+            + len(snapshot.get("knowledge") or [])
+            + len(snapshot.get("conversation_hits") or [])
+        )
+        detail = (
+            f"Recalled {count} shared-context item(s) before the council."
+            if snapshot.get("status") == "ready"
+            else "Shared-context recall degraded; the council used local state only."
+        )
+        update["meko_events"] = meko.append_event(
+            state,
+            meko.evidence_event("coach", "recall", detail, snapshot=snapshot),
+        )
+    return update
+
+
+def _record_coach_decision(
+    state: ConversationState,
+    analysis: CoachAnalysis,
+    *,
+    usage: dict[str, int] | None = None,
+) -> dict:
+    """Write the coach brief as a Meko artifact and trace the decision turn."""
+    if not meko.enabled():
+        return {}
+    snapshot = state.get("meko_snapshot") or {}
+    citations = [
+        item.get("id")
+        for key in ("memories", "knowledge", "conversation_hits")
+        for item in (snapshot.get(key) or [])
+        if item.get("id")
+    ]
+    payload = {
+        "schema": "mettle.coach_brief.v1",
+        "scenario_id": state.get("scenario_id"),
+        "stakes": state.get("stakes"),
+        "counterpart": state.get("counterpart_profile"),
+        "coach_analysis": analysis,
+        "meko_recall": snapshot,
+    }
+    artifact = meko.put_artifact(
+        "coach",
+        state,
+        filename=f"coach-brief-{meko.scenario_key_for_state(state)}.json",
+        content=json.dumps(payload, indent=2, sort_keys=True).encode(),
+        content_type="application/json",
+    )
+    output = "\n".join(
+        [
+            f"Opening strategy: {analysis.get('opening_strategy', '')}",
+            "Concrete moves:",
+            *[f"- {move}" for move in (analysis.get("concrete_moves") or [])[:4]],
+        ]
+    ).strip()
+    turn = meko.record_turn(
+        "coach",
+        state,
+        input_text=(
+            f"Prepare {state.get('stakes') or 'this conversation'} with "
+            f"{(state.get('counterpart_profile') or {}).get('name') or 'the counterpart'}."
+        ),
+        output_text=output or "Coach brief prepared.",
+        reasoning=(
+            "The council weighed the scenario, approved evidence, and "
+            f"{len(citations)} recalled shared-context item(s). The brief preserves "
+            "agreement and disagreement rather than flattening them into one generic answer."
+        ),
+        plan=[
+            "Recall shared context before composing the council prompt.",
+            "Run the adversarial perspectives and synthesize their disagreements.",
+            "Store the resulting brief as a hash-verified Meko artifact.",
+        ],
+        metadata={
+            "citation_ids": citations[:12],
+            "artifact_hash": (artifact or {}).get("content_hash"),
+        },
+    )
+    if usage and (usage["input_tokens"] or usage["output_tokens"]):
+        meko.track_token_usage(
+            "coach",
+            state,
+            name="Coach council synthesis",
+            input_tokens=usage["input_tokens"],
+            output_tokens=usage["output_tokens"],
+            model=os.environ.get("OPENAI_MODEL"),
+            message_id=(turn or {}).get("result", {}).get("message_id")
+            if isinstance((turn or {}).get("result"), dict)
+            else None,
+        )
+    if not artifact and not turn:
+        return {}
+    detail = (
+        "Stored the coach brief as a shared artifact and traced the council decision."
+    )
+    return {
+        "meko_events": meko.append_event(
+            state,
+            meko.evidence_event(
+                "coach",
+                "artifact+trace",
+                detail,
+                snapshot=snapshot,
+                artifact=artifact,
+                conversation_id=(turn or {}).get("conversation_id"),
+            ),
+        )
     }
 
 
@@ -554,23 +718,27 @@ def run_coach_synthesize(state: ConversationState) -> dict:
         return {
             "coach_stage": "ready",
             "coach_analysis": analysis,
+            **_record_coach_decision(state, analysis),
         }
 
     try:
-        analysis = _synthesize(llm, perspectives)
+        analysis, synthesis_usage = _synthesize(llm, perspectives)
         if not analysis.get("perspectives"):
             analysis["perspectives"] = perspectives
         return {
             "coach_stage": "ready",
             "coach_analysis": analysis,
+            **_record_coach_decision(state, analysis, usage=synthesis_usage),
         }
     except Exception:
+        analysis = _ground_fallback_in_evidence(
+            {**fallback_analysis, "perspectives": perspectives},
+            context_brief,
+        )
         return {
             "coach_stage": "ready",
-            "coach_analysis": _ground_fallback_in_evidence(
-                {**fallback_analysis, "perspectives": perspectives},
-                context_brief,
-            ),
+            "coach_analysis": analysis,
+            **_record_coach_decision(state, analysis),
         }
 
 

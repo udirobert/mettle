@@ -8,9 +8,12 @@ deterministic summary when no API key is configured.
 
 from __future__ import annotations
 
+import os
 import re
 
 from langchain_core.messages import HumanMessage, SystemMessage
+
+from context import meko
 
 from .llm import get_llm
 from .state import ConversationState
@@ -107,6 +110,29 @@ def _build_deterministic_notes(state: ConversationState) -> list[str]:
     counterpart_turns = [t for t in transcript if t["speaker"] != "user"]
     user_turns = [t for t in transcript if t["speaker"] == "user"]
 
+    # Commitments matter too much to depend on an LLM being available. Surface
+    # the verbatim commitment-shaped sentences themselves; the downstream
+    # verifier still requires the same verbatim transcript evidence before any
+    # durable memory write, so this extraction cannot bypass the fail-closed gate.
+    counterpart_label = str(profile.get("name") or "Counterpart")
+    seen_commitments: set[str] = set()
+    for turn in transcript:
+        speaker = "You" if turn.get("speaker") == "user" else counterpart_label
+        for sentence in _SENTENCE_END.split(str(turn.get("text") or "")):
+            text = sentence.strip()
+            key = text.lower()
+            if (
+                text
+                and key not in seen_commitments
+                and _is_explicit_commitment_sentence(text)
+            ):
+                notes.append(f'{speaker} committed: "{text}"')
+                seen_commitments.add(key)
+            if len(seen_commitments) >= 2:
+                break
+        if len(seen_commitments) >= 2:
+            break
+
     if counterpart_turns:
         last_counterpart = counterpart_turns[-1]
         notes.append(
@@ -156,6 +182,22 @@ _COMMITMENT_MARKERS = (
     "deliver",
     "within 24 hours",
 )
+
+_UNCERTAIN_COMMITMENT_WORDS = re.compile(
+    r"\b(?:if|might|could|should|may|try|hope|perhaps|probably|thinking|planning)\b"
+)
+
+
+def _is_explicit_commitment_sentence(text: str) -> bool:
+    lower = text.strip().lower()
+    if not lower or "?" in lower or _UNCERTAIN_COMMITMENT_WORDS.search(lower):
+        return False
+    future = re.search(r"\b(?:i|we)(?:'ll|\s+(?:will|shall))\b", lower)
+    promise = re.search(
+        r"\b(?:i|we)\s+(?:promise|promised|commit|committed|agree|agreed)\b",
+        lower,
+    )
+    return bool(future or promise)
 
 
 _STOPWORDS = frozenset(
@@ -215,6 +257,44 @@ def _transcript_sentences(transcript: list, counterpart_name: str) -> list[dict]
     return sentences
 
 
+def _normalized_label(text: str) -> str:
+    return re.sub(r"\s+", " ", text.strip().lower())
+
+
+def _commitment_actor(note: str) -> str:
+    lower = note.strip().lower()
+    match = re.match(r"^(.+?)\s+(?:committed|agreed|promised)\b", lower)
+    if match is None:
+        match = re.match(r"^(.+?)\s+(?:will|shall)\b", lower)
+    if match is None:
+        return ""
+    actor = match.group(1).strip(" :.-")
+    if not actor:
+        return ""
+    first = actor.split()[0]
+    if first in {"the", "a", "an", "no", "none"}:
+        return ""
+    if any(
+        term in actor for term in ("commitment", "follow-up", "next step", "objection")
+    ):
+        return ""
+    return actor
+
+
+def _canonical_actor(actor: str, counterpart_name: str) -> str:
+    normalized = _normalized_label(actor)
+    if normalized in {"you", "i", "we"}:
+        return "you"
+    counterpart = _normalized_label(counterpart_name)
+    if counterpart and (
+        normalized == counterpart
+        or normalized in counterpart
+        or counterpart in normalized
+    ):
+        return counterpart
+    return normalized
+
+
 def _commitment_quotes(
     notes: list[str], transcript: list, counterpart_name: str
 ) -> list[dict]:
@@ -232,37 +312,268 @@ def _commitment_quotes(
     ]
     verified: list[dict] = []
     for note in notes:
+        actor = _commitment_actor(note)
+        if not actor:
+            continue
+        note_actor = _canonical_actor(actor, counterpart_name)
         note_words = _content_words(note)
         best, best_score = None, 0
         for candidate in candidates:
-            # A verbatim substring inside the note is a direct match; otherwise
-            # require two shared content words so the quote actually supports it.
-            score = len(note_words & _content_words(candidate["text"]))
-            if candidate["text"].lower() in note.lower():
-                score += 100
+            candidate_actor = _canonical_actor(
+                str(candidate["speaker"]), counterpart_name
+            )
+            if candidate_actor != note_actor:
+                continue
+            candidate_words = _content_words(candidate["text"])
+            overlap = len(note_words & candidate_words)
+            coverage = overlap / max(1, len(candidate_words))
+            direct = candidate["text"].lower() in note.lower()
+            strong_overlap = (overlap >= 3 and coverage >= 0.5) or (
+                overlap >= 2 and coverage >= 0.8
+            )
+            if not direct and not strong_overlap:
+                continue
+            score = overlap + (100 if direct else 0)
             if score > best_score:
                 best, best_score = candidate, score
-        if best is not None and best_score >= 2:
+        if best is not None:
             verified.append(
                 {"text": note, "quote": best["text"], "speaker": best["speaker"]}
             )
     return verified
 
 
+def _is_commitment_note(note: str) -> bool:
+    """Whether a debrief note reports a commitment made in the conversation.
+
+    Imperative follow-up advice ("Send a follow-up…") is not a commitment even
+    though it contains commitment-ish words. Treating it as one lets a generic
+    recommendation bind itself to any transcript line sharing "within 24 hours".
+    """
+    lower = note.strip().lower()
+    if not lower:
+        return False
+    if lower.startswith("last thing "):
+        return False
+    if lower.startswith(
+        (
+            "send ",
+            "follow ",
+            "review ",
+            "identify ",
+            "confirm ",
+            "prepare ",
+            "ask ",
+            "schedule ",
+        )
+    ):
+        return False
+    if re.search(
+        r"\b(?:no|without|unverified|potential|possible)\b.{0,40}\bcommit", lower
+    ):
+        return False
+    return bool(_commitment_actor(lower))
+
+
 def _split_notes_for_memory(notes: list[str]) -> tuple[list[str], list[str]]:
     """Split debrief notes into (commitments, other notes) for memory.
 
-    Conservative keyword heuristic — only clearly commitment-shaped notes are
-    persisted as commitments, so history_to_claims can later surface them as
-    "You previously committed…" memory claims.
+    Conservative heuristic — only notes reporting commitments made in the
+    conversation are persisted as commitments, so history_to_claims can later
+    surface them as "You previously committed…" memory claims.
     """
-    commitments = [
-        note
-        for note in notes
-        if any(marker in note.lower() for marker in _COMMITMENT_MARKERS)
-    ]
+    commitments = [note for note in notes if _is_commitment_note(note)]
     rest = [note for note in notes if note not in commitments]
     return commitments, rest
+
+
+def _commitment_core(text: str) -> str:
+    """Strip deterministic note scaffolding without rewriting the evidence."""
+    match = re.fullmatch(r'(?:You|.+?) committed: "(.*)"', text.strip(), re.DOTALL)
+    return match.group(1).strip() if match else text.strip()
+
+
+def _is_memory_worthy_lesson(note: str) -> bool:
+    lower = note.strip().lower()
+    if not lower or lower.startswith("last thing "):
+        return False
+    if "commitment(s) flagged" in lower:
+        return False
+    return not lower.startswith(
+        (
+            "send ",
+            "follow ",
+            "review ",
+            "identify ",
+            "confirm ",
+            "prepare ",
+            "ask ",
+            "schedule ",
+        )
+    )
+
+
+def _record_debrief_in_meko(
+    state: ConversationState,
+    *,
+    notes: list[str],
+    verified: list[dict],
+    other_notes: list[str],
+    unverified: list[str],
+    usage: dict[str, int],
+) -> dict:
+    """Persist debrief outcomes, the report artifact, and the decision trace.
+
+    Quote-verified commitments become focused shared memories. Unverified notes
+    remain visible in the debrief but are not promoted to commitment memory —
+    the same fail-closed rule as the local product store.
+    """
+    if not meko.enabled():
+        return {}
+
+    profile = state.get("counterpart_profile", {})
+    counterpart = str(profile.get("name") or "the counterpart")
+    source = str(state.get("conversation_source") or "conversation")
+    facts: list[dict] = []
+    source_phrase = (
+        "in this conversation"
+        if source in {"", "conversation"}
+        else f"in a {source} conversation"
+    )
+    for item in verified:
+        core = _commitment_core(str(item["text"]))
+        speaker_is_counterpart = _normalized_label(
+            str(item["speaker"])
+        ) == _normalized_label(counterpart)
+        location = (
+            source_phrase
+            if speaker_is_counterpart
+            else f"{source_phrase} with {counterpart}"
+        )
+        facts.append(
+            {
+                "text": (
+                    f"{item['speaker']} committed {location}: "
+                    f'{core} Evidence quote: "{item["quote"]}"'
+                ),
+                "kind": "commitment",
+                "metadata": {
+                    "speaker": item["speaker"],
+                    "quote": item["quote"],
+                    "source_event": source,
+                    "verified": True,
+                },
+            }
+        )
+
+    # Debrief lessons are useful context for the next conversation, but remain
+    # plainly labeled as lessons rather than verified commitments.
+    memory_worthy_notes = [
+        note for note in (other_notes + unverified) if _is_memory_worthy_lesson(note)
+    ]
+    for note in memory_worthy_notes[:5]:
+        facts.append(
+            {
+                "text": f"Debrief lesson {source_phrase} with {counterpart}: {note}",
+                "kind": "debrief_lesson",
+                "metadata": {"source_event": source, "verified": False},
+            }
+        )
+    written_facts = meko.remember_facts("debrief", state, facts)
+    memory_ids = [item["id"] for item in written_facts if item.get("id")]
+
+    report_lines = [
+        "# Mettle debrief",
+        "",
+        f"Scenario: `{state.get('scenario_id') or 'conversation'}`",
+        f"Counterpart: {counterpart}",
+        f"Source: {source}",
+        "",
+        "## Notes",
+        *[f"- {note}" for note in notes],
+        "",
+        "## Quote-verified commitments",
+    ]
+    if verified:
+        report_lines.extend(
+            f"- {item['text']}\n  - Evidence: “{item['quote']}” — {item['speaker']}"
+            for item in verified
+        )
+    else:
+        report_lines.append("- None verified against the transcript.")
+    report = "\n".join(report_lines) + "\n"
+    artifact = meko.put_artifact(
+        "debrief",
+        state,
+        filename=f"debrief-{meko.scenario_key_for_state(state)}.md",
+        content=report.encode(),
+        content_type="text/markdown",
+    )
+
+    turn = meko.record_turn(
+        "debrief",
+        state,
+        input_text=f"Debrief the {source} conversation with {counterpart}.",
+        output_text="\n".join(f"- {note}" for note in notes),
+        reasoning=(
+            f"The debrief separated open lessons from commitments and kept only "
+            f"{len(verified)} commitment(s) backed by verbatim transcript quotes. "
+            "Those verified outcomes are what later agents may treat as durable memory."
+        ),
+        plan=[
+            "Extract commitments, objections, and next actions from the transcript.",
+            "Verify every commitment-shaped note against a verbatim quote.",
+            "Write verified outcomes and the debrief report into shared memory.",
+        ],
+        metadata={
+            "memory_ids": memory_ids,
+            "commitment_count": len(verified),
+            "artifact_hash": (artifact or {}).get("content_hash"),
+            "source_event": source,
+        },
+    )
+
+    if usage["input_tokens"] or usage["output_tokens"]:
+        meko.track_token_usage(
+            "debrief",
+            state,
+            name="Debrief synthesis",
+            input_tokens=usage["input_tokens"],
+            output_tokens=usage["output_tokens"],
+            model=os.environ.get("OPENAI_MODEL"),
+            message_id=(turn or {}).get("result", {}).get("message_id")
+            if isinstance((turn or {}).get("result"), dict)
+            else None,
+        )
+
+    detail = (
+        f"Stored {len(verified)} verified commitment(s), {len(memory_worthy_notes[:5])} "
+        "debrief lesson(s), the report artifact, and the decision trace."
+    )
+    events = meko.append_event(
+        state,
+        meko.evidence_event(
+            "debrief",
+            "memory+artifact+trace",
+            detail,
+            artifact=artifact,
+            conversation_id=(turn or {}).get("conversation_id"),
+        ),
+    )
+
+    audit = meko.build_audit_report({**state, "meko_events": events})
+    if audit and (audit.get("artifact") or {}).get("content_hash"):
+        events = meko.append_event(
+            {"meko_events": events},
+            meko.evidence_event(
+                "debrief",
+                "audit",
+                "Generated the judge-readable audit report from live datapack trace data.",
+                artifact=audit["artifact"],
+                conversation_id=(turn or {}).get("conversation_id"),
+            ),
+        )
+    return {"meko_events": events}
 
 
 def run_debrief(state: ConversationState) -> dict:
@@ -283,6 +594,7 @@ def run_debrief(state: ConversationState) -> dict:
             ],
         }
 
+    usage = {"input_tokens": 0, "output_tokens": 0}
     llm = get_llm(max_tokens=600)
     if llm is None:
         notes = _build_deterministic_notes(state)
@@ -305,6 +617,11 @@ def run_debrief(state: ConversationState) -> dict:
                     HumanMessage(content=user_message),
                 ]
             )
+            response_usage = getattr(response, "usage_metadata", None) or {}
+            usage = {
+                "input_tokens": int(response_usage.get("input_tokens") or 0),
+                "output_tokens": int(response_usage.get("output_tokens") or 0),
+            }
             raw = response.content.strip() if response.content else ""
             if raw:
                 notes = [line.strip() for line in raw.splitlines() if line.strip()]
@@ -350,4 +667,14 @@ def run_debrief(state: ConversationState) -> dict:
         except Exception:
             pass
 
+    result.update(
+        _record_debrief_in_meko(
+            state,
+            notes=notes,
+            verified=verified,
+            other_notes=other_notes,
+            unverified=unverified,
+            usage=usage,
+        )
+    )
     return result

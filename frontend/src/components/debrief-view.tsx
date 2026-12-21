@@ -13,6 +13,7 @@ import {
   Link2,
 } from 'lucide-react';
 import { useConversationState } from '@/hooks/use-conversation-state';
+import { MekoContextPanel } from '@/components/meko-context-panel';
 import { localMemoryKeys, memoryRef } from '@/lib/counterpart-identity';
 import { buildFollowUpMemo, buildMailtoHref, copyText } from '@/lib/share-artifacts';
 import { encodeShareLink } from '@/lib/share-link';
@@ -443,6 +444,15 @@ export function DebriefView() {
           )}
         </>
       )}
+
+      <MekoContextPanel
+        snapshot={state.meko_snapshot}
+        events={state.meko_events}
+        replayRequest={{
+          scenario_id: state.scenario_id,
+          counterpart_profile: state.counterpart_profile,
+        }}
+      />
 
       <button
         className="mettle-fold"

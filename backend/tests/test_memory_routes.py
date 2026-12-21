@@ -100,6 +100,65 @@ class MemoryRouteTests(unittest.TestCase):
             "dana-whitfield--meridianlabs", owner_id="c_2553c504"
         )
 
+    def test_meko_replay_scopes_trace_to_client_header(self) -> None:
+        replay_result = {"status": "ready", "turn_count": 1, "turns": []}
+        with patch.object(
+            serve.meko, "trace_replay", return_value=replay_result
+        ) as replay:
+            response = self.client.post(
+                "/meko/replay",
+                headers={"X-Mettle-Client-Id": "c_2553c504"},
+                json={
+                    "scenario_id": "salary_review",
+                    "counterpart_profile": {
+                        "name": "Dana Whitfield",
+                        "organization": "Meridian Labs",
+                    },
+                    "limit": 12,
+                },
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), replay_result)
+        state = replay.call_args.args[0]
+        self.assertEqual(state["client_id"], "c_2553c504")
+        self.assertEqual(state["scenario_id"], "salary_review")
+        self.assertEqual(replay.call_args.kwargs["limit"], 12)
+
+    def test_meko_artifact_route_returns_verified_artifact(self) -> None:
+        artifact = {
+            "content_hash": "a" * 64,
+            "filename": "audit.md",
+            "verified": True,
+            "text": "# Audit",
+        }
+        with patch.object(serve.meko, "get_artifact", return_value=artifact) as get:
+            response = self.client.post(
+                "/meko/artifact",
+                headers={"X-Mettle-Client-Id": "c_2553c504"},
+                json={
+                    "content_hash": "a" * 64,
+                    "conversation_id": "conv-1",
+                    "scenario_id": "salary_review",
+                    "counterpart_profile": {"name": "Dana Whitfield"},
+                },
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["artifact"], artifact)
+        self.assertEqual(get.call_args.args[0]["client_id"], "c_2553c504")
+        self.assertEqual(get.call_args.kwargs["conversation_id"], "conv-1")
+
+    def test_meko_artifact_route_degrades_when_missing(self) -> None:
+        with patch.object(serve.meko, "get_artifact", return_value=None):
+            response = self.client.post(
+                "/meko/artifact",
+                json={
+                    "content_hash": "b" * 64,
+                    "counterpart_profile": {"name": "Dana"},
+                },
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["degraded"], True)
+
 
 if __name__ == "__main__":
     unittest.main()

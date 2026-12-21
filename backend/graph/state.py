@@ -116,6 +116,47 @@ class ContextBrief(TypedDict):
     user_approved_at: str | None
 
 
+class MekoCitation(TypedDict):
+    """One bounded piece of shared context returned by Meko."""
+
+    kind: Literal["memory", "knowledge_base", "conversation"]
+    id: str
+    text: str
+    score: NotRequired[float]
+    distance: NotRequired[float]
+    match_type: NotRequired[str]
+    conversation_id: NotRequired[str]
+
+
+class MekoContextSnapshot(TypedDict):
+    """Latest recall result, kept small enough for AG-UI state sync."""
+
+    status: Literal["disabled", "unavailable", "ready"]
+    query: str
+    memories: list[MekoCitation]
+    knowledge: list[MekoCitation]
+    conversation_hits: list[MekoCitation]
+    captured_at: str
+    reason: NotRequired[str]
+    error: NotRequired[str]
+    token_savings: NotRequired[dict | None]
+    datapack_id: NotRequired[str]
+    conversation_id: NotRequired[str]
+
+
+class MekoContextEvent(TypedDict):
+    """Explainability breadcrumb: which agent used or wrote shared context."""
+
+    ts: str
+    agent: str
+    action: str
+    detail: str
+    citations: list[MekoCitation]
+    artifact_hash: NotRequired[str]
+    artifact_confirmed: NotRequired[bool]
+    conversation_id: NotRequired[str]
+
+
 class IfThenLine(TypedDict):
     """An implementation intention: when the counterpart does X, the user says Y."""
 
@@ -185,6 +226,12 @@ class ConversationState(TypedDict):
     agent_inbox_address: NotRequired[str]
     # Pointer into Neon counterpart memory for repeat counterparts.
     counterpart_history_ref: NotRequired[str]
+
+    # Meko shared-context layer: latest bounded recall plus a short trace of
+    # which mode used or wrote shared memory. These are deliberately compact;
+    # full artifacts and conversations stay in the Meko datapack.
+    meko_snapshot: NotRequired[MekoContextSnapshot]
+    meko_events: NotRequired[list[MekoContextEvent]]
 
     # Optional pre-fill text for the reactive Wingman quick-answer prompt.
     reactive_query_prefill: NotRequired[str | None]

@@ -9,6 +9,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from graph.debrief import (
     FALLBACK_NOTES,
     _build_deterministic_notes,
+    _commitment_quotes,
+    _is_memory_worthy_lesson,
+    _split_notes_for_memory,
     _format_nudges,
     _format_prep,
     _format_transcript,
@@ -102,6 +105,24 @@ class DebriefDeterministicTests(unittest.TestCase):
         notes = _build_deterministic_notes(LP_STATE)
         self.assertGreaterEqual(len(notes), 2)
 
+    def test_deterministic_notes_extract_verbatim_commitment_sentences(self):
+        state = {
+            **LP_STATE,
+            "transcript": [
+                user_turn("The scope case is clear."),
+                counterpart_turn("I will send the leveling rubric by Friday."),
+                user_turn("Thank you."),
+            ],
+            "nudges_sent": [],
+        }
+        notes = _build_deterministic_notes(state)
+        self.assertTrue(
+            any(
+                'committed: "I will send the leveling rubric by Friday."' in n
+                for n in notes
+            )
+        )
+
     def test_deterministic_notes_falls_back_when_no_content(self):
         empty_state = {
             **LP_STATE,
@@ -111,6 +132,60 @@ class DebriefDeterministicTests(unittest.TestCase):
         }
         notes = _build_deterministic_notes(empty_state)
         self.assertEqual(notes, list(FALLBACK_NOTES))
+
+    def test_deterministic_notes_ignore_questions_and_uncertain_send_language(self):
+        state = {
+            **LP_STATE,
+            "transcript": [
+                counterpart_turn("Can you send me the impact summary?"),
+                user_turn("I could send a draft if the data room is ready."),
+            ],
+            "nudges_sent": [],
+        }
+        notes = _build_deterministic_notes(state)
+        self.assertFalse(any('committed: "' in n for n in notes))
+
+    def test_memory_split_excludes_imperative_followup_advice(self):
+        commitments, rest = _split_notes_for_memory(
+            [
+                'Dana Whitfield committed: "I will send the leveling rubric by Friday."',
+                "Send a follow-up within 24 hours that names the ask explicitly.",
+            ]
+        )
+        self.assertEqual(len(commitments), 1)
+        self.assertIn("Send a follow-up", rest[0])
+
+    def test_memory_split_excludes_commitment_count_meta_note(self):
+        commitments, rest = _split_notes_for_memory(
+            [
+                "1 commitment(s) flagged during conversation — confirm or qualify in follow-up.",
+                'Dana Whitfield committed: "I will send the leveling rubric by Friday."',
+            ]
+        )
+        self.assertEqual(len(commitments), 1)
+        self.assertIn("flagged during conversation", rest[0])
+
+    def test_memory_worthy_lessons_exclude_transcript_recap_and_generic_advice(self):
+        self.assertFalse(
+            _is_memory_worthy_lesson(
+                'Last thing Dana Whitfield said: "I will send it."'
+            )
+        )
+        self.assertFalse(
+            _is_memory_worthy_lesson(
+                "Send a follow-up within 24 hours that names the ask explicitly."
+            )
+        )
+        self.assertFalse(
+            _is_memory_worthy_lesson(
+                "1 commitment(s) flagged during conversation — confirm or qualify in follow-up."
+            )
+        )
+        self.assertTrue(
+            _is_memory_worthy_lesson(
+                "Potentially unaddressed: the above-band scope case."
+            )
+        )
 
 
 class DebriefCommitmentQuoteTests(unittest.TestCase):
@@ -146,6 +221,28 @@ class DebriefCommitmentQuoteTests(unittest.TestCase):
         self.assertEqual(result.get("debrief_commitments"), [])
         # The note itself still surfaces — it just isn't a provable commitment.
         self.assertGreaterEqual(len(result["debrief_notes"]), 1)
+
+    def test_verification_rejects_quote_attributed_to_wrong_speaker(self):
+        transcript = [
+            user_turn("I will send the updated scope summary within 24 hours.")
+        ]
+        verified = _commitment_quotes(
+            [
+                'Elena Park committed: "I will send the updated scope summary within 24 hours."'
+            ],
+            transcript,
+            "Elena Park",
+        )
+        self.assertEqual(verified, [])
+
+    def test_verification_rejects_weak_keyword_overlap(self):
+        transcript = [counterpart_turn("I will send the leveling rubric by Friday.")]
+        verified = _commitment_quotes(
+            ["Elena Park will send a follow-up about the committee process."],
+            transcript,
+            "Elena Park",
+        )
+        self.assertEqual(verified, [])
 
 
 class DebriefRunTests(unittest.TestCase):

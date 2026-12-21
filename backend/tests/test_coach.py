@@ -152,3 +152,34 @@ class CoachTests(unittest.TestCase):
         self.assertIn("Arthur Pendelton", analysis["opening_strategy"])
         self.assertNotIn("Elena", analysis["opening_strategy"])
         self.assertNotIn("$40M", analysis["opening_strategy"])
+
+    def test_perspective_prompt_formatting_includes_counterpart_role(self):
+        """The counterpart persona prompt must not collapse into the fallback path."""
+        from langchain_core.messages import AIMessage
+
+        from graph.coach import _run_perspectives
+
+        class DummyLLM:
+            def batch(self, message_sets):
+                return [
+                    AIMessage(
+                        content=f"analysis {index}",
+                        usage_metadata={
+                            "input_tokens": 10 + index,
+                            "output_tokens": 2,
+                            "total_tokens": 12 + index,
+                        },
+                    )
+                    for index, _messages in enumerate(message_sets)
+                ]
+
+        perspectives, usage = _run_perspectives(
+            DummyLLM(),
+            "scenario context",
+            "Dana Whitfield",
+            "VP of Product",
+        )
+
+        self.assertEqual(len(perspectives), 3)
+        self.assertEqual(usage["input_tokens"], 33)
+        self.assertEqual(usage["output_tokens"], 6)

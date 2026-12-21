@@ -20,7 +20,7 @@ from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 
 from context.ingestion import import_from_inbox
-from context import agentmail_client, memory, research_client
+from context import agentmail_client, memory, meko, research_client
 from graph.checkpoint import create_checkpointer
 from graph.coach import run_coach
 from graph.context import extract_brief_from_paste
@@ -105,6 +105,19 @@ class SolariResearchRequest(BaseModel):
     urls: list[str] = Field(default_factory=list, max_length=research.MAX_URLS)
 
 
+class MekoReplayRequest(BaseModel):
+    scenario_id: str = Field(default="conversation", max_length=80)
+    counterpart_profile: dict = Field(default_factory=dict)
+    limit: int = Field(default=30, ge=1, le=50)
+
+
+class MekoArtifactRequest(BaseModel):
+    content_hash: str = Field(min_length=64, max_length=64, pattern="^[a-fA-F0-9]{64}$")
+    conversation_id: str | None = Field(default=None, max_length=80)
+    scenario_id: str = Field(default="conversation", max_length=80)
+    counterpart_profile: dict = Field(default_factory=dict)
+
+
 class MemoRequest(BaseModel):
     to: str
     subject: str = Field(default="Your Mettle debrief")
@@ -154,6 +167,54 @@ async def research_status() -> dict:
     return {"available": research.is_configured(), "max_urls": research.MAX_URLS}
 
 
+@app.post("/meko/status")
+async def meko_status() -> dict:
+    """Report whether the shared Meko context layer is configured and reachable."""
+    return meko.status()
+
+
+@app.post("/meko/replay")
+async def meko_replay(
+    body: MekoReplayRequest,
+    x_mettle_client_id: str | None = Header(default=None),
+) -> dict:
+    """Replay the bounded cross-agent decision trace for one counterpart.
+
+    This is a read model over Meko's stored conversations. It gives judges and
+    users a chronological input → reasoning → output view without exposing a
+    second write path or requiring them to inspect raw Langfuse rows.
+    """
+    owner_id = memory.normalize_owner_id(x_mettle_client_id)
+    state = {
+        "client_id": owner_id or "demo",
+        "scenario_id": body.scenario_id,
+        "counterpart_profile": body.counterpart_profile,
+    }
+    return meko.trace_replay(state, limit=body.limit)
+
+
+@app.post("/meko/artifact")
+async def meko_artifact(
+    body: MekoArtifactRequest,
+    x_mettle_client_id: str | None = Header(default=None),
+) -> dict:
+    """Read back and locally verify one hash-addressed Meko artifact."""
+    owner_id = memory.normalize_owner_id(x_mettle_client_id)
+    state = {
+        "client_id": owner_id or "demo",
+        "scenario_id": body.scenario_id,
+        "counterpart_profile": body.counterpart_profile,
+    }
+    artifact = meko.get_artifact(
+        state,
+        body.content_hash,
+        conversation_id=body.conversation_id,
+    )
+    if artifact is None:
+        return {"found": False, "degraded": True, "reason": "artifact unavailable"}
+    return {"found": True, "artifact": artifact}
+
+
 @app.post("/research")
 async def run_research(body: SolariResearchRequest) -> dict:
     """Read user-named public pages in a recorded Solari session → draft brief."""
@@ -182,7 +243,9 @@ async def research_replay(session_id: str) -> Response:
     return Response(content=replay, media_type="application/x-ndjson")
 
 
-def _build_state(req: WebMCPStateRequest) -> ConversationState:
+def _build_state(
+    req: WebMCPStateRequest, owner_id: str | None = None
+) -> ConversationState:
     scenario = load_scenario(req.scenario_id or "lp_renewal")
     state: ConversationState = {
         "scenario_id": scenario["scenario_id"],
@@ -195,6 +258,8 @@ def _build_state(req: WebMCPStateRequest) -> ConversationState:
         "open_reactive_query": req.open_reactive_query,
         "phase": "prep",
     }
+    if owner_id:
+        state["client_id"] = owner_id
     if req.coach_analysis:
         state["coach_analysis"] = req.coach_analysis  # type: ignore[typeddict-item]
     if req.context_brief:
@@ -215,9 +280,12 @@ async def webmcp_extract(body: WebMCPExtractRequest) -> dict:
 
 
 @app.post("/webmcp/coach")
-async def webmcp_coach(body: WebMCPStateRequest) -> dict:
+async def webmcp_coach(
+    body: WebMCPStateRequest,
+    x_mettle_client_id: str | None = Header(default=None),
+) -> dict:
     """Run the multi-perspective Coach debate and return the synthesis."""
-    state = _build_state(body)
+    state = _build_state(body, memory.normalize_owner_id(x_mettle_client_id))
     result = run_coach(state)
     return {
         "coach_analysis": result.get("coach_analysis"),
@@ -228,9 +296,12 @@ async def webmcp_coach(body: WebMCPStateRequest) -> dict:
 
 
 @app.post("/webmcp/opponent")
-async def webmcp_opponent(body: WebMCPStateRequest) -> dict:
+async def webmcp_opponent(
+    body: WebMCPStateRequest,
+    x_mettle_client_id: str | None = Header(default=None),
+) -> dict:
     """Generate an in-character counterpart response for the last user turn."""
-    state = _build_state(body)
+    state = _build_state(body, memory.normalize_owner_id(x_mettle_client_id))
     state["phase"] = "rehearsal"  # type: ignore[typeddict-item]
     result = run_opponent(state)
     transcript = result.get("transcript", [])
@@ -241,18 +312,24 @@ async def webmcp_opponent(body: WebMCPStateRequest) -> dict:
 
 
 @app.post("/webmcp/wingman")
-async def webmcp_wingman(body: WebMCPStateRequest) -> dict:
+async def webmcp_wingman(
+    body: WebMCPStateRequest,
+    x_mettle_client_id: str | None = Header(default=None),
+) -> dict:
     """Answer a quick tactical question during a live conversation."""
-    state = _build_state(body)
+    state = _build_state(body, memory.normalize_owner_id(x_mettle_client_id))
     state["open_reactive_query"] = body.open_reactive_query
     result = answer_reactive_query(state)
     return {"reply": result.get("reactive_reply")}
 
 
 @app.post("/webmcp/debrief")
-async def webmcp_debrief(body: WebMCPStateRequest) -> dict:
+async def webmcp_debrief(
+    body: WebMCPStateRequest,
+    x_mettle_client_id: str | None = Header(default=None),
+) -> dict:
     """Summarize commitments, open objections, and next actions."""
-    state = _build_state(body)
+    state = _build_state(body, memory.normalize_owner_id(x_mettle_client_id))
     state["nudges_sent"] = body.nudges_sent
     result = run_debrief(state)
     return {"notes": result.get("debrief_notes", [])}
@@ -264,28 +341,83 @@ async def webmcp_debrief(body: WebMCPStateRequest) -> dict:
 # Always 200: an unconfigured database is `degraded: true`, never a 500.
 
 
+def _merge_meko_history(
+    history: dict | None, items: list[dict] | None, ref: str
+) -> dict | None:
+    """Present exact-match Meko memories through the existing memory panel shape."""
+    if not items:
+        return history
+    merged = dict(
+        history
+        or {
+            "ref": ref,
+            "counterpart_name": ref,
+            "commitments": [],
+            "assumptions": [],
+            "notes": [],
+        }
+    )
+    for key in ("commitments", "assumptions", "notes"):
+        merged[key] = list(merged.get(key) or [])
+    for item in items:
+        text = str(item.get("text") or "").strip()
+        if not text:
+            continue
+        key = (
+            "commitments"
+            if item.get("kind") == "commitment" and item.get("verified")
+            else "notes"
+        )
+        if text not in merged[key]:
+            merged[key].append(text)
+    return merged
+
+
 @app.get("/memory/{ref}")
 async def memory_get(
     ref: str,
     x_mettle_client_id: str | None = Header(default=None),
 ) -> dict:
     """What the agent remembers about a counterpart (ref = normalized name)."""
-    if not memory._database_url():
+    owner_id = memory.normalize_owner_id(x_mettle_client_id)
+    if not memory._database_url() and not meko.enabled():
         return {
             "ref": ref,
             "found": False,
             "degraded": True,
             "reason": "DATABASE_URL not set",
         }
-    owner_id = memory.normalize_owner_id(x_mettle_client_id)
-    history = (
-        memory.get_history_by_ref(ref, owner_id=owner_id)
-        if owner_id
-        else memory.get_history_by_ref(ref)
-    )
+
+    history = None
+    if memory._database_url():
+        history = (
+            memory.get_history_by_ref(ref, owner_id=owner_id)
+            if owner_id
+            else memory.get_history_by_ref(ref)
+        )
+
+    meko_items = None
+    if meko.enabled():
+        meko_items = meko.memories_for_counterpart(
+            {"client_id": owner_id or "", "counterpart_profile": {"name": ref}}, ref
+        )
+
+    history = _merge_meko_history(history, meko_items, memory.resolve_key(ref))
     if history is None:
-        return {"ref": memory.resolve_key(ref), "found": False}
-    return {"ref": history["ref"], "found": True, "history": history}
+        result = {"ref": memory.resolve_key(ref), "found": False}
+        if meko.enabled():
+            result["meko_degraded"] = meko_items is None
+        return result
+
+    result = {
+        "ref": history.get("ref") or memory.resolve_key(ref),
+        "found": True,
+        "history": history,
+    }
+    if meko.enabled():
+        result["meko"] = meko_items or []
+        result["meko_degraded"] = meko_items is None
+    return result
 
 
 @app.delete("/memory/{ref}")
@@ -293,24 +425,39 @@ async def memory_forget(
     ref: str,
     x_mettle_client_id: str | None = Header(default=None),
 ) -> dict:
-    """Forget everything remembered about a counterpart."""
-    if not memory._database_url():
-        return {
-            "ref": ref,
-            "deleted": 0,
-            "degraded": True,
-            "reason": "DATABASE_URL not set",
-        }
+    """Forget everything remembered about a counterpart in every memory store."""
     owner_id = memory.normalize_owner_id(x_mettle_client_id)
-    deleted = memory.forget(ref, owner_id=owner_id) if owner_id else memory.forget(ref)
-    if deleted is None:
+    local_deleted: int | None = None
+    if memory._database_url():
+        local_deleted = (
+            memory.forget(ref, owner_id=owner_id) if owner_id else memory.forget(ref)
+        )
+
+    meko_deleted: int | None = None
+    if meko.enabled():
+        meko_deleted = meko.forget_counterpart(
+            {"client_id": owner_id or "", "counterpart_profile": {"name": ref}}, ref
+        )
+
+    if local_deleted is None and meko_deleted is None:
+        reason = "memory unavailable"
+        if not memory._database_url() and not meko.enabled():
+            reason = "DATABASE_URL not set"
         return {
             "ref": memory.resolve_key(ref),
             "deleted": 0,
             "degraded": True,
-            "reason": "memory unavailable",
+            "reason": reason,
         }
-    return {"ref": memory.resolve_key(ref), "deleted": deleted}
+
+    deleted = (local_deleted or 0) + (meko_deleted or 0)
+    result = {"ref": memory.resolve_key(ref), "deleted": deleted}
+    if meko.enabled():
+        result["meko_deleted"] = meko_deleted
+        result["meko_degraded"] = meko_deleted is None
+    if memory._database_url() and local_deleted is None:
+        result["local_degraded"] = True
+    return result
 
 
 add_langgraph_fastapi_endpoint(
@@ -327,4 +474,4 @@ add_langgraph_fastapi_endpoint(
 if __name__ == "__main__":
     port = int(os.getenv("AGENT_PORT", "8123"))
     reload = os.getenv("METTLE_ENV", "development").lower() == "development"
-    uvicorn.run(app, host="0.0.0.0", port=port, reload=reload)
+    uvicorn.run("serve:app", host="0.0.0.0", port=port, reload=reload)

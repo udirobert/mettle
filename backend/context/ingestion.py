@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from graph.context import extract_brief_from_paste
 from graph.state import ContextBrief, ContextSource, ScoutEvent
 
-from . import agentmail_client, memory
+from . import agentmail_client, memory, meko
 from .fixtures import SEED_DANA_MESSAGES
 from .safety import sanitize_thread_text
 
@@ -124,6 +124,36 @@ def _attach_inbox_citations(brief: ContextBrief, thread_text: str) -> None:
             claim["fetched_at"] = source["timestamp"]  # type: ignore[typeddict-item]
 
 
+def _meko_memory_claims(
+    snapshot: dict, existing: list[dict], limit: int = 4
+) -> list[dict]:
+    """Turn recalled Meko memories into pending, user-reviewable lead claims."""
+    seen = {
+        re.sub(r"\s+", " ", str(claim.get("claim") or "").lower()).strip()
+        for claim in existing
+    }
+    claims = []
+    for item in (snapshot.get("memories") or [])[:limit]:
+        text = str(item.get("text") or "").strip()
+        normalized = re.sub(r"\s+", " ", text.lower()).strip()
+        if not text or normalized in seen:
+            continue
+        memory_id = str(item.get("id") or "unindexed")
+        claims.append(
+            {
+                "claim": f"Remembered context: {text}",
+                "relevance": "commitment" if "commit" in text.lower() else "claim",
+                "source_ids": [f"meko:{memory_id}"],
+                "provenance": "memory",
+                "decision": "pending",
+                "quote": text,
+                "fetched_at": _now(),
+            }
+        )
+        seen.add(normalized)
+    return claims
+
+
 def import_from_inbox(limit: int = 10, owner_id: str | None = None) -> dict:
     """Pull the agent's inbox and produce a draft event + evidence brief.
 
@@ -209,6 +239,44 @@ def import_from_inbox(limit: int = 10, owner_id: str | None = None) -> dict:
             )
         )
 
+    recall_state = {
+        "client_id": owner_id or "",
+        "scenario_id": "inbox_thread",
+        "stakes": _guess_stakes(messages),
+        "counterpart_profile": {
+            "name": counterpart,
+            "organization": organization,
+            "role": "",
+            "style": [],
+            "leverage": "",
+            "concerns": brief.get("counterpart_history", [])[:4],
+        },
+    }
+    snapshot = meko.recall(
+        meko.context_query_for_state(recall_state, "Scout inbox triage"),
+        recall_state,
+        role="scout",
+    )
+    meko_events = []
+    if snapshot.get("status") != "disabled":
+        meko_claims = _meko_memory_claims(snapshot, list(brief.get("claims") or []))
+        if meko_claims:
+            brief["claims"] = list(brief.get("claims") or []) + meko_claims
+        count = (
+            len(snapshot.get("memories") or [])
+            + len(snapshot.get("knowledge") or [])
+            + len(snapshot.get("conversation_hits") or [])
+        )
+        detail = (
+            f"Recalled {count} shared-context item(s); {len(meko_claims)} memory lead(s) joined the review queue."
+            if snapshot.get("status") == "ready"
+            else "Shared-context recall degraded; Scout continued with the local thread."
+        )
+        scout_log.append(_scout("meko_recall", detail))
+        meko_events = meko.append_event(
+            {}, meko.evidence_event("scout", "recall", detail, snapshot=snapshot)
+        )
+
     event = {
         "scenario_id": "inbox_thread",
         "stakes": _guess_stakes(messages),
@@ -222,6 +290,46 @@ def import_from_inbox(limit: int = 10, owner_id: str | None = None) -> dict:
         },
     }
 
+    citation_ids = [
+        item.get("id")
+        for key in ("memories", "knowledge", "conversation_hits")
+        for item in (snapshot.get(key) or [])
+        if item.get("id")
+    ]
+    turn = meko.record_turn(
+        "scout",
+        recall_state,
+        input_text=f"Triage the forwarded thread from {counterpart} for preparation.",
+        output_text=(
+            f"Extracted {len(brief.get('claims') or [])} reviewable claim(s), "
+            f"including {len(brief.get('open_commitments') or [])} open-commitment lead(s)."
+        ),
+        reasoning=(
+            "Scout treated source text as evidence and remembered context as leads. "
+            "Nothing becomes preparation ground truth until the user keeps it."
+        ),
+        plan=[
+            "Read and sanitize the forwarded thread.",
+            "Extract source-backed claims into the review queue.",
+            "Recall shared memory and add only bounded, reviewable leads.",
+        ],
+        metadata={
+            "source": source,
+            "degraded": degraded,
+            "citation_ids": citation_ids[:12],
+        },
+    )
+    if turn:
+        meko_events = meko.append_event(
+            {"meko_events": meko_events},
+            meko.evidence_event(
+                "scout",
+                "trace",
+                "Traced Scout's triage decision without storing the raw thread.",
+                conversation_id=turn.get("conversation_id"),
+            ),
+        )
+
     result = {
         "event": event,
         "brief": brief,
@@ -230,6 +338,8 @@ def import_from_inbox(limit: int = 10, owner_id: str | None = None) -> dict:
         "source": source,
         "agent_inbox_address": agentmail_client.ensure_inbox(),
         "counterpart_history_ref": counterpart_history_ref,
+        "meko_snapshot": snapshot,
+        "meko_events": meko_events,
     }
     if degraded:
         result["reason"] = "AGENTMAIL_API_KEY not set or inbox empty"

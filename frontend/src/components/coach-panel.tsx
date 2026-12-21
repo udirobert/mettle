@@ -30,11 +30,14 @@ import { withDemoParam } from '@/lib/demo';
 import { ClaimCitation, CouncilChamber } from '@/components/coach-council';
 import { ProvenanceBadge, ScoutLog } from '@/components/scout-log';
 import { CounterpartDossier, type CounterpartProfile } from '@/components/dossier';
+import { MekoContextPanel } from '@/components/meko-context-panel';
 import { useConversationState } from '@/hooks/use-conversation-state';
 import type {
   CoachAnalysis,
   ContextBrief,
   EvidenceClaim,
+  MekoContextEvent,
+  MekoContextSnapshot,
   ScoutEvent,
 } from '@/hooks/use-conversation-state';
 import styles from './coach-disclosure.module.css';
@@ -118,6 +121,15 @@ export function CoachPanel() {
           <ScoutLog events={state.scout_log ?? []} title="Scout — before you arrived" />
         </div>
       )}
+
+      <MekoContextPanel
+        snapshot={state.meko_snapshot}
+        events={state.meko_events}
+        replayRequest={{
+          scenario_id: state.scenario_id,
+          counterpart_profile: state.counterpart_profile,
+        }}
+      />
 
       <CounterpartDossier profile={state.counterpart_profile as CounterpartProfile | undefined} />
 
@@ -249,6 +261,8 @@ function PasteEvidencePanel() {
         brief?: ContextBrief;
         scout_log?: ScoutEvent[];
         agent_inbox_address?: string;
+        meko_snapshot?: MekoContextSnapshot;
+        meko_events?: MekoContextEvent[];
         degraded?: boolean;
         reason?: string;
       };
@@ -270,6 +284,8 @@ function PasteEvidencePanel() {
         },
         ...(result.scout_log ? { scout_log: result.scout_log } : {}),
         ...(result.agent_inbox_address ? { agent_inbox_address: result.agent_inbox_address } : {}),
+        ...(result.meko_snapshot ? { meko_snapshot: result.meko_snapshot } : {}),
+        ...(result.meko_events ? { meko_events: result.meko_events } : {}),
         coach_analysis: undefined,
         coach_stage: 'idle',
       });

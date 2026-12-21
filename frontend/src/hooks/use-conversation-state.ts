@@ -157,6 +157,87 @@ export type ConversationState = {
   privacy_mode?: 'private' | 'shared';
   /** How the conversation being debriefed actually happened: last-writer-wins. */
   conversation_source?: 'rehearsal' | 'live';
+  /** Hash-only anonymous owner identity shared with the backend memory layer. */
+  client_id?: string;
+  /** Latest bounded Meko recall, mirrored from backend/graph/state.py. */
+  meko_snapshot?: MekoContextSnapshot;
+  /** Compact shared-memory audit trail shown in the explainability surface. */
+  meko_events?: MekoContextEvent[];
+};
+
+export type MekoCitation = {
+  kind: 'memory' | 'knowledge_base' | 'conversation';
+  id: string;
+  text: string;
+  score?: number;
+  distance?: number;
+  match_type?: string;
+  conversation_id?: string;
+};
+
+export type MekoContextSnapshot = {
+  status: 'disabled' | 'unavailable' | 'ready';
+  query: string;
+  memories: MekoCitation[];
+  knowledge: MekoCitation[];
+  conversation_hits: MekoCitation[];
+  captured_at: string;
+  reason?: string;
+  error?: string;
+  token_savings?: { tokens_saved?: number } | null;
+  datapack_id?: string;
+  conversation_id?: string;
+};
+
+export type MekoContextEvent = {
+  ts: string;
+  agent: string;
+  action: string;
+  detail: string;
+  citations: MekoCitation[];
+  artifact_hash?: string;
+  artifact_confirmed?: boolean;
+  conversation_id?: string;
+};
+
+export type MekoReplayTurn = {
+  ts: string;
+  agent: string;
+  agent_id: string;
+  conversation_id: string;
+  message_id: string;
+  scenario_id?: string;
+  input: string;
+  output: string;
+  reasoning: string;
+  plan: string[];
+  citation_ids: string[];
+  artifact_hash?: string | null;
+  memory_ids: string[];
+};
+
+export type MekoReplay = {
+  status: 'disabled' | 'unavailable' | 'ready';
+  reason?: string;
+  error?: string;
+  datapack_id?: string;
+  owner_id?: string;
+  scenario_id?: string;
+  counterpart_key?: string;
+  agents?: string[];
+  conversation_count?: number;
+  turn_count?: number;
+  turns: MekoReplayTurn[];
+};
+
+export type MekoArtifact = {
+  artifact_id?: string;
+  content_hash: string;
+  filename?: string;
+  content_type?: string;
+  size_bytes?: number;
+  verified: boolean;
+  text: string;
 };
 
 export type ConversationStateUpdate = Partial<ConversationState>;
@@ -170,6 +251,27 @@ export function useConversationState() {
     // AG-UI state updates replace the full object. Preserve fields owned by
     // other phases when applying a partial UI update.
     agent.setState({ ...(agent.state ?? {}), ...update });
+  };
+
+  /**
+   * Ensure graph runs carry the same hash-only owner identity as the backend
+   * memory routes. The raw cookie remains HttpOnly; /api/client-id exposes only
+   * its derived hash to this browser.
+   */
+  const ensureClientId = async (): Promise<string | undefined> => {
+    const existing = (agent.state as ConversationState | undefined)?.client_id;
+    if (existing) return existing;
+    try {
+      const response = await fetch('/api/client-id', { cache: 'no-store' });
+      if (!response.ok) return undefined;
+      const data = (await response.json()) as { client_id?: string };
+      if (!data.client_id) return undefined;
+      agent.setState({ ...(agent.state ?? {}), client_id: data.client_id });
+      await copilotkit.waitForPendingFrameworkUpdates();
+      return data.client_id;
+    } catch {
+      return undefined;
+    }
   };
 
   const setPhase = (phase: ConversationState['phase']) => {
@@ -187,6 +289,7 @@ export function useConversationState() {
   const runLiveTurn = async (speaker: TranscriptTurn['speaker'], text: string) => {
     const cleanText = text.trim();
     if (!cleanText || agent.isRunning) return;
+    await ensureClientId();
 
     const transcript = [
       ...(state.transcript ?? []),
@@ -214,6 +317,7 @@ export function useConversationState() {
 
   const startReactiveSession = async (prefillQuery?: string) => {
     if (agent.isRunning) return;
+    await ensureClientId();
 
     setPartial({
       phase: 'live',
@@ -233,6 +337,7 @@ export function useConversationState() {
   const runOpponentTurn = async (text: string) => {
     const cleanText = text.trim();
     if (!cleanText || agent.isRunning) return;
+    await ensureClientId();
 
     const transcript = [
       ...(state.transcript ?? []),
@@ -259,6 +364,7 @@ export function useConversationState() {
 
   const runDebrief = async () => {
     if (agent.isRunning) return;
+    await ensureClientId();
 
     setPartial({ phase: 'debrief' });
     await copilotkit.waitForPendingFrameworkUpdates();
@@ -290,6 +396,8 @@ export function useConversationState() {
       reactive_reply: null,
       debrief_notes: [],
       conversation_source: undefined,
+      meko_snapshot: undefined,
+      meko_events: [],
     });
   };
 
@@ -313,6 +421,7 @@ export function useConversationState() {
     options?: { contextBrief?: ContextBrief },
   ) => {
     if (agent.isRunning) return;
+    await ensureClientId();
 
     setPartial({
       scenario_id: scenarioId,

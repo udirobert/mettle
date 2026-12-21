@@ -1,0 +1,247 @@
+.panel {
+  background: color-mix(in srgb, var(--surface) 92%, var(--cobalt) 8%);
+  border: 1px solid var(--tint-signal-line);
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+}
+
+.head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+
+.title {
+  align-items: center;
+  color: var(--signal-strong-ink);
+  display: inline-flex;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  gap: 0.35rem;
+  letter-spacing: 0.12em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.count {
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.explanation {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.groupLabel {
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  margin: 0 0 0.25rem;
+  text-transform: uppercase;
+}
+
+.note,
+.latest {
+  color: var(--ink);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.latest strong {
+  color: var(--signal-strong-ink);
+}
+
+.citations {
+  display: grid;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.citations li {
+  border-left: 2px solid var(--cobalt);
+  color: var(--ink);
+  font-size: 0.86rem;
+  line-height: 1.45;
+  padding-left: 0.6rem;
+}
+
+.citations li span {
+  color: var(--ink-soft);
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.1rem;
+  text-transform: uppercase;
+}
+
+.saving {
+  color: var(--signal-strong-ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  margin: 0;
+}
+
+.trail {
+  display: grid;
+  gap: 0.55rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.event {
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  border: 1px solid var(--line);
+  padding: 0.55rem 0.65rem;
+}
+
+.eventTop {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+
+.eventTop strong {
+  color: var(--signal-strong-ink);
+  font-size: 0.84rem;
+}
+
+.eventTop span {
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.event p {
+  color: var(--ink);
+  font-size: 0.84rem;
+  line-height: 1.4;
+  margin: 0.3rem 0;
+}
+
+.evidenceRow {
+  align-items: center;
+  color: var(--ink-soft);
+  display: flex;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  gap: 0.65rem;
+}
+
+.evidenceRow span {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.2rem;
+}
+
+.caveat {
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  margin: 0;
+  padding-top: 0.65rem;
+}
+
+.replayBlock {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.replayButton {
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--tint-signal-line);
+  color: var(--signal-strong-ink);
+  cursor: pointer;
+  display: inline-flex;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  gap: 0.35rem;
+  justify-self: start;
+  letter-spacing: 0.08em;
+  padding: 0.45rem 0.6rem;
+  text-transform: uppercase;
+}
+
+.replayButton:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.replayError {
+  color: var(--danger, #a33);
+  font-size: 0.8rem;
+  margin: 0;
+}
+
+.replay {
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 0.6rem;
+  padding-top: 0.65rem;
+}
+
+.replayTurns {
+  display: grid;
+  gap: 0.55rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.replayTurns li {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  border-left: 2px solid var(--cobalt);
+  padding: 0.55rem 0.65rem;
+}
+
+.replayTurns p {
+  color: var(--ink);
+  font-size: 0.82rem;
+  line-height: 1.42;
+  margin: 0.25rem 0;
+}
+
+.replayTurns b {
+  color: var(--signal-strong-ink);
+}
+
+.artifactView {
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 0.65rem;
+}
+
+.artifactView pre {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 0.76rem;
+  line-height: 1.45;
+  margin: 0;
+  max-height: 22rem;
+  overflow: auto;
+  padding: 0.65rem;
+  white-space: pre-wrap;
+}

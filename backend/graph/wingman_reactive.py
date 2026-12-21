@@ -8,8 +8,12 @@ when no API key is configured.
 
 from __future__ import annotations
 
+import os
+
 from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.types import interrupt
+
+from context import meko
 
 from .llm import get_llm
 from .state import ConversationState
@@ -176,12 +180,21 @@ def wait_for_reactive_query(state: ConversationState) -> dict:
 def answer_reactive_query(state: ConversationState) -> dict:
     """Produce a short, context-grounded tactical answer to the user's query.
 
-    Uses the transcript, counterpart profile, and coach analysis to generate
-    a specific reply the user can act on immediately. Falls back to a
-    deterministic concern-keyword reply when no API key is configured.
+    Uses the transcript, counterpart profile, coach analysis, and selectively
+    recalled shared memory. Falls back to a deterministic concern-keyword reply
+    when no API key is configured.
     """
     query = state.get("open_reactive_query") or ""
+    snapshot = meko.recall(
+        f"Live wingman question: {query}. Relevant prior commitments, objections, "
+        "counterpart preferences, and rehearsal outcomes.",
+        state,
+        role="wingman",
+        limit=6,
+    )
+    shared_context = meko.format_snapshot_for_prompt(snapshot, limit=6)
 
+    usage = {"input_tokens": 0, "output_tokens": 0}
     llm = get_llm(max_tokens=250)
     if llm is None:
         reply = _build_fallback_reply(state)
@@ -197,6 +210,8 @@ def answer_reactive_query(state: ConversationState) -> dict:
             transcript_context=_format_transcript_context(state.get("transcript", [])),
             blind_spots=_format_list(analysis.get("blind_spots", [])),
         )
+        if shared_context:
+            user_message = f"{user_message}\n\n{shared_context}"
 
         try:
             response = llm.invoke(
@@ -205,6 +220,11 @@ def answer_reactive_query(state: ConversationState) -> dict:
                     HumanMessage(content=user_message),
                 ]
             )
+            response_usage = getattr(response, "usage_metadata", None) or {}
+            usage = {
+                "input_tokens": int(response_usage.get("input_tokens") or 0),
+                "output_tokens": int(response_usage.get("output_tokens") or 0),
+            }
             reply = (
                 response.content.strip()
                 if response.content
@@ -215,9 +235,62 @@ def answer_reactive_query(state: ConversationState) -> dict:
 
     publish_reply(reply)
 
-    return {
+    citation_count = sum(
+        len(snapshot.get(key) or [])
+        for key in ("memories", "knowledge", "conversation_hits")
+    )
+    citation_ids = [
+        item.get("id")
+        for key in ("memories", "knowledge", "conversation_hits")
+        for item in (snapshot.get(key) or [])
+        if item.get("id")
+    ]
+    turn = meko.record_turn(
+        "wingman",
+        state,
+        input_text=query,
+        output_text=reply,
+        reasoning=(
+            "Answered the immediate question with a say-out-loud response, using "
+            f"{citation_count} selectively recalled shared-context item(s) instead "
+            "of replaying the whole history."
+        ),
+        plan=[
+            "Recall only memory relevant to the urgent question.",
+            "Ground the answer in the current transcript and counterpart concerns.",
+            "Keep the response short enough to use mid-conversation.",
+        ],
+        metadata={
+            "source_event": state.get("conversation_source"),
+            "citation_ids": citation_ids[:12],
+        },
+    )
+    if usage["input_tokens"] or usage["output_tokens"]:
+        meko.track_token_usage(
+            "wingman",
+            state,
+            name="Reactive wingman answer",
+            input_tokens=usage["input_tokens"],
+            output_tokens=usage["output_tokens"],
+            model=os.environ.get("OPENAI_MODEL"),
+        )
+
+    update = {
         "reactive_reply": reply,
         "open_reactive_query": None,
         "awaiting_reactive_query": False,
         "reactive_query_prefill": None,
+        "meko_snapshot": snapshot,
     }
+    if snapshot.get("status") != "disabled":
+        update["meko_events"] = meko.append_event(
+            state,
+            meko.evidence_event(
+                "wingman",
+                "recall+trace",
+                f"Answered a live question with {citation_count} shared-context item(s) available.",
+                snapshot=snapshot,
+                conversation_id=(turn or {}).get("conversation_id"),
+            ),
+        )
+    return update
