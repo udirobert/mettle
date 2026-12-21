@@ -1798,7 +1798,13 @@ def status() -> dict[str, Any]:
         return {"enabled": False, "degraded": True, "reason": reason}
     try:
         with _client_scope() as client:
-            datapack = _datapack(client)
+            cfg = _config()
+            status_owner = (
+                "c_contextcon_demo"
+                if (cfg.get("METTLE_CONTEXTCON_DATAPACK_ID") or "").strip()
+                else None
+            )
+            datapack = _datapack(client, status_owner)
             trace_id = uuid.uuid4().hex
             description = client.call(
                 "datapack_describe",
