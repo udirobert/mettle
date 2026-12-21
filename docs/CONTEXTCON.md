@@ -165,10 +165,20 @@ Mettle existed before ContextCon as a conversation-agent product. The ContextCon
 - Tests: `cd backend && uv run pytest -q`
 - Benchmark uses Fireworks `accounts/fireworks/models/glm-5p3`; product model selection remains configurable through `OPENAI_MODEL`/`OPENAI_BASE_URL`
 
+## Submission assets
+
+- presentation PDF release asset: https://github.com/udirobert/mettle/releases/download/contextcon-submission-v1/mettle-remembered-presentation.pdf
+- demo video release asset: https://github.com/udirobert/mettle/releases/download/contextcon-submission-v1/mettle-remembered-demo.mp4 (2:05, 1920×1080, narration included)
+- media source bundle: https://github.com/udirobert/mettle/releases/download/contextcon-submission-v1/mettle-contextcon-media-source.zip
+- presentation source: `docs/contextcon-submission/presentation.html`
+- demo script: `docs/contextcon-submission/demo-script.md`
+- HackerEarth draft: `docs/contextcon-submission/hackerearth-submission-draft.md`
+- Editframe video source and narration segments: `video/`; download and extract the media source bundle into `video/src/assets/` to regenerate the video locally
+
 ## Remaining submission checklist
 
-- [ ] push the final public branch and confirm the live deployment uses this build
-- [ ] record the under-five-minute demo video
-- [ ] prepare the presentation upload
+- [x] push the final public branch and confirm the live deployment uses this build
+- [x] record the under-five-minute demo video
+- [x] prepare the presentation upload
 - [ ] submit with theme **Show Your Work** and include the benchmark artifacts as documentation
 - [ ] disclose the pre-existing Mettle base in the submission text

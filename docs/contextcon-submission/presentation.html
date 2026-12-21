@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mettle Remembered — ContextCon Presentation</title>
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #17150f; }
+  body { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #201c15; }
+  .slide {
+    width: 13.333in;
+    height: 7.5in;
+    padding: 0.58in 0.72in;
+    page-break-after: always;
+    position: relative;
+    overflow: hidden;
+    background: #f3eddf;
+  }
+  .slide.dark { background: #17150f; color: #fff8e8; }
+  .slide.deep { background: #242116; color: #fff8e8; }
+  .kicker { font-size: 0.16in; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 800; color: #755f31; margin: 0 0 0.18in; }
+  .dark .kicker, .deep .kicker { color: #d8b869; }
+  h1 { font-size: 0.78in; line-height: 0.92; letter-spacing: -0.055em; margin: 0; max-width: 9.5in; }
+  h2 { font-size: 0.48in; line-height: 1; letter-spacing: -0.035em; margin: 0 0 0.28in; }
+  h3 { font-size: 0.23in; margin: 0 0 0.09in; }
+  p { font-size: 0.21in; line-height: 1.38; margin: 0 0 0.14in; }
+  .lede { font-size: 0.3in; line-height: 1.28; max-width: 9.7in; margin-top: 0.35in; }
+  .small { font-size: 0.15in; line-height: 1.35; }
+  .muted { color: #6f685a; }
+  .dark .muted, .deep .muted { color: #cfc4aa; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.34in; align-items: center; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.2in; }
+  .card { background: #fffaf0; border: 1px solid #ddd1b8; border-radius: 0.2in; padding: 0.22in; box-shadow: 0 0.08in 0.22in rgba(43,34,18,0.08); }
+  .dark .card, .deep .card { background: #28251a; border-color: #57503d; box-shadow: none; }
+  .metric { font-size: 0.52in; letter-spacing: -0.045em; font-weight: 850; margin: 0; color: #17150f; }
+  .dark .metric, .deep .metric { color: #fff8e8; }
+  .metric-label { font-size: 0.15in; line-height: 1.28; color: #6f685a; margin-top: 0.06in; }
+  .dark .metric-label, .deep .metric-label { color: #cfc4aa; }
+  .pill { display: inline-block; border-radius: 99px; padding: 0.055in 0.11in; font-size: 0.14in; font-weight: 800; background: #e5d9bc; color: #3f321d; margin: 0 0.06in 0.07in 0; }
+  .dark .pill, .deep .pill { background: #4b412b; color: #ffe7a8; }
+  .flow { display: flex; align-items: center; gap: 0.12in; margin: 0.25in 0; }
+  .node { flex: 1; text-align: center; padding: 0.16in 0.08in; border-radius: 0.16in; background: #fffaf0; border: 1px solid #d9cdb4; font-weight: 800; font-size: 0.18in; }
+  .arrow { color: #80682f; font-size: 0.28in; font-weight: 800; }
+  .memory { margin-top: 0.16in; padding: 0.17in; text-align: center; border-radius: 0.18in; background: #272319; color: #ffe7a8; font-weight: 850; font-size: 0.2in; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.17in; background: #fffaf0; border-radius: 0.16in; overflow: hidden; }
+  th, td { padding: 0.11in 0.12in; text-align: left; border-bottom: 1px solid #e1d8c6; }
+  th { font-size: 0.13in; text-transform: uppercase; letter-spacing: 0.08em; color: #695c42; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr:last-child td { border-bottom: 0; }
+  img.screenshot { width: 100%; border-radius: 0.16in; border: 1px solid #d8cdb6; box-shadow: 0 0.1in 0.3in rgba(43,34,18,0.14); background: white; }
+  .quote { font-size: 0.28in; line-height: 1.32; font-weight: 700; letter-spacing: -0.015em; }
+  .footer { position: absolute; left: 0.72in; right: 0.72in; bottom: 0.26in; display: flex; justify-content: space-between; color: #857760; font-size: 0.12in; }
+  .dark .footer, .deep .footer { color: #9f9378; }
+  .big-number { position: absolute; right: 0.55in; bottom: 0.1in; font-size: 2.6in; line-height: 1; font-weight: 900; letter-spacing: -0.08em; color: rgba(117,95,49,0.11); }
+  .dark .big-number, .deep .big-number { color: rgba(255,232,168,0.09); }
+  ul { margin: 0.1in 0 0 0.23in; padding: 0; }
+  li { font-size: 0.19in; line-height: 1.38; margin-bottom: 0.09in; }
+  .split-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0.2in; }
+  .badge-row { margin-top: 0.24in; }
+  .link { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.16in; color: #4d4026; }
+  .dark .link, .deep .link { color: #f0d996; }
+</style>
+</head>
+<body>
+
+<section class="slide dark">
+  <p class="kicker">ContextCon · Show Your Work</p>
+  <h1>Mettle Remembered</h1>
+  <p class="lede">Five conversation agents share one durable Meko context layer — and every recommendation can be replayed to the memory, knowledge, artifact, reasoning, and token cost that shaped it.</p>
+  <div class="badge-row">
+    <span class="pill">conversations</span><span class="pill">memory</span><span class="pill">knowledge</span><span class="pill">artifacts</span><span class="pill">decision traces</span><span class="pill">self-learning</span>
+  </div>
+  <div class="footer"><span>ContextCon 2026</span><span>mettle-xi.vercel.app/contextcon</span></div>
+  <div class="big-number">01</div>
+</section>
+
+<section class="slide">
+  <p class="kicker">The problem</p>
+  <h2>High-stakes conversations are longitudinal. Agents are not.</h2>
+  <div class="grid2">
+    <div>
+      <p class="quote">A salary review is not one chat. It is preparation, rehearsal, live support, debrief — and the next conversation.</p>
+      <p style="margin-top:0.22in">When each agent starts cold, the user reconstructs the same history. When the whole history is pasted forward, cost grows and the decisive facts are buried.</p>
+    </div>
+    <div class="card">
+      <h3>The synthetic judge scenario</h3>
+      <p>Dana Whitfield has deferred a raise twice. The user is preparing to ask for <strong>$185k base and the senior title</strong>.</p>
+      <p class="small muted">Prior context: March team-health metrics are still owed, Dana promised a leveling rubric, title can move faster than cash, and above-band cash requires VP sign-off before the cycle closes.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Problem</span><span>02</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">The system</p>
+  <h2>Five agent roles. One shared memory.</h2>
+  <div class="flow">
+    <div class="node">Scout<br><span class="small muted">evidence leads</span></div><div class="arrow">→</div>
+    <div class="node">Coach<br><span class="small muted">strategy</span></div><div class="arrow">→</div>
+    <div class="node">Opponent<br><span class="small muted">rehearsal</span></div><div class="arrow">→</div>
+    <div class="node">Wingman<br><span class="small muted">live assist</span></div><div class="arrow">→</div>
+    <div class="node">Debrief<br><span class="small muted">commitments</span></div>
+  </div>
+  <div class="memory">Meko datapack · owner-scoped shared context</div>
+  <div class="grid2" style="margin-top:0.28in">
+    <div class="card"><h3>Reads</h3><p>Bounded cross-agent recall: commitments, preferences, objections, playbook knowledge, prior turns.</p></div>
+    <div class="card"><h3>Writes</h3><p>Agent-attributed conversations, quote-verified commitments, lessons, hash-addressed artifacts, token usage.</p></div>
+  </div>
+  <div class="footer"><span>Architecture</span><span>03</span></div>
+</section>
+
+<section class="slide dark">
+  <p class="kicker">Live decision</p>
+  <h2>“Cash cannot move this cycle. What should I ask instead?”</h2>
+  <div class="grid2">
+    <div>
+      <p class="quote">“Can we confirm the senior title now and put a dated cash review in writing before the compensation cycle closes — with the VP sign-off criteria?”</p>
+      <p class="muted">The answer is not generic negotiation advice. It uses recalled process constraints and prior commitments.</p>
+    </div>
+    <div>
+      <img class="screenshot" src="assets/live-decision-trace.png" alt="Live Wingman decision and replay trace">
+    </div>
+  </div>
+  <div class="footer"><span>Live demo</span><span>04</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Show your work</p>
+  <h2>A judge can inspect input → reasoning → output.</h2>
+  <div class="grid2">
+    <div>
+      <ul>
+        <li>Each turn stores the input, output, reasoning, plan, scenario, counterpart, and role metadata.</li>
+        <li><code>/meko/replay</code> reconstructs the bounded cross-agent trace.</li>
+        <li>Citations show which memory and knowledge items shaped the answer.</li>
+        <li>Artifact hashes can be read back and verified locally.</li>
+      </ul>
+    </div>
+    <div><img class="screenshot" src="assets/wingman-turn-trace.png" alt="Wingman trace with input reasoning output and citations"></div>
+  </div>
+  <div class="footer"><span>Decision trace</span><span>05</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Meko feature depth</p>
+  <h2>Not a cache — a governed context layer.</h2>
+  <div class="grid3">
+    <div class="card"><h3>Conversations</h3><p class="small">Agent-attributed turns with reasoning and metadata.</p></div>
+    <div class="card"><h3>Memory</h3><p class="small">Quote-verified commitments, preferences, objections, lessons.</p></div>
+    <div class="card"><h3>Knowledge</h3><p class="small">Negotiation playbooks indexed once and selectively retrieved.</p></div>
+    <div class="card"><h3>Artifacts</h3><p class="small">Coach briefs and debrief reports, hash-addressed and verified.</p></div>
+    <div class="card"><h3>Decision traces</h3><p class="small">Cross-agent replay plus token accounting on every turn.</p></div>
+    <div class="card"><h3>Datapacks</h3><p class="small">Synthetic judge fixture; per-owner isolation in normal product use.</p></div>
+  </div>
+  <p class="small muted" style="margin-top:0.22in">Self-learning loop: a weak Wingman search was diagnosed, remediated with memory + knowledge, and reverified through <code>selflearning_verify</code>.</p>
+  <div class="footer"><span>Meko use · 30% judging weight</span><span>06</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Measured token efficiency</p>
+  <h2>Same frozen inputs. 10 baseline runs. 10 Meko runs.</h2>
+  <table>
+    <thead><tr><th>Metric</th><th class="num">Baseline</th><th class="num">Meko</th><th class="num">Result</th></tr></thead>
+    <tbody>
+      <tr><td>Mean total tokens / run</td><td class="num">44,067</td><td class="num">10,278</td><td class="num"><strong>4.29× reduction</strong></td></tr>
+      <tr><td>Mean input tokens / run</td><td class="num">41,279</td><td class="num">7,512</td><td class="num"><strong>5.49× reduction</strong></td></tr>
+      <tr><td>Mean cost / run</td><td class="num">$0.07006</td><td class="num">$0.02269</td><td class="num"><strong>3.09× reduction</strong></td></tr>
+      <tr><td>Mean deterministic quality</td><td class="num">0.931</td><td class="num">0.950</td><td class="num"><strong>+0.019</strong></td></tr>
+      <tr><td>Mean wall latency</td><td class="num">14.36s</td><td class="num">26.93s</td><td class="num">overhead disclosed</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted" style="margin-top:0.18in">Provider-reported usage, live Meko Cloud, live Fireworks GLM-5p3, temperature 0. Model latency slightly favors Meko; synchronous memory writes explain the wall-clock tradeoff.</p>
+  <div class="footer"><span>Evidence</span><span>07</span></div>
+</section>
+
+<section class="slide deep">
+  <p class="kicker">Self-learning loop</p>
+  <h2>Weak retrieval became a system improvement.</h2>
+  <div class="grid2">
+    <div>
+      <p class="metric">0.37 → 0.6758</p>
+      <p class="metric-label">best retrieval score after remediation · outcome reported by Meko: improved</p>
+      <p style="margin-top:0.24in">The original cash-constraint query had low coverage. We added a focused playbook section, a debrief lesson, a tighter live tactic, and a live-tactics knowledge document, then replayed the saved search.</p>
+    </div>
+    <div class="card">
+      <h3>Reported honestly</h3>
+      <p>The final band is still <strong>mid</strong>, not high. The evidence is valuable because the loop is inspectable: weak search → diagnosis → memory/knowledge writes → verification.</p>
+      <p class="small muted">Structured evidence: <span class="link">docs/contextcon-selflearning-verify.json</span></p>
+    </div>
+  </div>
+  <div class="footer"><span>Self-learning</span><span>08</span></div>
+</section>
+
+<section class="slide">
+  <p class="kicker">Trust boundary</p>
+  <h2>Shared memory without turning memory into truth.</h2>
+  <div class="split-list">
+    <div class="card"><h3>Privacy posture</h3><ul><li>Dana Whitfield / Meridian Labs is synthetic.</li><li>Ordinary users get per-owner datapack isolation.</li><li>The public fixture is pinned only for the demo owner.</li></ul></div>
+    <div class="card"><h3>Evidence posture</h3><ul><li>No verbatim transcript quote → no durable commitment memory.</li><li>Exact owner/counterpart metadata controls prompt promotion.</li><li>The product remains fail-open when Meko is unavailable.</li></ul></div>
+  </div>
+  <div style="margin-top:0.3in"><img class="screenshot" src="assets/artifact-verified.png" alt="SHA-256 verified artifact readback"></div>
+  <div class="footer"><span>Governance</span><span>09</span></div>
+</section>
+
+<section class="slide dark">
+  <p class="kicker">Why it matters</p>
+  <h2>Agents that remember can explain themselves.</h2>
+  <p class="lede">Mettle turns shared context into a user-visible trust surface: better continuity, lower token use, and a decision trail a judge can inspect in two minutes.</p>
+  <div class="grid3" style="margin-top:0.34in">
+    <div class="card"><p class="metric">4</p><p class="metric-label">agent conversations in the canonical replay</p></div>
+    <div class="card"><p class="metric">10×10</p><p class="metric-label">baseline/Meko benchmark runs</p></div>
+    <div class="card"><p class="metric">SHA-256</p><p class="metric-label">artifact readback verification</p></div>
+  </div>
+  <p class="link" style="margin-top:0.34in">https://mettle-xi.vercel.app/contextcon · github.com/udirobert/mettle</p>
+  <p class="small muted">Disclosure: Mettle existed before ContextCon. The new hackathon work is the shared Meko context layer, replay/audit surface, token instrumentation, benchmark harness, self-learning remediation, and documentation.</p>
+  <div class="footer"><span>Mettle Remembered</span><span>10</span></div>
+</section>
+
+</body>
+</html>

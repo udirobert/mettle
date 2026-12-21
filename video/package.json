@@ -1,0 +1,27 @@
+{
+  "name": "mettle-contextcon-video",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "render": "editframe render -o ../docs/contextcon-submission/mettle-remembered-demo.mp4",
+    "start": "editframe preview"
+  },
+  "dependencies": {
+    "@editframe/api": "0.61.2",
+    "@editframe/assets": "0.61.2",
+    "@editframe/cli": "0.61.2",
+    "@editframe/dev-server": "0.61.2",
+    "@editframe/react": "0.61.2",
+    "@editframe/vite-plugin": "0.61.2",
+    "@vitejs/plugin-react": "6.3.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "vite": "8.4.5",
+    "vite-plugin-singlefile": "2.3.4"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.33",
+    "@types/react-dom": "18.3.7"
+  }
+}

@@ -57,3 +57,8 @@ next-env.d.ts
 .commandcode/
 
 .tmp_repos/
+
+# Generated ContextCon media artifacts (distributed as release assets)
+docs/contextcon-submission/mettle-remembered-demo.mp4
+docs/contextcon-submission/mettle-remembered-presentation.pdf
+video/src/assets/*.mp4
