@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  experimental: {
+    agentUpgrade: "security",
+  },
   // Standalone output is for Docker self-hosting; Vercel's adapter does not
   // emit the files Next.js 16.3 expects when standalone is enabled, causing an
   // ENOENT for next-server.js.nft.json. See vercel/next.js#96646.
