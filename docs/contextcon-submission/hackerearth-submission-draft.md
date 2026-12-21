@@ -14,7 +14,7 @@ Five conversation agents share one durable Meko context layer — and every reco
 
 ## Video URL
 
-`TODO — upload docs/contextcon-submission/mettle-remembered-demo.mp4 and paste the public video URL here`
+https://www.youtube.com/watch?v=g1J5i083GmQ
 
 ## Presentation
 

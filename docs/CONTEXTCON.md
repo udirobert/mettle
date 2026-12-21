@@ -168,7 +168,8 @@ Mettle existed before ContextCon as a conversation-agent product. The ContextCon
 ## Submission assets
 
 - presentation PDF release asset: https://github.com/udirobert/mettle/releases/download/contextcon-submission-v1/mettle-remembered-presentation.pdf
-- demo video release asset: https://github.com/udirobert/mettle/releases/download/contextcon-submission-v1/mettle-remembered-demo.mp4 (2:05, 1920×1080, narration included)
+- demo video: https://www.youtube.com/watch?v=g1J5i083GmQ (2:06, unlisted, narration included)
+- demo video release asset: https://github.com/udirobert/mettle/releases/download/contextcon-submission-v1/mettle-remembered-demo.mp4
 - media source bundle: https://github.com/udirobert/mettle/releases/download/contextcon-submission-v1/mettle-contextcon-media-source.zip
 - presentation source: `docs/contextcon-submission/presentation.html`
 - demo script: `docs/contextcon-submission/demo-script.md`
