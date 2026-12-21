@@ -34,7 +34,7 @@ export const Video = () => {
       mode="sequence"
       overlap="0.35s"
     >
-      <Timegroup mode="fixed" duration="13.2s" className="scene dark-scene scene-pad">
+      <Timegroup mode="fixed" duration="14s" className="scene dark-scene scene-pad">
         <Audio src="/assets/audio/scene1.m4a" />
         <div className="fade-in">
           <p className="kicker">ContextCon · Show Your Work</p>
@@ -52,6 +52,8 @@ export const Video = () => {
           <span className="pill">knowledge</span>
           <span className="pill">artifacts</span>
           <span className="pill">decision traces</span>
+          <span className="pill">memory causality</span>
+          <span className="pill">human approval</span>
           <span className="pill">self-learning</span>
         </div>
         <div className="footer-mark">
@@ -60,7 +62,7 @@ export const Video = () => {
         </div>
       </Timegroup>
 
-      <Timegroup mode="fixed" duration="14.2s" className="scene cream-scene scene-pad">
+      <Timegroup mode="fixed" duration="18s" className="scene cream-scene scene-pad">
         <Audio src="/assets/audio/scene2.m4a" />
         <p className="kicker">One memory, every role</p>
         <h1 className="title-lg">Five agent roles. One shared datapack.</h1>
@@ -79,8 +81,8 @@ export const Video = () => {
           <div className="info-card rise-in delay-3">
             <h3>Writes</h3>
             <p>
-              Agent-attributed conversations, verified commitments, lessons, artifacts, and token
-              usage.
+              Agent-attributed conversations, verified commitments, lessons, artifacts, workflow
+              state, retrieval operations, and token usage.
             </p>
           </div>
         </div>
@@ -95,14 +97,18 @@ export const Video = () => {
             <span className="browser-dot" style={{ background: '#62c454' }} />
             <span className="browser-url">mettle-xi.vercel.app/contextcon</span>
           </div>
-          <EFVideo src="/assets/contextcon-live-demo.mp4" className="demo-video" />
+          <EFVideo
+            src="/assets/contextcon-live-demo.mp4"
+            playbackRate={0.92}
+            className="demo-video"
+          />
         </div>
         <Text duration="5.2s" className="video-label" split="word" stagger="55ms">
           Live decision → stored turn → cross-agent replay
         </Text>
       </Timegroup>
 
-      <Timegroup mode="fixed" duration="11s" className="scene dark-scene scene-pad">
+      <Timegroup mode="fixed" duration="11.7s" className="scene dark-scene scene-pad">
         <Audio src="/assets/audio/scene4.m4a" />
         <div className="artifact-layout">
           <div className="artifact-copy fade-in">
@@ -119,7 +125,7 @@ export const Video = () => {
         </div>
       </Timegroup>
 
-      <Timegroup mode="fixed" duration="20.8s" className="scene cream-scene scene-pad">
+      <Timegroup mode="fixed" duration="21.7s" className="scene cream-scene scene-pad">
         <Audio src="/assets/audio/scene5.m4a" />
         <p className="kicker">Measured, not asserted</p>
         <h1 className="title-lg">10 baseline runs. 10 Meko runs.</h1>
@@ -185,47 +191,54 @@ export const Video = () => {
         </table>
       </Timegroup>
 
-      <Timegroup mode="fixed" duration="16.6s" className="scene dark-scene scene-pad">
+      <Timegroup mode="fixed" duration="23.4s" className="scene dark-scene scene-pad">
         <Audio src="/assets/audio/scene6.m4a" />
-        <p className="kicker">Self-learning + trust boundary</p>
-        <h1 className="title-lg">Weak retrieval became a system improvement.</h1>
-        <div className="score-row fade-in">
-          <div className="score">0.37</div>
-          <div className="score-arrow">→</div>
-          <div className="score">0.6758</div>
-          <div className="score-caption">
-            best retrieval score after memory and knowledge remediation
-          </div>
-        </div>
-        <div className="trust-grid">
-          <div className="trust-card rise-in">
-            <h3>Inspectable loop</h3>
-            <p>Weak search → diagnosed gap → targeted memory + knowledge → selflearning_verify.</p>
-          </div>
-          <div className="trust-card rise-in delay-1">
-            <h3>Synthetic demo</h3>
-            <p>Dana Whitfield and Meridian Labs are benchmark data, not a real salary thread.</p>
-          </div>
-          <div className="trust-card rise-in delay-2">
-            <h3>Isolation by default</h3>
+        <p className="kicker">Evidence hardening</p>
+        <h1 className="title-lg">Causal memory. Governed memory. Resumable memory.</h1>
+        <div className="hardening-grid">
+          <div className="hardening-card rise-in">
+            <p className="hardening-value">10</p>
+            <h3>Traced decisions</h3>
             <p>
-              Ordinary users remain in per-owner datapacks; only the public demo owner is pinned.
+              Every decision carries retrieval, write, workflow, artifact, and token operations.
             </p>
           </div>
+          <div className="hardening-card rise-in delay-1">
+            <p className="hardening-value">on/off</p>
+            <h3>Memory causality</h3>
+            <p>The same fixed Wingman question is compared with and without shared memory.</p>
+          </div>
+          <div className="hardening-card rise-in delay-2">
+            <p className="hardening-value">approved</p>
+            <h3>Collective memory</h3>
+            <p>Lessons stay private until a person explicitly promotes them into shared memory.</p>
+          </div>
+          <div className="hardening-card rise-in delay-3">
+            <p className="hardening-value">resumed</p>
+            <h3>Checkpoint continuity</h3>
+            <p>A verified Coach checkpoint lets the Wingman continue in a second process.</p>
+          </div>
+        </div>
+        <div className="boundary-strip rise-in delay-3">
+          <span>
+            <strong>0.37 → 0.6758</strong> self-learning retrieval remediation
+          </span>
+          <span>per-owner isolation by default · AMP/YSQL blocker documented</span>
         </div>
       </Timegroup>
 
-      <Timegroup mode="fixed" duration="9.8s" className="scene dark-scene scene-pad">
+      <Timegroup mode="fixed" duration="11.1s" className="scene dark-scene scene-pad">
         <Audio src="/assets/audio/scene7.m4a" />
         <p className="kicker">Try the evidence</p>
         <Text className="title-xl" split="word" stagger="80ms">
-          Run one decision. Replay why it happened.
+          Run one decision. Test what memory changed.
         </Text>
         <div className="close-url rise-in delay-1">mettle-xi.vercel.app/contextcon</div>
         <p className="disclosure">
           Disclosure: Mettle existed before ContextCon. The new hackathon work is the shared Meko
-          context layer, replay and audit surface, token instrumentation, benchmark harness,
-          self-learning remediation, and documentation.
+          context layer, replay and audit surface, memory ablation, checkpoint/resume evidence,
+          human-approved promotion, token instrumentation, benchmark harness, self-learning
+          remediation, and documentation.
         </p>
       </Timegroup>
     </Timegroup>

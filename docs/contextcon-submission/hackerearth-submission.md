@@ -16,7 +16,7 @@ Five conversation agents share one durable Meko context layer — and every reco
 
 ## Video URL
 
-https://www.youtube.com/watch?v=g1J5i083GmQ
+https://www.youtube.com/watch?v=fla7M0kFYf0
 
 ## Presentation
 
@@ -112,6 +112,7 @@ After publication, the implementation was extended against the strongest prior-w
 - Debrief commitment writes are fail-closed: no verbatim transcript quote, no durable commitment memory.
 - Exact owner/counterpart metadata controls what is promoted into prompts.
 - The product remains fail-open when Meko is unavailable.
+- No real-user adoption or impact is claimed. The public evidence is synthetic, and the lightweight deployment telemetry is process-local/server-log oriented rather than durable user-impact evidence. A legitimate impact claim would require a genuine, consented, non-sensitive product use that the participant agrees may be summarized; no such artifact exists yet.
 
 ### Pre-existing-work disclosure
 

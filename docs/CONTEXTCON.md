@@ -163,7 +163,7 @@ Competitive research after publication identified several high-value gaps. They 
 | checkpoint/resume               | **Implemented and demonstrated.** Run `contextcon-resume-test-b22acb` checkpointed Coach as artifact `1b362272af04fb571598785cfd41e87d06f86822a739ab7829c2fde2f0df08e4`, exited before Wingman, verified that artifact in a second process, and completed Wingman with completion artifact `37c6ecdeb5a528b3a720a71908ef74104422e06458496e638088a6df696c6c05`. Replay marks both turns with `workflow_run_id`/`workflow_stage`. |
 | memory-on/off causality         | **Implemented.** `/meko/memory-ablation` runs the fixed input with shared memory versus ephemeral no-memory mode. Comparison artifact `9c2d4f68cd10ccabb684dd9d571f45f284e0098a3279a4ee0e9170a1ecc67440` is hash-verified; memory-on used six memories and two knowledge chunks, while memory-off performed no retrieval/writeback.                                                                                             |
 | AMP/YSQL in datapack            | **Verified blocker, not claimed.** The authenticated owner can read the datapack, but AMP discovery endpoints returned not-found and no YSQL connection fields were exposed. Probe artifact `13fa92cc964497709683ca352f9a898883bafde3063f43171546368b6f348671` records the negative evidence. Neon Postgres remains separate product infrastructure.                                                                            |
-| real-user impact                | **Still blocked** pending a sanitized, consented real conversation. Public evidence remains synthetic.                                                                                                                                                                                                                                                                                                                          |
+| real-user impact                | **Still blocked.** The only legitimate path is a genuine, consented, non-sensitive product use that the participant agrees may be summarized; seeded or self-congratulatory usage would not be credible impact evidence. No such artifact exists yet, so public evidence remains synthetic.                                                                                                                                     |
 
 The interactive judge page exposes the operation timeline, memory comparison, pending-lesson review/promotion, and audit generation behind fixed-input rate-limited proxy routes.
 
@@ -186,7 +186,7 @@ Mettle existed before ContextCon as a conversation-agent product. The ContextCon
 - Judge evidence page: `https://mettle-xi.vercel.app/contextcon`
 - Backend currently expected at `https://ungethe--mettle-agent.modal.run`
 - Backend endpoints: `POST /meko/status`, `POST /meko/replay`, `POST /meko/artifact`, `POST /meko/audit`, `POST /meko/learnings`, `POST /meko/promote`, `POST /meko/memory-ablation`
-- Production verification on 2026-12-21: replay returned 28 turns across 4 agent conversations, including visible Coach `coach_complete` and Wingman `wingman_resumed` workflow stages; newest-first deduplication yielded 10 distinct decisions, all operation-traced; audit, promotion, checkpoint, comparison, and AMP-probe artifacts were found and SHA-256 verified
+- Production verification on 2026-12-21: replay returned 30 turns across 4 agent conversations, including visible Coach `coach_complete` and Wingman `wingman_resumed` workflow stages; newest-first deduplication yielded 10 distinct decisions, all operation-traced; audit, promotion, checkpoint, comparison, and AMP-probe artifacts were found and SHA-256 verified
 - UI evidence panel: **Shared memory — show your work** in Coach/Rehearse/Debrief flows
 - Tests: `cd backend && uv run pytest -q`
 - Benchmark uses Fireworks `accounts/fireworks/models/glm-5p3`; product model selection remains configurable through `OPENAI_MODEL`/`OPENAI_BASE_URL`
@@ -194,7 +194,7 @@ Mettle existed before ContextCon as a conversation-agent product. The ContextCon
 ## Submission assets
 
 - presentation PDF release asset: https://github.com/udirobert/mettle/releases/download/contextcon-submission-v1/mettle-remembered-presentation.pdf
-- demo video: https://www.youtube.com/watch?v=g1J5i083GmQ (2:06, unlisted, narration included)
+- demo video: https://www.youtube.com/watch?v=fla7M0kFYf0 (2:15 as displayed by YouTube; 134.0s rendered, unlisted, narration included)
 - demo video release asset: https://github.com/udirobert/mettle/releases/download/contextcon-submission-v1/mettle-remembered-demo.mp4
 - media source bundle: https://github.com/udirobert/mettle/releases/download/contextcon-submission-v1/mettle-contextcon-media-source.zip
 - presentation source: `docs/contextcon-submission/presentation.html` (regenerated with a competitive-risk hardening slide after publication)
