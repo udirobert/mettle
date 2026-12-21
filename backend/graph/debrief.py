@@ -32,8 +32,9 @@ Rules:
 - If a nudge was sent during the conversation, note whether the pattern \
 it flagged was addressed or left open.
 - Do not invent commitments or objections that are not in the transcript.
-- For commitments, reuse the exact words from the transcript where possible —
-  unverifiable commitments are discarded downstream."""
+- For commitments, start with the actor and a commitment verb (for example
+  "Dana committed..." or "You promised...") and reuse the exact words from the
+  transcript where possible — unverifiable commitments are discarded downstream."""
 
 DEBRIEF_USER_TEMPLATE = """\
 Stakes: {stakes}

@@ -9,6 +9,7 @@ an LLM so the wiring can be proven end-to-end before any model logic.
 from __future__ import annotations
 
 import os
+from typing import Any
 
 from langchain_openai import ChatOpenAI
 
@@ -28,6 +29,17 @@ def get_llm(max_tokens: int | None = None) -> ChatOpenAI | None:
 
     model = os.environ.get("OPENAI_MODEL", DEFAULT_MODEL)
     base_url = os.environ.get("OPENAI_BASE_URL", "").strip() or None
+    kwargs: dict[str, Any] = {}
+    temperature = os.environ.get("OPENAI_TEMPERATURE", "").strip()
+    if temperature:
+        try:
+            kwargs["temperature"] = float(temperature)
+        except ValueError:
+            pass
     return ChatOpenAI(
-        model=model, api_key=api_key, base_url=base_url, max_tokens=max_tokens
+        model=model,
+        api_key=api_key,
+        base_url=base_url,
+        max_tokens=max_tokens,
+        **kwargs,
     )

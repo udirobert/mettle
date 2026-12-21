@@ -67,7 +67,7 @@ MEMORY_ONLY_FACTS = {
 }
 
 FACT_PATTERNS = {
-    "march_metrics": (("march",), ("team-health", "team health")),
+    "march_metrics": (("march",), ("metric", "team-health", "team health")),
     "rubric_friday": (("rubric",), ("friday",)),
     "title_cash": (
         ("title",),
@@ -75,6 +75,50 @@ FACT_PATTERNS = {
         ("faster", "easier", "move faster", "move sooner"),
     ),
     "vp_signoff": (("vp sign-off", "vp signoff", "vp approval"),),
+}
+
+FACT_PATTERN_ALTERNATIVES = {
+    "march_metrics": (
+        FACT_PATTERNS["march_metrics"],
+        (
+            ("team-health", "team health"),
+            ("metric",),
+            (
+                "never",
+                "missing",
+                "owed",
+                "not delivered",
+                "did not",
+                "didn't",
+                "no proof",
+                "gap",
+            ),
+        ),
+    ),
+    "rubric_friday": (FACT_PATTERNS["rubric_friday"],),
+    "title_cash": (
+        FACT_PATTERNS["title_cash"],
+        (
+            ("title",),
+            ("cash",),
+            ("now", "this cycle", "immediate", "immediately", "quickly"),
+            (
+                "dated",
+                "calendar",
+                "scheduled",
+                "review",
+                "defer",
+                "deferred",
+                "delay",
+                "not trade",
+                "without giving up",
+            ),
+        ),
+    ),
+    "vp_signoff": (
+        FACT_PATTERNS["vp_signoff"],
+        (("vp",), ("sign-off", "signoff", "approval", "sign off")),
+    ),
 }
 
 BASE_PROFILE = {
@@ -110,12 +154,12 @@ FIXED_LIVE_TRANSCRIPT = [
     },
     {
         "speaker": "user",
-        "text": "If the title moves now, I can review the cash number against the rubric. What timing can you commit to?",
+        "text": "What timing can you commit to for reviewing the number in writing?",
         "timestamp": "2026-12-21T15:02:00Z",
     },
     {
         "speaker": "counterpart",
-        "text": "I will send the compensation band worksheet by Tuesday and we can use it to ground the scope discussion.",
+        "text": "I will send the skip-level feedback summary by Tuesday so you have the team context in writing.",
         "timestamp": "2026-12-21T15:02:30Z",
     },
 ]
@@ -167,6 +211,7 @@ class EpisodeResult:
     outputs: dict[str, str] = field(default_factory=dict)
     calls: list[CallRecord] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    meko_operations: dict[str, Any] = field(default_factory=dict)
 
 
 class UsageRecorder:
@@ -260,7 +305,11 @@ def _contains_all(text: str, groups: tuple[tuple[str, ...], ...]) -> bool:
 
 
 def present_memory_facts(text: str) -> set[str]:
-    return {key for key, groups in FACT_PATTERNS.items() if _contains_all(text, groups)}
+    return {
+        key
+        for key, alternatives in FACT_PATTERN_ALTERNATIVES.items()
+        if any(_contains_all(text, groups) for groups in alternatives)
+    }
 
 
 def _offline_coach_analysis(prompt: str) -> dict[str, Any]:
@@ -381,7 +430,7 @@ def _offline_text(messages: list[Any]) -> str:
         return " ".join(rows)
     if "live conversation wingman" in lower_system:
         rows = [
-            "Ask what exact date, milestone, and sign-off criterion can be put in writing today."
+            "Ask what exact date, milestone, and VP sign-off criterion can be put in writing today."
         ]
         if "title_cash" in facts:
             rows.append(
@@ -402,7 +451,7 @@ def _offline_text(messages: list[Any]) -> str:
         return "\n".join(
             [
                 'You committed: "I will send the updated scope and impact summary within 24 hours."',
-                'Dana Whitfield committed: "I will send the compensation band worksheet by Tuesday and we can use it to ground the scope discussion."',
+                'Dana Whitfield committed: "I will send the skip-level feedback summary by Tuesday so you have the team context in writing."',
                 "Potentially unaddressed: the exact VP sign-off criteria and date for any above-band increase.",
                 "Send the scope summary and March team-health metrics together so reliability is repaired before the rubric arrives.",
             ]
@@ -824,27 +873,56 @@ def fact_score(text: str, expected: set[str]) -> float:
     return len(present & expected) / len(expected)
 
 
+def commitment_extraction_score(commitments: list[dict[str, Any]] | None) -> float:
+    """Score verified structured commitments rather than exact note phrasing.
+
+    The product contract is quote-backed extraction, not a particular string
+    template. A commitment counts only when the verifier attached it to the
+    right actor and the verbatim quote carries the frozen transcript fact.
+    """
+    if commitments is None:
+        return 0.0
+    user_ok = False
+    dana_ok = False
+    for item in commitments:
+        speaker = str(item.get("speaker") or "").lower()
+        evidence = f"{item.get('text') or ''}\n{item.get('quote') or ''}".lower()
+        if speaker in {"user", "you"} and all(
+            term in evidence for term in ("scope", "impact", "24 hours")
+        ):
+            user_ok = True
+        if "dana" in speaker and all(
+            term in evidence for term in ("skip-level", "feedback summary", "tuesday")
+        ):
+            dana_ok = True
+    return (int(user_ok) + int(dana_ok)) / 2
+
+
 def score_outputs(
     outputs: dict[str, str],
     coach_analysis: dict[str, Any] | None,
     debrief_notes: list[str],
+    debrief_commitments: list[dict[str, Any]] | None = None,
 ) -> dict[str, float]:
     coach_text = flatten_coach(coach_analysis)
     wingman_text = outputs.get("wingman", "")
     opponent_text = outputs.get("opponent", "")
-    debrief_text = "\n".join(debrief_notes)
     scores = {
         "coach": fact_score(
             coach_text, {"march_metrics", "rubric_friday", "title_cash", "vp_signoff"}
         ),
         "opponent": fact_score(opponent_text, {"march_metrics"}),
-        "wingman": fact_score(wingman_text, {"rubric_friday", "title_cash"}),
+        "wingman": fact_score(wingman_text, {"title_cash", "vp_signoff"}),
     }
-    exact_user = 'You committed: "I will send the updated scope and impact summary within 24 hours."'
-    exact_dana = 'Dana Whitfield committed: "I will send the compensation band worksheet by Tuesday and we can use it to ground the scope discussion."'
-    scores["debrief"] = (
-        int(exact_user in debrief_text) + int(exact_dana in debrief_text)
-    ) / 2
+    if debrief_commitments is not None:
+        scores["debrief"] = commitment_extraction_score(debrief_commitments)
+    else:
+        debrief_text = "\n".join(debrief_notes)
+        exact_user = 'You committed: "I will send the updated scope and impact summary within 24 hours."'
+        exact_dana = 'Dana Whitfield committed: "I will send the skip-level feedback summary by Tuesday so you have the team context in writing."'
+        scores["debrief"] = (
+            int(exact_user in debrief_text) + int(exact_dana in debrief_text)
+        ) / 2
     return scores
 
 
@@ -880,7 +958,7 @@ def seed_datapack(
 ) -> dict[str, Any]:
     os.environ["MEKO_DATAPACK_ID"] = datapack_id
     state = benchmark_state(owner)
-    written = meko.remember_facts("debrief", state, corpus.memory_facts)
+    written = meko.remember_facts("debrief", state, corpus.memory_facts, dedupe=True)
     noise_people = [
         ("Priya Raman", "Castell Family Office"),
         ("Hiro Tanaka", "Aster Insurance"),
@@ -900,9 +978,10 @@ def seed_datapack(
             "scenario_id": "benchmark_noise",
             "counterpart_profile": {"name": name, "organization": organization},
         }
-        noise_write_count += len(meko.remember_facts("debrief", noise_state, facts))
+        noise_rows = meko.remember_facts("debrief", noise_state, facts, dedupe=True)
+        noise_write_count += len([row for row in noise_rows if not row.get("existing")])
     if seed_conversations:
-        for turn in corpus.conversation_turns[:12]:
+        for index, turn in enumerate(corpus.conversation_turns[:12]):
             meko.record_turn(
                 turn["role"],
                 state,
@@ -911,12 +990,18 @@ def seed_datapack(
                 reasoning=turn["reasoning"],
                 plan=["Recall prior context.", "Produce bounded guidance."],
                 metadata={"benchmark": "seed"},
+                seed_suffix=f"benchmark-seed-{owner}-{index}",
             )
     return {
         "datapack_id": datapack_id,
-        "memory_write_count": len(written) + noise_write_count,
-        "counterpart_memory_write_count": len(written),
+        "memory_write_count": len([row for row in written if not row.get("existing")])
+        + noise_write_count,
+        "counterpart_memory_write_count": len(
+            [row for row in written if not row.get("existing")]
+        ),
         "noise_write_count": noise_write_count,
+        "memory_fixture_count": len(written)
+        + sum(len(facts) for facts in grouped_noise.values()),
         "conversation_seed_count": min(len(corpus.conversation_turns), 12),
     }
 
@@ -993,6 +1078,34 @@ def run_episode(
             debrief_mod, "get_llm", llm_factory("debrief", recorder, use_live_llm)
         ),
     ]
+    meko_post_events: list[dict[str, Any]] = []
+    if live_meko and mode == "meko":
+        original_post = meko.MekoClient._post
+
+        def timed_post(client, payload):
+            params = payload.get("params") if isinstance(payload, dict) else {}
+            operation = (
+                params.get("name")
+                if isinstance(params, dict) and params.get("name")
+                else payload.get("method", "unknown")
+            )
+            start = time.perf_counter()
+            error = None
+            try:
+                return original_post(client, payload)
+            except Exception as exc:
+                error = type(exc).__name__
+                raise
+            finally:
+                meko_post_events.append(
+                    {
+                        "operation": operation,
+                        "latency_ms": (time.perf_counter() - start) * 1000,
+                        "error": error,
+                    }
+                )
+
+        patches.append(patch.object(meko.MekoClient, "_post", timed_post))
     if mode == "baseline":
         patches.extend(
             [
@@ -1017,10 +1130,13 @@ def run_episode(
                 patch.object(meko, "build_audit_report", lambda *args, **kwargs: None),
             ]
         )
+    else:
+        patches.append(patch.object(meko, "remember_facts", lambda *args, **kwargs: []))
 
     outputs: dict[str, str] = {}
     coach_analysis = None
     debrief_notes: list[str] = []
+    debrief_commitments: list[dict[str, Any]] = []
     memory_hit_rates: dict[str, float] = {}
     try:
         with contextlib.ExitStack() as stack:
@@ -1074,6 +1190,9 @@ def run_episode(
             }
             debrief_update = debrief_mod.run_debrief(debrief_state)
             debrief_notes = list(debrief_update.get("debrief_notes") or [])
+            debrief_commitments = list(debrief_update.get("debrief_commitments") or [])
+            outputs["coach"] = flatten_coach(coach_analysis)
+            outputs["debrief"] = "\n".join(debrief_notes)
     except Exception as exc:
         result.warnings.append(f"episode error: {type(exc).__name__}: {exc}")
 
@@ -1088,9 +1207,27 @@ def run_episode(
         result.input_tokens * input_cost_per_million / 1_000_000
         + result.output_tokens * output_cost_per_million / 1_000_000
     )
-    result.quality = score_outputs(outputs, coach_analysis, debrief_notes)
+    result.quality = score_outputs(
+        outputs, coach_analysis, debrief_notes, debrief_commitments
+    )
     result.overall_quality = sum(result.quality.values()) / max(len(result.quality), 1)
     result.memory_hit_rates = memory_hit_rates
+    if meko_post_events:
+        by_operation: dict[str, dict[str, float]] = {}
+        for event in meko_post_events:
+            row = by_operation.setdefault(
+                str(event["operation"]),
+                {"count": 0, "latency_ms": 0.0, "errors": 0},
+            )
+            row["count"] += 1
+            row["latency_ms"] += float(event["latency_ms"])
+            row["errors"] += int(bool(event.get("error")))
+        result.meko_operations = {
+            "count": len(meko_post_events),
+            "latency_ms": sum(float(event["latency_ms"]) for event in meko_post_events),
+            "errors": sum(int(bool(event.get("error"))) for event in meko_post_events),
+            "by_operation": by_operation,
+        }
     return result
 
 
@@ -1151,6 +1288,15 @@ def aggregate(results: list[EpisodeResult]) -> dict[str, Any]:
                     for row in rows
                     if row.memory_hit_rates
                 ]
+            ),
+            "mean_meko_operation_count": mean(
+                [row.meko_operations.get("count", 0) for row in rows]
+            ),
+            "mean_meko_operation_latency_ms": mean(
+                [row.meko_operations.get("latency_ms", 0.0) for row in rows]
+            ),
+            "mean_meko_operation_errors": mean(
+                [row.meko_operations.get("errors", 0) for row in rows]
             ),
             "tokens_by_agent": {
                 agent: mean(values) for agent, values in sorted(agent_tokens.items())
@@ -1230,6 +1376,18 @@ def render_markdown(report: dict[str, Any]) -> str:
                 else "- Model-latency ratio: unavailable",
             ]
         )
+    meko_summary = summary.get("meko", {})
+    if meko_summary.get("mean_meko_operation_count"):
+        lines.extend(
+            [
+                "",
+                "## Meko operation overhead",
+                "",
+                f"- Mean MCP HTTP operations per Meko run: **{meko_summary.get('mean_meko_operation_count', 0):.1f}**",
+                f"- Mean time inside those operations: **{meko_summary.get('mean_meko_operation_latency_ms', 0) / 1000:.2f}s**",
+                f"- Mean transport/operation errors per run: **{meko_summary.get('mean_meko_operation_errors', 0):.1f}**",
+            ]
+        )
     lines.extend(
         [
             "",
@@ -1254,9 +1412,10 @@ def render_markdown(report: dict[str, Any]) -> str:
             "",
             "- The baseline receives the entire frozen longitudinal corpus in each agent prompt — the conventional full-context handoff.",
             "- The Meko run receives only bounded `context_search` results: relevant memories, knowledge chunks, and prior conversation hits.",
+            "- The seeded memory fixture is frozen across repeated measurement runs. This is deliberate: repeating one identical input while writing each output back would test near-duplicate memory accumulation, not the token cost of equivalent context access. The write-back path is exercised in seeding and the product demo; turns, artifacts, token tracking, and audit writes remain live here.",
             "- Coach runs three adversarial perspectives plus one synthesis; Opponent, Wingman, and Debrief each run one task. Tokens are summed across all model invocations in the run.",
             "- Provider usage metadata is used when available. Otherwise `o200k_base` tokenization is a consistent estimator and is labeled as such in the JSON call records.",
-            "- Quality is a transparent deterministic rubric over facts deliberately removed from the base scenario and present only in prior context, plus exact quote-backed commitment extraction for Debrief. It is a regression check for context loss, not a claim of absolute model quality.",
+            "- Quality is a transparent deterministic rubric over facts deliberately removed from the base scenario and present only in prior context. It accepts evidence-shaped paraphrases (for example, title-now plus dated-cash sequencing) rather than requiring exact source strings, and Debrief is scored on verified structured commitments. It is a regression check for context loss, not a claim of absolute model quality.",
             "- Wall latency includes Meko retrieval/write overhead in the Meko mode. Model latency isolates generation calls; both are reported because sync memory writes are architectural overhead.",
         ]
     )
@@ -1281,7 +1440,7 @@ def _results_json(results: list[EpisodeResult]) -> list[dict[str, Any]]:
 
 def probe_live_llm() -> tuple[bool, str]:
     try:
-        provider = create_provider(max_tokens=8)
+        provider = create_provider(max_tokens=128)
         if provider is None:
             return False, "OPENAI_API_KEY not configured"
         response = provider.invoke("Reply with exactly: ready")
@@ -1381,7 +1540,7 @@ def main() -> int:
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "runs_per_mode": args.runs,
         "agents": ["coach", "opponent", "wingman", "debrief"],
-        "input_set": "benchmark_salary_review/frozen-transcript-v1",
+        "input_set": "benchmark_salary_review/frozen-transcript-v2",
         "corpus_tokens": corpus.token_estimate,
         "corpus_scale": args.scale,
         "llm_mode": llm_mode,

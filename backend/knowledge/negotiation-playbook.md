@@ -31,6 +31,12 @@ Answer the real objection once. Do not keep selling after the counterpart has ag
 
 If the user gives something up, ask for something specific in return: title clarity, review timing, scope documentation, budget range, decision authority, or a written follow-up. A concession without a trade teaches the counterpart that pressure works.
 
+## When cash cannot move this cycle
+
+Treat "cash cannot move this cycle" as a process constraint, not as a final refusal. Separate what can move now from what needs a dated decision path. If the senior title can move faster than cash, do not trade the title away for nothing and do not accept it as a substitute for cash. Use it as evidence that the scope is senior while keeping the cash review explicit.
+
+Ask for the operative constraint in writing: who must sign off, what evidence they need, and the exact date the cash decision can be revisited. A useful live question is: "If the title can move now, what exact evidence and date would let us put the cash adjustment in writing rather than letting it disappear into next cycle?" The goal is a sequenced outcome — title or scope documentation now, dated cash review with sign-off criteria next — not a vague concession.
+
 ## Live-conversation discipline
 
 Live advice must be short enough to say aloud. Prefer one sentence of acknowledgement, one evidence-backed frame, and one question. Never instruct the user to reveal that they are receiving live assistance.

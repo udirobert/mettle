@@ -8,7 +8,22 @@ manager — with progressive disclosure: Coach and Rehearse first; Live and
 Debrief as later rooms. Evidence enters via the agent's own inbox (forward a
 thread), paste, or scenario fixtures → claim-level keep/reject → debate.
 The agent does its own homework (Exa research), remembers your last hard
-conversation (Neon Postgres), and emails you the debrief (AgentMail).
+conversation (Meko shared context plus Neon Postgres), and emails you the
+debrief (AgentMail).
+
+## ContextCon: shared memory you can audit
+
+Mettle's ContextCon entry is **Mettle Remembered**: Scout, Coach, Opponent,
+Wingman, and Debrief share one Meko datapack instead of replaying the whole
+relationship history at every step. The UI includes a **Shared memory — show
+your work** panel with citations, hash-verified artifacts, and cross-agent
+replay of input → reasoning → output.
+
+Evidence lives in [`docs/CONTEXTCON.md`](docs/CONTEXTCON.md), including the
+10×10 live glm-5p3 benchmark: **4.29× fewer total tokens**, **5.49× fewer input
+tokens**, **3.09× lower cost**, and slightly higher deterministic quality
+(0.950 vs 0.931) with live Meko retrieval. Raw per-run evidence is preserved in
+[`docs/contextcon-final-glm5p3-10x10/`](docs/contextcon-final-glm5p3-10x10/).
 
 ## Repository map
 
@@ -199,9 +214,11 @@ npm run build
   workflow suspends for user approval on Neon-backed snapshots. The
   deterministic `POST /scout/run` remains the demo-safe fallback. See
   `scout/README.md`.
-- **Counterpart memory** — `backend/context/memory.py` persists to Neon and is
-  wired into ingest and debrief; `run_debrief` splits commitments from notes so
-  remembered commitments surface as `provenance="memory"` claims.
+- **Counterpart memory** — `backend/context/meko.py` provides the shared
+  cross-agent memory, knowledge, artifact, trace, and audit layer;
+  `backend/context/memory.py` remains the local Neon counterpart store.
+  `run_debrief` splits commitments from notes so remembered commitments surface
+  as `provenance="memory"` claims.
 - **A2UI action forwarding** — the "Get a reframe" action is handled locally in
   the UI. It is not yet forwarded to the agent as an `a2uiAction`.
 - **LiveKit voice** — typed turns are the supported input path.

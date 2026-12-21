@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+from typing import TypedDict
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
@@ -22,7 +23,13 @@ from context import meko
 from .context import format_evidence_for_coach
 from .llm import get_llm
 from .scenarios import scenario_for_state
-from .state import CoachAnalysis, ContextBrief, ConversationState, PerspectiveResult
+from .state import (
+    CoachAnalysis,
+    ContextBrief,
+    ConversationState,
+    IfThenLine,
+    PerspectiveResult,
+)
 
 # --- Shared scenario context template ---
 
@@ -54,7 +61,7 @@ Be specific. Reference the actual facts of the scenario. Do not give \
 encouragement. If the position is sound on one dimension, say so briefly \
 and move to where it breaks.
 
-Output 3-5 paragraphs of analysis. No headers, no bullet lists — just \
+Output 2-4 compact paragraphs of analysis, under 220 words. No headers, no bullet lists — just \
 direct prose."""
 
 COUNTERPART_PROMPT = """\
@@ -70,7 +77,7 @@ yes to the full ask (or renew at full size) — and do they have it?
 Speak in first person. Be the person, not an analyst. If you would be \
 skeptical, be skeptical. If something would actually convince you, say so.
 
-Output 3-5 paragraphs in your own voice."""
+Output 2-4 compact paragraphs in your own voice, under 220 words."""
 
 NEGOTIATOR_PROMPT = """\
 You are a negotiation coach trained in Chris Voss's methods. Your lens \
@@ -84,7 +91,7 @@ emotionally tone-deaf?
 A logically perfect pitch that makes the counterpart defensive still \
 loses. Find where this plan does that.
 
-Output 3-5 paragraphs. Be specific about the emotional dynamics, not \
+Output 2-4 compact paragraphs, under 220 words. Be specific about the emotional dynamics, not \
 generic negotiation theory."""
 
 SYNTHESIS_PROMPT = """\
@@ -112,13 +119,14 @@ Produce:
 - if_then: 2-4 lines pairing a likely counterpart move (trigger, e.g. \
 "She asks why liquidity will be different this time") with the exact \
 words to say back (response, one or two sentences, first person)
-- perspectives: preserve each advisor's full analysis (name + text)
 - disagreements: where the advisors conflicted — this is NOT a merge, \
 it is a list of the actual tensions
 - consensus: where all advisors agreed
 
-Do not invent disagreements that are not in the source material. Do not \
-smooth over real ones."""
+Do not repeat the advisors' full analyses; the caller already has them. \
+Use at most 3 blind spots, 5 concrete moves, 4 objections, 2 disagreements, \
+and 2 consensus lines. Keep opening_strategy under 100 words. Do not invent \
+disagreements that are not in the source material. Do not smooth over real ones."""
 
 # --- Fallback (deterministic, used when LLM is unavailable or all perspectives fail) ---
 
@@ -462,6 +470,23 @@ def _run_perspectives(
     return perspectives, _usage_totals(results)
 
 
+class CoachSynthesis(TypedDict):
+    """Structured synthesis fields produced by the model.
+
+    Raw perspectives are deliberately excluded: they are already present in
+    state, and asking the model to copy them back burns a large amount of
+    output tokens without adding information.
+    """
+
+    blind_spots: list[str]
+    concrete_moves: list[str]
+    likely_objections: list[str]
+    opening_strategy: str
+    if_then: list[IfThenLine]
+    disagreements: list[str]
+    consensus: list[str]
+
+
 def _synthesize(
     llm, perspectives: list[PerspectiveResult]
 ) -> tuple[CoachAnalysis, dict[str, int]]:
@@ -470,7 +495,7 @@ def _synthesize(
         f"## {p['name'].upper()}\n\n{p['analysis']}" for p in perspectives
     )
 
-    structured_llm = llm.with_structured_output(CoachAnalysis, include_raw=True)
+    structured_llm = llm.with_structured_output(CoachSynthesis, include_raw=True)
     result = structured_llm.invoke(
         [
             SystemMessage(content=SYNTHESIS_PROMPT),
@@ -483,6 +508,8 @@ def _synthesize(
     else:
         parsed = result
         raw = None
+    if isinstance(parsed, dict):
+        parsed = {**parsed, "perspectives": perspectives}
     return parsed, _usage_totals([raw] if raw is not None else [])  # type: ignore[return-value]
 
 
@@ -543,7 +570,7 @@ def run_coach_perspectives(state: ConversationState) -> dict:
     )
     shared_context = meko.format_snapshot_for_prompt(snapshot)
 
-    llm = get_llm(max_tokens=400)
+    llm = get_llm(max_tokens=800)
     profile = scenario["counterpart_profile"]
 
     perspectives: list[PerspectiveResult] = []
@@ -710,7 +737,7 @@ def run_coach_synthesize(state: ConversationState) -> dict:
         scenario = {"scenario_id": state.get("scenario_id") or "lp_renewal"}
     fallback_analysis = _fallback_analysis_for_scenario(scenario)
 
-    llm = get_llm(max_tokens=900)
+    llm = get_llm(max_tokens=1500)
     if llm is None or not perspectives:
         analysis = _ground_fallback_in_evidence(fallback_analysis, context_brief)
         if perspectives:

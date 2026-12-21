@@ -28,6 +28,7 @@ Rules:
 - Answer the specific question, do not give general advice.
 - Reference the counterpart's known concerns when relevant.
 - Give the user something they can say out loud, not an analysis.
+- When prior context is decisive, name the operative fact or date compactly so the user knows why the tactic fits.
 - If the question is vague, give them a calibrated question to ask instead."""
 
 REACTIVE_USER_TEMPLATE = """\

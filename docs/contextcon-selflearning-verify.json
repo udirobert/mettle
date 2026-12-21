@@ -1,0 +1,73 @@
+{
+  "generated_at": "2026-12-21T16:37:00Z",
+  "datapack_id": "95fd0e1a-5666-422b-ad04-7357ce40d0c7",
+  "query": "Live wingman question: She says cash cannot move this cycle. What should I ask instead of conceding?. Relevant prior commitments, objections, counterpart preferences, and rehearsal outcomes.",
+  "initial_logged_search": {
+    "log_id": "b7f8c5aa-2766-415a-99b3-6079fa80192c",
+    "band": "low",
+    "best_score": 0.37,
+    "reason": "weak_match",
+    "category": "coverage"
+  },
+  "interventions": [
+    {
+      "kind": "document",
+      "path": "backend/knowledge/negotiation-playbook.md",
+      "change": "added the section 'When cash cannot move this cycle'"
+    },
+    {
+      "kind": "memory",
+      "id": "14ddb745-2a0e-4159-a76f-e35ff3e0db9a",
+      "text": "Debrief lesson in a prior rehearsal with Dana Whitfield: when cash cannot move this cycle, Dana can move the senior title faster than cash; do not accept the title without a dated cash review that names the VP sign-off criteria before the compensation cycle closes."
+    },
+    {
+      "kind": "memory",
+      "id": "56f428e5-6adb-4dc2-8206-1dd3e3b7631d",
+      "text": "Wingman lesson for Dana Whitfield: if she says cash cannot move this cycle, ask instead of conceding: 'Can we confirm the senior title now and put a dated cash review with VP sign-off criteria in writing before the compensation cycle closes?' Do not trade the title away without that dated cash path."
+    },
+    {
+      "kind": "document",
+      "path": "backend/knowledge/live-tactics.md",
+      "document_key_suffix": "e90ac8992d0666649fd0d6b9660eaa3290db499c0f11d8ed3f01fb45117dabfd/live-tactics.md"
+    }
+  ],
+  "verification": {
+    "test_prompt_id": "713529f9-66d4-4f4d-a3f9-cdae9952c1d0",
+    "before_latest_run": {
+      "run_no": 3,
+      "band": "mid",
+      "best_score": 0.6684
+    },
+    "after_latest_run": {
+      "run_no": 4,
+      "band": "mid",
+      "best_score": 0.6758
+    },
+    "outcome": "improved",
+    "change": 0.0074,
+    "original_to_final_change": 0.3058,
+    "hits_above_mid": 5,
+    "top_results": [
+      {
+        "score": 0.675792207767554,
+        "source": "knowledge_base",
+        "kind": "document",
+        "title_prefix": "Section: Mettle live-conversation tactics > Cash cannot move this cycle"
+      },
+      {
+        "score": 0.6684331197400282,
+        "source": "memory",
+        "kind": "memory",
+        "id": "56f428e5-6adb-4dc2-8206-1dd3e3b7631d"
+      },
+      {
+        "score": 0.6125672223152084,
+        "source": "knowledge_base",
+        "kind": "document",
+        "title_prefix": "Section: Mettle negotiation playbook > When cash cannot move this cycle"
+      }
+    ],
+    "meko_hint": "The fix helped."
+  },
+  "note": "The final band remains mid rather than high. This file intentionally preserves that result instead of overfitting the fixture until the metric turns green."
+}

@@ -34,6 +34,8 @@ class FakeMekoClient:
             return {"id": "conv-owner"}
         if tool == "context_search":
             return self.context_result
+        if tool == "memory_search":
+            return getattr(self, "memory_search_result", {"results": []})
         if tool == "memory_add":
             return {"results": [{"id": "mem-1"}]}
         if tool == "conversation_add_message":
@@ -243,6 +245,46 @@ class MekoOperationTests(unittest.TestCase):
         self.assertEqual(metadata["counterpart_key"], "dana-whitfield--meridianlabs")
         self.assertEqual(metadata["kind"], "commitment")
 
+    def test_remember_facts_dedupe_skips_exact_owner_scoped_rows(self):
+        text = "Dana committed to send the leveling rubric."
+        fake = FakeMekoClient()
+        fake.memory_search_result = {
+            "results": [
+                {
+                    "id": "existing-1",
+                    "memory": text,
+                    "metadata": {
+                        "product": "mettle",
+                        "owner_id": "c_alice",
+                        "counterpart_key": "dana-whitfield--meridianlabs",
+                    },
+                },
+                {
+                    "id": "other-owner",
+                    "memory": text,
+                    "metadata": {
+                        "product": "mettle",
+                        "owner_id": "c_bob",
+                        "counterpart_key": "dana-whitfield--meridianlabs",
+                    },
+                },
+            ]
+        }
+        with (
+            patch.object(meko, "_config", return_value={"MEKO_API_KEY": "k"}),
+            patch.object(meko, "MekoClient", return_value=fake),
+        ):
+            rows = meko.remember_facts(
+                "debrief",
+                state(),
+                [{"text": text, "kind": "commitment"}],
+                dedupe=True,
+            )
+
+        self.assertEqual(rows[0]["id"], "existing-1")
+        self.assertTrue(rows[0]["existing"])
+        self.assertFalse(any(tool == "memory_add" for tool, _ in fake.calls))
+
     def test_recall_normalizes_memory_knowledge_and_conversation_hits(self):
         context_result = {
             "results": {
@@ -280,6 +322,74 @@ class MekoOperationTests(unittest.TestCase):
         prompt = meko.format_snapshot_for_prompt(snapshot)
         self.assertIn("Dana cares about leveling", prompt)
         self.assertIn("1200 tokens", prompt)
+
+    def test_recall_uses_wide_context_window_before_memory_search_fallback(self):
+        exact_row = {
+            "id": "exact-lesson",
+            "memory": "Debrief lesson with Dana Whitfield: the March team-health metrics are still owed.",
+            "score": 0.4,
+            "metadata": {
+                "product": "mettle",
+                "kind": "debrief_lesson",
+                "owner_id": "c_alice",
+                "counterpart_key": "dana-whitfield--meridianlabs",
+            },
+        }
+        context_result = {
+            "results": {
+                "memory": [
+                    {"id": "generic", "memory": "A generic near match.", "score": 0.9},
+                    *[
+                        {"id": f"filler-{index}", "memory": "noise"}
+                        for index in range(20)
+                    ],
+                    exact_row,
+                ],
+            }
+        }
+        fake = FakeMekoClient(context_result)
+        with (
+            patch.object(meko, "_config", return_value={"MEKO_API_KEY": "k"}),
+            patch.object(meko, "MekoClient", return_value=fake),
+        ):
+            snapshot = meko.recall("Prepare for Dana.", state(), role="coach")
+
+        self.assertEqual(snapshot["memories"][0]["id"], "exact-lesson")
+        self.assertFalse(
+            [tool for tool, _args in fake.calls if tool == "memory_search"]
+        )
+        search_args = next(
+            args for tool, args in fake.calls if tool == "context_search"
+        )
+        self.assertGreaterEqual(search_args["limit"], 50)
+
+    def test_high_level_operations_share_one_mcp_transport(self):
+        created = []
+
+        def make_client():
+            client = FakeMekoClient()
+            created.append(client)
+            return client
+
+        with (
+            patch.object(meko, "_config", return_value={"MEKO_API_KEY": "k"}),
+            patch.object(meko, "MekoClient", side_effect=make_client),
+        ):
+            meko.remember_fact(
+                "debrief",
+                state(),
+                "Dana committed to send the rubric.",
+                kind="commitment",
+            )
+            meko.record_turn(
+                "coach",
+                state(),
+                input_text="Prepare.",
+                output_text="Open with scope.",
+                reasoning="Memory changed the opening.",
+            )
+
+        self.assertEqual(len(created), 1)
 
     def test_recall_promotes_exact_counterpart_memory_without_cross_counterpart_noise(
         self,

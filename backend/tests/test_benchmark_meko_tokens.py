@@ -55,6 +55,14 @@ class BenchmarkCorpusTests(unittest.TestCase):
         self.assertIn("rubric_friday", present_memory_facts(text))
         self.assertNotIn("title_cash", present_memory_facts(text))
 
+    def test_memory_fact_detection_accepts_evidence_shaped_paraphrases(self):
+        text = (
+            "Ask for the senior title now plus a dated cash review before the cycle closes. "
+            "Also repair the team-health metrics gap that never landed."
+        )
+        self.assertIn("march_metrics", present_memory_facts(text))
+        self.assertIn("title_cash", present_memory_facts(text))
+
 
 class MeteredLLMTests(unittest.TestCase):
     def test_batch_records_each_prompt_and_provider_style_usage(self):
