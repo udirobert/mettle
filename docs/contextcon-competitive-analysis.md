@@ -223,3 +223,16 @@ At least one public Challenge 7 repository, [`coo001/contextcon-access-handoff`]
 ## Deadline uncertainty
 
 The official ContextCon participant journey says submissions are due **2027-01-17 at 11:59 PM PT**. Separately, HackerEarth's structured event metadata is indexed as ending **2027-01-17 at 17:30 UTC** (9:30 AM PT). These may represent different event/update cutoffs or a metadata error, but the conservative engineering freeze should be **before 2027-01-17 17:30 UTC**. Treat anything after that as bonus time, not guaranteed time.
+
+## Implementation update — post-analysis build
+
+The P0/P1 gaps above have now been addressed in implementation and production evidence, except real-user impact:
+
+- **Granular traces and 10-decision audit:** complete. Production newest-first deduplication yields 10 distinct decisions across Coach, Opponent, Wingman, and Debrief; all 10 carry operation-level traces. The generated audit artifact is `ab326ef2f1e489d40aeaaf6c1082548873a81269eb274024cf39047b36d3c680` and its exported content is in `docs/contextcon-demo-episode/audit-report.md`.
+- **Human-approved promotion:** complete. One synthetic Dana lesson was promoted only after explicit approval; the review certificate is artifact `9629f29a5bd9295e9859dd903a2e00b1e8ac2919ad27883cc04eab7fe4255e94`, and collective memory count incremented to 1. Judges can review/promote additional pending synthetic lessons from `/contextcon`.
+- **Checkpoint/resume:** complete as a demonstrated Meko-backed workflow checkpoint. A Coach process exited after writing artifact `1b362272af04fb571598785cfd41e87d06f86822a739ab7829c2fde2f0df08e4`; a second process verified it and resumed Wingman, writing completion artifact `37c6ecdeb5a528b3a720a71908ef74104422e06458496e638088a6df696c6c05`.
+- **Memory-on/off causality:** complete. `/meko/memory-ablation` compares the same fixed input with shared memory versus ephemeral no-memory execution; artifact `9c2d4f68cd10ccabb684dd9d571f45f284e0098a3279a4ee0e9170a1ecc67440` is hash-verified.
+- **AMP/YSQL:** verified blocker rather than claimed support. AMP discovery reads return not-found for the owner-accessible synthetic datapack and no YSQL connection fields are exposed. Probe artifact `13fa92cc964497709683ca352f9a898883bafde3063f43171546368b6f348671` records the evidence. This remains the main sponsor-surface gap, but it is now explicit and auditable.
+- **Real-user impact:** still open. It requires a sanitized, consented real conversation; synthetic evidence should not be inflated into production-impact proof.
+
+The competitive position is therefore materially stronger than when this analysis was written: Mettle now combines measured token evidence with decision-counted auditability, human-governed collective memory, resumability evidence, and direct causal comparison. The remaining differentiator to pursue is real-world usage evidence, not more synthetic machinery.

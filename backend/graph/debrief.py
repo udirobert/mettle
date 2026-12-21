@@ -11,9 +11,8 @@ from __future__ import annotations
 import os
 import re
 
-from langchain_core.messages import HumanMessage, SystemMessage
-
 from context import meko
+from langchain_core.messages import HumanMessage, SystemMessage
 
 from .llm import get_llm
 from .state import ConversationState
@@ -514,7 +513,11 @@ def _record_debrief_in_meko(
     turn = meko.record_turn(
         "debrief",
         state,
-        input_text=f"Debrief the {source} conversation with {counterpart}.",
+        input_text=(
+            f"Debrief the {source} conversation with {counterpart}."
+            if source not in {"", "conversation"}
+            else f"Debrief this conversation with {counterpart}."
+        ),
         output_text="\n".join(f"- {note}" for note in notes),
         reasoning=(
             f"The debrief separated open lessons from commitments and kept only "
@@ -531,6 +534,12 @@ def _record_debrief_in_meko(
             "commitment_count": len(verified),
             "artifact_hash": (artifact or {}).get("content_hash"),
             "source_event": source,
+            "decision_trace": meko.decision_trace(
+                state.get("meko_snapshot") or {},
+                usage=usage,
+                artifact=artifact,
+                memory_ids=memory_ids,
+            ),
         },
     )
 

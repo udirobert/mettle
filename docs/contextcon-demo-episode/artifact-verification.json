@@ -1,8 +1,44 @@
 {
-  "found": true,
-  "verified": true,
-  "filename": "coach-brief-salary-review.json",
-  "content_hash": "e6446916a53fef4894014d9745c28642f78461c86ea70b23265d2756f4de60fa",
-  "size_bytes": 21279,
-  "text_chars": 21279
+  "amp_probe": {
+    "content_hash": "13fa92cc964497709683ca352f9a898883bafde3063f43171546368b6f348671",
+    "filename": "contextcon-amp-availability-probe.json",
+    "found": true,
+    "size_bytes": 1198,
+    "verified": true
+  },
+  "audit": {
+    "content_hash": "ab326ef2f1e489d40aeaaf6c1082548873a81269eb274024cf39047b36d3c680",
+    "filename": "contextcon-audit-salary-review.md",
+    "found": true,
+    "size_bytes": 11551,
+    "verified": true
+  },
+  "checkpoint_coach": {
+    "content_hash": "1b362272af04fb571598785cfd41e87d06f86822a739ab7829c2fde2f0df08e4",
+    "filename": "workflow-checkpoint-contextcon-resume-test-b22acb-coach_complete.json",
+    "found": true,
+    "size_bytes": 5493,
+    "verified": true
+  },
+  "checkpoint_resume": {
+    "content_hash": "37c6ecdeb5a528b3a720a71908ef74104422e06458496e638088a6df696c6c05",
+    "filename": "workflow-checkpoint-contextcon-resume-test-b22acb-wingman_resumed.json",
+    "found": true,
+    "size_bytes": 5156,
+    "verified": true
+  },
+  "memory_ablation": {
+    "content_hash": "9c2d4f68cd10ccabb684dd9d571f45f284e0098a3279a4ee0e9170a1ecc67440",
+    "filename": "memory-ablation-salary-review.json",
+    "found": true,
+    "size_bytes": 1990,
+    "verified": true
+  },
+  "memory_review": {
+    "content_hash": "9629f29a5bd9295e9859dd903a2e00b1e8ac2919ad27883cc04eab7fe4255e94",
+    "filename": "memory-review-2f8184bf-df8d-4936-98ea-28e6bebd9edf.json",
+    "found": true,
+    "size_bytes": 681,
+    "verified": true
+  }
 }

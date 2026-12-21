@@ -10,9 +10,8 @@ from __future__ import annotations
 
 import os
 
-from langchain_core.messages import HumanMessage, SystemMessage
-
 from context import meko
+from langchain_core.messages import HumanMessage, SystemMessage
 
 from .llm import get_llm
 from .state import ConversationState
@@ -214,6 +213,7 @@ def run_opponent(state: ConversationState) -> dict:
             "turn_index": len(transcript) - 1,
             "source_event": state.get("conversation_source"),
             "citation_ids": citation_ids[:12],
+            "decision_trace": meko.decision_trace(snapshot, usage=usage),
         },
     )
     if usage["input_tokens"] or usage["output_tokens"]:

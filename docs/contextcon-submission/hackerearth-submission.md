@@ -54,8 +54,10 @@ On the live evidence page, a judge can:
 1. run one fixed-input Wingman decision;
 2. inspect the generated recommendation;
 3. replay input → reasoning → output across Coach, Opponent, Wingman, and Debrief;
-4. inspect citation ids and artifact hashes;
-5. verify a hash-addressed Coach artifact by reading back and checking its SHA-256 bytes.
+4. inspect operation-granular traces: retrieval, memory/artifact writes, workflow stage, and provider-reported tokens;
+5. compare the same fixed decision with memory on versus memory off;
+6. review and explicitly approve a pending synthetic lesson before it is promoted into collective memory;
+7. generate or inspect a hash-addressed ten-decision audit report.
 
 The demo endpoint is deliberately fixed-input and rate-limited. It does not accept free-form judge input.
 
@@ -67,8 +69,10 @@ Mettle uses the context layer as more than a cache:
 - **Memory:** quote-verified commitments, counterpart preferences, objections, debrief lessons, and process constraints are shared across agents.
 - **Knowledge:** negotiation playbooks and live tactics are indexed once and selectively retrieved rather than pasted into every prompt.
 - **Artifacts:** Coach council briefs, Debrief reports, and audit reports are hash-addressed and verified locally on readback.
-- **Decision traces:** `/meko/replay` reconstructs the bounded cross-agent input → reasoning → output chain.
-- **Token accounting:** provider-reported input/output token usage is attached to turns with `track_token_usage`.
+- **Decision traces:** `/meko/replay` reconstructs the bounded cross-agent input → reasoning → output chain, including retrieval operations, memory/artifact writes, workflow metadata, citations, and token usage.
+- **Token accounting:** provider-reported input/output token usage is attached to turns with `track_token_usage` and rendered in each decision trace.
+- **Human-reviewed promotion:** debrief lessons remain private until explicit approval; the approval certificate is hash-addressed before the irreversible `memory_promote` call.
+- **Checkpoint/resume:** workflow checkpoints are stored as memory pointers plus hash-addressed JSON artifacts, verified in a later process before continuation.
 - **Self-learning:** a weak Wingman cash-constraint search was diagnosed, remediated with focused memory and knowledge writes, and reverified through `selflearning_verify`.
 - **Datapacks:** the public judge demo uses an isolated synthetic datapack pinned only for the synthetic demo owner; ordinary product users use per-owner datapack isolation.
 
@@ -91,6 +95,16 @@ The wall-clock overhead is reported rather than hidden: retrieval is bounded, bu
 
 Meko's self-learning surface flagged the live Wingman cash-constraint query as weak coverage: original best score **0.37**. The team added a focused playbook section, a debrief lesson, a tighter live tactic, and a live-tactics knowledge document, then replayed the saved search. Final best score: **0.6758**, outcome **improved**. The final band is still mid rather than high, and that is disclosed in the documentation.
 
+### Post-publication competitive-risk evidence
+
+After publication, the implementation was extended against the strongest prior-winner patterns:
+
+- **Ten distinct operation-traced decisions:** production replay newest-first deduplication yields 10 distinct decisions across all four agents, and every one includes a granular trace. The audit artifact is `ab326ef2f1e489d40aeaaf6c1082548873a81269eb274024cf39047b36d3c680`; its exported content is in the repository.
+- **Human-approved collective memory:** a synthetic Dana lesson was promoted only after explicit approval. Review certificate: `9629f29a5bd9295e9859dd903a2e00b1e8ac2919ad27883cc04eab7fe4255e94`; collective memory count incremented to 1.
+- **Checkpoint/resume:** Coach checkpoint artifact `1b362272af04fb571598785cfd41e87d06f86822a739ab7829c2fde2f0df08e4` was verified in a second process before Wingman continued; completion artifact `37c6ecdeb5a528b3a720a71908ef74104422e06458496e638088a6df696c6c05`.
+- **Memory causality:** the memory-on arm used six memories and two knowledge chunks; the memory-off arm was ephemeral and performed no retrieval/writeback. Comparison artifact: `9c2d4f68cd10ccabb684dd9d571f45f284e0098a3279a4ee0e9170a1ecc67440`.
+- **AMP/YSQL:** verified as a blocker rather than claimed. AMP discovery returned not-found and the datapack exposed no YSQL connection fields; probe artifact `13fa92cc964497709683ca352f9a898883bafde3063f43171546368b6f348671` documents the negative evidence.
+
 ### Privacy and evidence posture
 
 - Dana Whitfield and Meridian Labs are synthetic.
@@ -108,6 +122,8 @@ Mettle existed before ContextCon as a conversation-agent product. The ContextCon
 1. Open https://mettle-xi.vercel.app/contextcon.
 2. Click **Run Wingman decision** and wait for the recommendation.
 3. Let replay refresh automatically, or click **Replay traced decisions**.
-4. Inspect one Wingman turn: input, recorded reasoning, output, citations.
-5. Click **Verify artifact hash** on the Coach or Debrief turn.
-6. Check the benchmark table and linked raw artifacts.
+4. Inspect one Wingman turn: input, recorded reasoning, output, citations, retrieval/write operations, and token use.
+5. Click **Compare memory on/off** and inspect the causal difference.
+6. Click **Review memory promotion**, read a pending synthetic lesson, and optionally approve it.
+7. Click **Generate audit artifact** or inspect the linked exported audit report.
+8. Click **Verify artifact hash** on the Coach or Debrief turn, then check the benchmark table and raw artifacts.

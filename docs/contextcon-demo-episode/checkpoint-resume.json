@@ -1,0 +1,9 @@
+{
+  "run_id": "contextcon-resume-test-b22acb",
+  "interrupted_after": "coach_complete",
+  "resumed_with": "wingman",
+  "coach_checkpoint_artifact": "1b362272af04fb571598785cfd41e87d06f86822a739ab7829c2fde2f0df08e4",
+  "completion_checkpoint_artifact": "37c6ecdeb5a528b3a720a71908ef74104422e06458496e638088a6df696c6c05",
+  "parent_artifact_verified": true,
+  "reply": "Ask: \"Can we confirm the senior title now and put a dated cash review with VP sign-off criteria in writing before the compensation cycle closes?\" The title can move faster than cash; do not concede the dated cash path."
+}

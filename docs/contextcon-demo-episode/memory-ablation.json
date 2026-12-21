@@ -1,0 +1,13 @@
+{
+  "artifact": "9c2d4f68cd10ccabb684dd9d571f45f284e0098a3279a4ee0e9170a1ecc67440",
+  "memory_on": {
+    "memory_count": 6,
+    "knowledge_count": 2,
+    "prior_turn_count": 0,
+    "reply": "Say: \"If cash can't move this cycle, can we confirm the senior title now and put a dated cash review in writing before the compensation cycle closes \u2014 with the VP sign-off criteria and the evidence you need from me?\" Don't accept the title alone as a substitute for cash; it's your proof of senior scope, not the settlement. If she hesitates on the date, ask her directly: \"What has to be true, and by when, for the $185k to be approved?\""
+  },
+  "memory_off": {
+    "recall_reason": "memory ablated for comparison",
+    "reply": "Ask for the senior title now with a written commitment to revisit base at the next cycle, plus a specific dollar figure and date. Say: \"Then let's move the title this cycle, since that's within your control, and put the $185k base and a review date in writing.\" The title change also re-bands you, which solves her band problem and your cash problem in one move."
+  }
+}

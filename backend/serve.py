@@ -7,20 +7,18 @@ CopilotKit/AG-UI but return plain JSON instead of streaming events.
 
 from __future__ import annotations
 
-from contextlib import asynccontextmanager
+import json
 import os
+from contextlib import asynccontextmanager
 
 import uvicorn
 from ag_ui_langgraph import add_langgraph_fastapi_endpoint
+from context import agentmail_client, meko, memory, research_client
+from context.ingestion import import_from_inbox
 from copilotkit import LangGraphAGUIAgent
+from dotenv import load_dotenv
 from fastapi import FastAPI, Header, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
-
-from dotenv import load_dotenv
-from pydantic import BaseModel, Field
-
-from context.ingestion import import_from_inbox
-from context import agentmail_client, memory, meko, research_client
 from graph.checkpoint import create_checkpointer
 from graph.coach import run_coach
 from graph.context import extract_brief_from_paste
@@ -30,6 +28,7 @@ from graph.opponent import run_opponent
 from graph.scenarios import load_scenario
 from graph.state import ConversationState
 from graph.wingman_reactive import answer_reactive_query
+from pydantic import BaseModel, Field
 from research import solari as research
 from server_config import allowed_origins
 
@@ -114,6 +113,14 @@ class MekoReplayRequest(BaseModel):
 class MekoArtifactRequest(BaseModel):
     content_hash: str = Field(min_length=64, max_length=64, pattern="^[a-fA-F0-9]{64}$")
     conversation_id: str | None = Field(default=None, max_length=80)
+    scenario_id: str = Field(default="conversation", max_length=80)
+    counterpart_profile: dict = Field(default_factory=dict)
+
+
+class MekoPromotionRequest(BaseModel):
+    memory_id: str = Field(min_length=36, max_length=36)
+    approved: bool = False
+    reviewer: str = Field(default="ContextCon judge", max_length=80)
     scenario_id: str = Field(default="conversation", max_length=80)
     counterpart_profile: dict = Field(default_factory=dict)
 
@@ -213,6 +220,157 @@ async def meko_artifact(
     if artifact is None:
         return {"found": False, "degraded": True, "reason": "artifact unavailable"}
     return {"found": True, "artifact": artifact}
+
+
+def _meko_request_state(
+    body: MekoReplayRequest | MekoArtifactRequest | MekoPromotionRequest,
+    owner_id: str | None,
+) -> dict:
+    return {
+        "client_id": owner_id or "demo",
+        "scenario_id": body.scenario_id,
+        "counterpart_profile": body.counterpart_profile,
+    }
+
+
+@app.post("/meko/audit")
+async def meko_audit(
+    body: MekoReplayRequest,
+    x_mettle_client_id: str | None = Header(default=None),
+) -> dict:
+    """Generate a hash-addressed audit report artifact from live trace data."""
+    owner_id = memory.normalize_owner_id(x_mettle_client_id)
+    audit = meko.build_audit_report(_meko_request_state(body, owner_id))
+    if audit is None:
+        return {"generated": False, "degraded": True, "reason": "audit unavailable"}
+    return {"generated": True, **audit}
+
+
+@app.post("/meko/learnings")
+async def meko_learnings(
+    body: MekoReplayRequest,
+    x_mettle_client_id: str | None = Header(default=None),
+) -> dict:
+    """List bounded synthetic lessons waiting for explicit human promotion."""
+    owner_id = memory.normalize_owner_id(x_mettle_client_id)
+    state = _meko_request_state(body, owner_id)
+    rows = meko.list_learning_memories(state, limit=30)
+    if rows is None:
+        return {"status": "unavailable", "learnings": []}
+    profile = body.counterpart_profile or {}
+    name = str(profile.get("name") or "")
+    candidates = []
+    for row in rows:
+        text = str(row.get("data") or row.get("memory") or row.get("text") or "")
+        if not text.startswith("Debrief lesson"):
+            continue
+        if name and name not in text:
+            continue
+        candidates.append(
+            {
+                "id": row.get("id"),
+                "text": text[:500],
+                "agent_id": row.get("agent_id"),
+                "created_at": row.get("created_at"),
+            }
+        )
+        if len(candidates) >= 5:
+            break
+    return {"status": "ready", "learnings": candidates}
+
+
+@app.post("/meko/promote")
+async def meko_promote(
+    body: MekoPromotionRequest,
+    x_mettle_client_id: str | None = Header(default=None),
+) -> dict:
+    """Promote one reviewed synthetic lesson into collective memory."""
+    owner_id = memory.normalize_owner_id(x_mettle_client_id)
+    result = meko.promote_reviewed_memory(
+        _meko_request_state(body, owner_id),
+        body.memory_id,
+        approved=body.approved,
+        reviewer=body.reviewer,
+    )
+    if result is None:
+        return {"promoted": False, "degraded": True, "reason": "promotion unavailable"}
+    return result
+
+
+@app.post("/meko/memory-ablation")
+async def meko_memory_ablation(
+    x_mettle_client_id: str | None = Header(default=None),
+) -> dict:
+    """Run the fixed Wingman decision with and without shared memory.
+
+    The memory-off arm is ephemeral: it neither retrieves nor writes shared
+    memory. The comparison itself is stored once as a hash-addressed synthetic
+    artifact so judges can inspect the causal evidence without trusting prose.
+    """
+    owner_id = memory.normalize_owner_id(x_mettle_client_id) or "demo"
+    scenario = load_scenario("salary_review")
+    query = "She says cash cannot move this cycle. What should I ask for instead of conceding?"
+    transcript = [
+        {
+            "speaker": "counterpart",
+            "text": "I hear the ask, but cash cannot move this cycle.",
+            "timestamp": "2026-12-21T15:03:00Z",
+        }
+    ]
+    base_state = {
+        **scenario,
+        "client_id": owner_id,
+        "scenario_id": "salary_review",
+        "transcript": transcript,
+        "open_reactive_query": query,
+        "phase": "live",
+    }
+    memory_on = answer_reactive_query(dict(base_state))
+    memory_off = answer_reactive_query(
+        {
+            **base_state,
+            "meko_memory_enabled": False,
+            "meko_ephemeral": True,
+        }
+    )
+
+    def arm_summary(result: dict) -> dict:
+        snapshot = result.get("meko_snapshot") or {}
+        return {
+            "reply": result.get("reactive_reply"),
+            "recall_status": snapshot.get("status"),
+            "recall_reason": snapshot.get("reason"),
+            "memory_count": len(snapshot.get("memories") or []),
+            "knowledge_count": len(snapshot.get("knowledge") or []),
+            "prior_turn_count": len(snapshot.get("conversation_hits") or []),
+            "citation_ids": [
+                item.get("id")
+                for key in ("memories", "knowledge", "conversation_hits")
+                for item in (snapshot.get(key) or [])
+                if item.get("id")
+            ][:12],
+        }
+
+    comparison = {
+        "schema": "mettle.memory_ablation.v1",
+        "query": query,
+        "scenario_id": "salary_review",
+        "memory_on": arm_summary(memory_on),
+        "memory_off": arm_summary(memory_off),
+        "causal_claim": (
+            "The only intended difference is shared-memory retrieval; scenario, transcript, "
+            "model, and prompt template are fixed. The memory-off arm is ephemeral and does "
+            "not write back into the datapack."
+        ),
+    }
+    artifact = meko.put_artifact(
+        "wingman",
+        base_state,
+        filename="memory-ablation-salary-review.json",
+        content=json.dumps(comparison, indent=2, sort_keys=True).encode(),
+        content_type="application/json",
+    )
+    return {"status": "ready", **comparison, "artifact": artifact}
 
 
 @app.post("/research")

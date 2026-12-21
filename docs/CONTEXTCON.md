@@ -29,10 +29,12 @@ The product remains fail-open: without `MEKO_API_KEY`, the deterministic local p
 | `context_search`               | bounded cross-agent recall before Coach, Opponent, and Wingman generation in `backend/context/meko.py`                                                                     |
 | `memory_add` / memory metadata | quote-verified commitments, debrief lessons, counterpart preferences, and constraints written by Debrief/seeding                                                           |
 | conversations                  | every agent turn is stored with input, output, reasoning, plan, scenario, counterpart, and role metadata                                                                   |
-| decision traces                | `/meko/replay` reconstructs input → reasoning → output across agents; the UI exposes it as “Replay traced decisions”                                                       |
+| decision traces                | `/meko/replay` reconstructs input → reasoning → output across agents, including per-decision retrieval, write, workflow, and token-operation metadata                      |
 | knowledge base                 | `backend/knowledge/negotiation-playbook.md` and `backend/knowledge/live-tactics.md` are indexed once and selectively retrieved                                             |
 | artifacts                      | Coach council briefs, Debrief reports, and audit reports are hash-addressed; readback verifies SHA-256 locally                                                             |
-| `track_token_usage`            | provider-measured input/output tokens are attached to each agent turn                                                                                                      |
+| `track_token_usage`            | provider-measured input/output tokens are attached to each agent turn and rendered in the operation timeline                                                               |
+| `memory_promote` REST          | pending debrief lessons stay private until explicit human approval; approval writes a hash-addressed review certificate before the irreversible promotion                  |
+| checkpoint artifacts           | resumable workflow state is stored as a memory pointer plus a hash-addressed JSON artifact and verified before a later process continues                                   |
 | self-learning                  | weak retrieval was inspected, fixed with memory/knowledge, and replayed through `selflearning_verify`; see below                                                           |
 | datapacks                      | benchmark and demo use isolated synthetic datapacks; the default product deployment uses per-owner datapack isolation unless a shared synthetic demo is explicitly enabled |
 
@@ -41,12 +43,12 @@ The product remains fail-open: without `MEKO_API_KEY`, the deterministic local p
 Example: the Wingman is asked, “She says cash cannot move this cycle. What should I ask for instead?”
 
 1. **Input:** the live question and current counterpart are stored on the Wingman conversation.
-2. **Retrieval:** `context_search` returns bounded memory, knowledge, and prior-turn hits rather than the full history.
+2. **Retrieval:** `context_search` returns bounded memory, knowledge, and prior-turn hits rather than the full history; targeted `memory_search`/`knowledgebase_search` operations are also visible when used.
 3. **Context that matters:** the title/cash sequencing lesson, VP sign-off constraint, and the “cash cannot move this cycle” playbook section.
 4. **Reasoning recorded:** the turn explains that cash is a process constraint, so the user should preserve a dated cash path instead of conceding.
 5. **Output:** a say-aloud question asking for the senior title now plus a dated cash review with VP sign-off criteria.
 6. **Replay:** open **Shared memory — show your work** in the UI, then **Replay traced decisions**. The input, reasoning, output, agent identity, citations, and artifact hashes are visible without reading raw logs.
-7. **Audit:** Debrief writes a hash-verified report plus a cross-agent audit artifact summarizing agents, traced turns, memories, artifacts, citations, and retrieval quality.
+7. **Audit:** Debrief writes a hash-verified report plus a cross-agent audit artifact summarizing agents, traced turns, memories, artifacts, citations, retrieval quality, and a ten-distinct-decision operation matrix.
 
 ## Clean cross-agent demo episode
 
@@ -55,10 +57,11 @@ The judge-facing `/contextcon` page is backed by a dedicated synthetic demo data
 The canonical episode was seeded and then run through the public backend API, not through a special judge-only graph path:
 
 1. `backend/scripts/contextcon_seed_demo.py` wrote six Dana memory facts, sixteen unrelated noise memories, the two self-learning tactic memories, and indexed `negotiation-playbook.md` plus `live-tactics.md`.
-2. `backend/scripts/contextcon_demo_episode.py` ran Coach → Opponent → Wingman → Debrief for the fixed Dana Whitfield scenario.
-3. `/meko/replay` reconstructed **4 turns across 4 agent conversations**, with agents `mettle:coach`, `mettle:debrief`, `mettle:opponent`, and `mettle:wingman`.
-4. Coach and Debrief produced hash-addressed artifacts; the Coach artifact readback was SHA-256 verified locally.
-5. A judge clicking **Run Wingman decision** appends another real Wingman turn. The page automatically refreshes replay after the decision so the new output can be inspected without a separate manual step.
+2. `backend/scripts/contextcon_demo_episode.py` ran Coach → Opponent → Wingman → Debrief for the fixed Dana Whitfield scenario, then added six additional distinct Wingman tactical decisions.
+3. `/meko/replay` reconstructed the trace across **4 agent conversations**, with agents `mettle:coach`, `mettle:debrief`, `mettle:opponent`, and `mettle:wingman`.
+4. Newest-first deduplication yields **10 distinct production decisions**, and every one carries a granular decision trace. The matrix spans all four agents; token totals are provider-reported.
+5. Coach and Debrief produced hash-addressed artifacts; artifact readbacks are SHA-256 verified locally.
+6. A judge clicking **Run Wingman decision** appends another real Wingman turn. The page automatically refreshes replay after the decision so the new output can be inspected without a separate manual step.
 
 Evidence files:
 
@@ -66,6 +69,12 @@ Evidence files:
 - replay payload: `docs/contextcon-demo-episode/replay.json`
 - seed/idempotency output: `docs/contextcon-demo-episode/seed.json`
 - artifact verification summary: `docs/contextcon-demo-episode/artifact-verification.json`
+- ten-decision verification: `docs/contextcon-demo-episode/decision-matrix-verification.json`
+- generated audit export: `docs/contextcon-demo-episode/audit-report.md`
+- memory-promotion evidence: `docs/contextcon-demo-episode/memory-promotion.json`
+- checkpoint/resume evidence: `docs/contextcon-demo-episode/checkpoint-resume.json`
+- memory-on/off evidence: `docs/contextcon-demo-episode/memory-ablation.json`
+- AMP availability evidence: `docs/contextcon-demo-episode/amp-availability-probe.json`
 
 Reproduce against a configured backend:
 
@@ -142,9 +151,21 @@ Final verification:
 
 This did not reach the high band, and we are reporting that honestly. It still demonstrates the full loop: weak search → diagnosed coverage gap → memory and knowledge additions → replay verification → ranked evidence showing the new artifacts in use. Structured evidence: `docs/contextcon-selflearning-verify.json`. The idempotent operational script is `backend/scripts/meko_selflearning_fix_wingman.py`.
 
-## Post-publication improvement areas
+## Post-publication competitive-risk implementation
 
-The published submission is accurate for the build described here. Competitive research after publication identified several high-value improvements that are **not yet implemented and are not claimed as existing product behavior**: more granular per-decision traces, human-approved promotion of lessons into collective memory, AMP/YSQL-in-datapack evidence, checkpoint/resume from Meko state, and a judge-facing memory-on/off comparison. See `docs/contextcon-competitive-analysis.md` for the evidence and priority order.
+Competitive research after publication identified several high-value gaps. They have now been addressed in the current implementation, with synthetic evidence stored in the demo datapack and exported under `docs/contextcon-demo-episode/`:
+
+| Risk                            | Current status and evidence                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| granular per-decision traces    | **Implemented.** New turns carry bounded retrieval operations, memory/artifact writes, workflow metadata, citations, and provider-reported token usage. Production newest-first deduplication shows **10 distinct decisions, all with decision traces**; see `decision-matrix-verification.json`.                                                                                                                               |
+| 10-decision audit report        | **Implemented.** `/meko/audit` generated `contextcon-audit-salary-review.md`, hash `ab326ef2f1e489d40aeaaf6c1082548873a81269eb274024cf39047b36d3c680`, SHA-256 verified on readback. It contains a ten-row distinct-decision operation matrix.                                                                                                                                                                                  |
+| human-approved memory promotion | **Implemented and verified.** Pending synthetic lessons are listed through `/meko/learnings`; explicit approval writes a review certificate then calls `/promote-memories`. Memory `2f8184bf-df8d-4936-98ea-28e6bebd9edf` was promoted, review certificate hash `9629f29a5bd9295e9859dd903a2e00b1e8ac2919ad27883cc04eab7fe4255e94`, and the datapack reported `collective_memory_count: 1`.                                     |
+| checkpoint/resume               | **Implemented and demonstrated.** Run `contextcon-resume-test-b22acb` checkpointed Coach as artifact `1b362272af04fb571598785cfd41e87d06f86822a739ab7829c2fde2f0df08e4`, exited before Wingman, verified that artifact in a second process, and completed Wingman with completion artifact `37c6ecdeb5a528b3a720a71908ef74104422e06458496e638088a6df696c6c05`. Replay marks both turns with `workflow_run_id`/`workflow_stage`. |
+| memory-on/off causality         | **Implemented.** `/meko/memory-ablation` runs the fixed input with shared memory versus ephemeral no-memory mode. Comparison artifact `9c2d4f68cd10ccabb684dd9d571f45f284e0098a3279a4ee0e9170a1ecc67440` is hash-verified; memory-on used six memories and two knowledge chunks, while memory-off performed no retrieval/writeback.                                                                                             |
+| AMP/YSQL in datapack            | **Verified blocker, not claimed.** The authenticated owner can read the datapack, but AMP discovery endpoints returned not-found and no YSQL connection fields were exposed. Probe artifact `13fa92cc964497709683ca352f9a898883bafde3063f43171546368b6f348671` records the negative evidence. Neon Postgres remains separate product infrastructure.                                                                            |
+| real-user impact                | **Still blocked** pending a sanitized, consented real conversation. Public evidence remains synthetic.                                                                                                                                                                                                                                                                                                                          |
+
+The interactive judge page exposes the operation timeline, memory comparison, pending-lesson review/promotion, and audit generation behind fixed-input rate-limited proxy routes.
 
 ## Privacy and data posture
 
@@ -164,8 +185,8 @@ Mettle existed before ContextCon as a conversation-agent product. The ContextCon
 - Live product: `https://mettle-xi.vercel.app`
 - Judge evidence page: `https://mettle-xi.vercel.app/contextcon`
 - Backend currently expected at `https://ungethe--mettle-agent.modal.run`
-- Backend endpoints: `POST /meko/status`, `POST /meko/replay`, `POST /meko/artifact`
-- Production verification on 2026-12-21: the judge page returned 200; replay returned 10 turns across 4 agent conversations; the Coach artifact readback was found and SHA-256 verified
+- Backend endpoints: `POST /meko/status`, `POST /meko/replay`, `POST /meko/artifact`, `POST /meko/audit`, `POST /meko/learnings`, `POST /meko/promote`, `POST /meko/memory-ablation`
+- Production verification on 2026-12-21: replay returned 27 turns across 4 agent conversations; newest-first deduplication yielded 10 distinct decisions, all operation-traced; audit, promotion, checkpoint, comparison, and AMP-probe artifacts were found and SHA-256 verified
 - UI evidence panel: **Shared memory — show your work** in Coach/Rehearse/Debrief flows
 - Tests: `cd backend && uv run pytest -q`
 - Benchmark uses Fireworks `accounts/fireworks/models/glm-5p3`; product model selection remains configurable through `OPENAI_MODEL`/`OPENAI_BASE_URL`

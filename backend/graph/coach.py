@@ -16,9 +16,8 @@ import json
 import os
 from typing import TypedDict
 
-from langchain_core.messages import HumanMessage, SystemMessage
-
 from context import meko
+from langchain_core.messages import HumanMessage, SystemMessage
 
 from .context import format_evidence_for_coach
 from .llm import get_llm
@@ -692,6 +691,11 @@ def _record_coach_decision(
         metadata={
             "citation_ids": citations[:12],
             "artifact_hash": (artifact or {}).get("content_hash"),
+            "decision_trace": meko.decision_trace(
+                snapshot,
+                usage=usage,
+                artifact=artifact,
+            ),
         },
     )
     if usage and (usage["input_tokens"] or usage["output_tokens"]):

@@ -1,0 +1,132 @@
+{
+  "agents": ["mettle:coach", "mettle:debrief", "mettle:opponent", "mettle:wingman"],
+  "all_ten_have_decision_trace": true,
+  "conversation_count": 4,
+  "distinct_count": 10,
+  "distinct_decisions_newest_first": [
+    {
+      "agent": "wingman",
+      "artifact_hash": null,
+      "generation_tokens": 1195,
+      "has_decision_trace": true,
+      "input": "She says cash cannot move this cycle. What should I ask for instead of conceding?",
+      "memory_ids": [],
+      "operations": ["context_search", "knowledgebase_search", "llm_generation"],
+      "ts": "2026-12-21 20:23:42.532000+00:00"
+    },
+    {
+      "agent": "debrief",
+      "artifact_hash": "8fba4dfd0a7a55644882273f8cb9fb697e79695c0b0854449e2019f7d58f9811",
+      "generation_tokens": 751,
+      "has_decision_trace": true,
+      "input": "Debrief the conversation conversation with Dana Whitfield.",
+      "memory_ids": [
+        "6db0f976-c8c7-4a33-844b-84ff1e0bf7fe",
+        "09d07aef-000b-4386-b9d9-439a95fb365f",
+        "72645839-7ad1-4fed-9f73-9ca61b928982",
+        "6377f851-de95-4b0f-adb6-98fd44498a18",
+        "0d2786ce-5279-4ed1-a399-37aa49f8353d",
+        "2196ced0-4a02-44f5-968e-edf7879cd8d0",
+        "ca9a17d7-6db5-4deb-a512-53c38f7682ff"
+      ],
+      "operations": ["memory_add", "artifact_put", "llm_generation"],
+      "ts": "2026-12-21 20:20:36.961000+00:00"
+    },
+    {
+      "agent": "opponent",
+      "artifact_hash": null,
+      "generation_tokens": 1346,
+      "has_decision_trace": true,
+      "input": "The scope has expanded beyond my level: I own the roadmap, the cross-functional launch, and the team-health operating rhythm.",
+      "memory_ids": [],
+      "operations": ["context_search", "knowledgebase_search", "llm_generation"],
+      "ts": "2026-12-21 20:20:29.585000+00:00"
+    },
+    {
+      "agent": "coach",
+      "artifact_hash": "354080b7c7da6f63fe52d79d228564bb1e8a4ced2c5bc6fa298e64d575f2198b",
+      "generation_tokens": 2636,
+      "has_decision_trace": true,
+      "input": "Prepare A long-deferred raise: $185k base and the senior title, after two cycles of 'next time. with Dana Whitfield.",
+      "memory_ids": [],
+      "operations": ["context_search", "knowledgebase_search", "artifact_put", "llm_generation"],
+      "ts": "2026-12-21 20:20:24.271000+00:00"
+    },
+    {
+      "agent": "wingman",
+      "artifact_hash": null,
+      "generation_tokens": 1234,
+      "has_decision_trace": true,
+      "input": "She goes quiet after I name $185k. What should my next sentence be?",
+      "memory_ids": [],
+      "operations": ["context_search", "knowledgebase_search", "llm_generation"],
+      "ts": "2026-12-21 20:19:11.563000+00:00"
+    },
+    {
+      "agent": "wingman",
+      "artifact_hash": null,
+      "generation_tokens": 1594,
+      "has_decision_trace": true,
+      "input": "She wants VP sign-off before any cash movement. What exactly should I ask her to put in writing?",
+      "memory_ids": [],
+      "operations": ["context_search", "knowledgebase_search", "llm_generation"],
+      "ts": "2026-12-21 20:19:07.590000+00:00"
+    },
+    {
+      "agent": "wingman",
+      "artifact_hash": null,
+      "generation_tokens": 1335,
+      "has_decision_trace": true,
+      "input": "She asks why this review is different from the March conversation. What should I say?",
+      "memory_ids": [],
+      "operations": ["context_search", "knowledgebase_search", "llm_generation"],
+      "ts": "2026-12-21 20:19:03.440000+00:00"
+    },
+    {
+      "agent": "wingman",
+      "artifact_hash": null,
+      "generation_tokens": 1304,
+      "has_decision_trace": true,
+      "input": "She offers a title change with no date for compensation review. Should I accept it?",
+      "memory_ids": [],
+      "operations": ["context_search", "knowledgebase_search", "llm_generation"],
+      "ts": "2026-12-21 20:18:59.349000+00:00"
+    },
+    {
+      "agent": "wingman",
+      "artifact_hash": null,
+      "generation_tokens": 1260,
+      "has_decision_trace": true,
+      "input": "She says the posted band stops at my current level. How do I reopen leveling without sounding abrasive?",
+      "memory_ids": [],
+      "operations": ["context_search", "knowledgebase_search", "llm_generation"],
+      "ts": "2026-12-21 20:18:55.579000+00:00"
+    },
+    {
+      "agent": "wingman",
+      "artifact_hash": null,
+      "generation_tokens": 1297,
+      "has_decision_trace": true,
+      "input": "She questions whether the team-health operating rhythm is really owned by me. What proof should I offer?",
+      "memory_ids": [],
+      "operations": ["context_search", "knowledgebase_search", "llm_generation"],
+      "ts": "2026-12-21 20:18:51.696000+00:00"
+    }
+  ],
+  "status": "ready",
+  "turn_count": 28,
+  "workflow_marked_turns": [
+    {
+      "agent": "coach",
+      "run": "contextcon-resume-test-b22acb",
+      "stage": "coach_complete",
+      "ts": "2026-12-21 20:11:26.446000+00:00"
+    },
+    {
+      "agent": "wingman",
+      "run": "contextcon-resume-test-b22acb",
+      "stage": "wingman_resumed",
+      "ts": "2026-12-21 20:13:13.175000+00:00"
+    }
+  ]
+}

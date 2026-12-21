@@ -100,6 +100,57 @@ export default function ContextconPage() {
         <ContextconLiveTrace />
 
         <section style={sectionStyle}>
+          <h2 style={headingStyle}>Governance, causality, and resume evidence</h2>
+          <div
+            style={{
+              display: 'grid',
+              gap: '0.9rem',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+            }}
+          >
+            <div>
+              <h3 style={{ marginBottom: '0.35rem' }}>Operation-granular traces</h3>
+              <p style={{ marginTop: 0 }}>
+                New decisions carry a compact operation timeline: broad retrieval, targeted
+                memory/knowledge retrieval, memory and artifact writes, and provider-reported
+                generation tokens. The ten-decision matrix includes Coach, Opponent, Debrief, and
+                seven distinct live Wingman decisions.
+              </p>
+            </div>
+            <div>
+              <h3 style={{ marginBottom: '0.35rem' }}>Human-approved collective memory</h3>
+              <p style={{ marginTop: 0 }}>
+                Lessons begin as private memories. The review button above lists pending synthetic
+                lessons; only an explicit human click writes a hash-addressed review certificate and
+                calls Meko&apos;s irreversible promotion API.
+              </p>
+            </div>
+            <div>
+              <h3 style={{ marginBottom: '0.35rem' }}>Checkpoint/resume</h3>
+              <p style={{ marginTop: 0 }}>
+                A Coach process checkpointed its state as a memory plus hash-addressed artifact and
+                exited before Wingman. A second process verified the artifact and continued without
+                rerunning Coach; replay marks that turn with its resumed workflow stage.
+              </p>
+            </div>
+            <div>
+              <h3 style={{ marginBottom: '0.35rem' }}>Memory causality</h3>
+              <p style={{ marginTop: 0 }}>
+                The comparison button runs the same fixed Wingman input twice. The memory-off arm
+                cannot retrieve or write shared memory; the resulting outputs and evidence counts
+                are stored as one hash-addressed comparison artifact.
+              </p>
+            </div>
+          </div>
+          <p>
+            AMP/YSQL is handled as a verified blocker rather than an inflated claim: the
+            authenticated owner can read the demo datapack, but Meko Cloud returned not-found for
+            AMP discovery and exposed no YSQL connection fields. The probe itself is stored as a
+            Meko artifact and documented in the repository.
+          </p>
+        </section>
+
+        <section style={sectionStyle}>
           <h2 style={headingStyle}>The decision being explained</h2>
           <p>
             Dana Whitfield, the user&apos;s synthetic manager, says cash cannot move this cycle. A
@@ -208,11 +259,20 @@ export default function ContextconPage() {
             </li>
             <li>
               <strong>Decision traces:</strong> <code>/meko/replay</code> reconstructs the
-              cross-agent input → reasoning → output chain.
+              cross-agent input → reasoning → output chain, including bounded retrieval, memory,
+              artifact, workflow-stage, and token-operation metadata.
             </li>
             <li>
               <strong>Token accounting:</strong> provider-measured usage is attached to turns
-              through <code>track_token_usage</code>.
+              through <code>track_token_usage</code> and rendered inside each decision trace.
+            </li>
+            <li>
+              <strong>Collective memory promotion:</strong> pending lessons require explicit human
+              approval before Mettle calls Meko's <code>memory_promote</code> REST surface.
+            </li>
+            <li>
+              <strong>Checkpoint artifacts:</strong> resumable workflow state is stored as a memory
+              pointer plus a hash-addressed JSON artifact, then verified before continuation.
             </li>
             <li>
               <strong>Self-learning:</strong> a weak Wingman search improved from 0.37 to 0.6758

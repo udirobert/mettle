@@ -8,6 +8,31 @@ type DecisionResponse = {
   reason?: string;
 };
 
+type TraceOperation = {
+  tool?: string;
+  kind?: string;
+  status?: string;
+  detail?: string;
+  query?: string;
+  result_count?: number;
+  selected_count?: number;
+  input_tokens?: number;
+  output_tokens?: number;
+  artifact_hash?: string;
+};
+
+type DecisionTrace = {
+  schema?: string;
+  retrieval?: {
+    status?: string;
+    query?: string;
+    counts?: Record<string, number>;
+    token_savings?: { tokens_saved?: number } | null;
+    citations?: Array<{ kind?: string; id?: string; text?: string }>;
+  };
+  operations?: TraceOperation[];
+};
+
 type ReplayTurn = {
   ts?: string;
   agent?: string;
@@ -17,6 +42,9 @@ type ReplayTurn = {
   output?: string;
   citation_ids?: string[];
   artifact_hash?: string;
+  workflow_run_id?: string;
+  workflow_stage?: string;
+  decision_trace?: DecisionTrace | null;
 };
 
 type ReplayResponse = {
@@ -40,6 +68,60 @@ type ArtifactResponse = {
     verified?: boolean;
     text?: string;
   };
+};
+
+type LearningsResponse = {
+  status?: string;
+  reason?: string;
+  learnings?: Array<{
+    id?: string;
+    text?: string;
+    agent_id?: string;
+    created_at?: string;
+  }>;
+};
+
+type PromotionResponse = {
+  promoted?: boolean;
+  reason?: string;
+  memory_id?: string;
+  review_artifact?: {
+    content_hash?: string;
+    confirmed?: boolean;
+  };
+};
+
+type AblationResponse = {
+  status?: string;
+  reason?: string;
+  memory_on?: {
+    reply?: string;
+    recall_status?: string;
+    memory_count?: number;
+    knowledge_count?: number;
+    prior_turn_count?: number;
+  };
+  memory_off?: {
+    reply?: string;
+    recall_status?: string;
+    recall_reason?: string;
+  };
+  artifact?: {
+    content_hash?: string;
+    confirmed?: boolean;
+  };
+};
+
+type AuditResponse = {
+  generated?: boolean;
+  reason?: string;
+  artifact?: {
+    content_hash?: string;
+    confirmed?: boolean;
+  };
+  messages?: number;
+  llm_calls?: number;
+  memory_count?: number;
 };
 
 const buttonStyle = {
@@ -74,12 +156,79 @@ async function postJson<T>(url: string, body: unknown = {}): Promise<T> {
   return (await response.json()) as T;
 }
 
+function DecisionTracePanel({ trace }: { trace: DecisionTrace }) {
+  const retrieval = trace.retrieval;
+  const operations = trace.operations ?? [];
+  if (!retrieval && operations.length === 0) return null;
+  return (
+    <div
+      style={{
+        background: '#f7f4ec',
+        border: '1px solid #e2dccb',
+        borderRadius: 12,
+        padding: '0.7rem',
+      }}
+    >
+      <strong>Decision operations</strong>
+      {retrieval ? (
+        <p style={{ color: '#5c5548', fontSize: 13, margin: '0.35rem 0' }}>
+          retrieval {retrieval.status || 'unknown'} · memory {retrieval.counts?.memory ?? 0} ·
+          knowledge {retrieval.counts?.knowledge ?? 0} · prior turns{' '}
+          {retrieval.counts?.conversation ?? 0}
+          {retrieval.token_savings?.tokens_saved
+            ? ` · ${retrieval.token_savings.tokens_saved} tokens not replayed`
+            : ''}
+        </p>
+      ) : null}
+      {operations.length ? (
+        <ol style={{ margin: '0.35rem 0 0', paddingLeft: '1.2rem' }}>
+          {operations.slice(0, 8).map((operation, index) => (
+            <li key={`${operation.tool}-${index}`} style={{ fontSize: 13, marginTop: 4 }}>
+              <code>{operation.tool || 'operation'}</code> · {operation.kind || 'step'} ·{' '}
+              {operation.status || 'unknown'}
+              {typeof operation.result_count === 'number'
+                ? ` · ${operation.result_count} result(s)`
+                : ''}
+              {typeof operation.selected_count === 'number' &&
+              operation.selected_count !== operation.result_count
+                ? `, ${operation.selected_count} selected`
+                : ''}
+              {typeof operation.input_tokens === 'number'
+                ? ` · ${operation.input_tokens} in / ${operation.output_tokens ?? 0} out tokens`
+                : ''}
+              {operation.detail ? ` — ${operation.detail}` : ''}
+            </li>
+          ))}
+        </ol>
+      ) : null}
+      {retrieval?.citations?.length ? (
+        <details style={{ fontSize: 13, marginTop: '0.45rem' }}>
+          <summary>Selected evidence citations ({retrieval.citations.length})</summary>
+          <ul style={{ marginBottom: 0 }}>
+            {retrieval.citations.slice(0, 6).map((citation) => (
+              <li key={`${citation.kind}-${citation.id}`}>
+                <strong>{citation.kind}</strong> <code>{citation.id}</code> — {citation.text}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+    </div>
+  );
+}
+
 export function ContextconLiveTrace() {
   const [decision, setDecision] = useState<DecisionResponse | null>(null);
   const [replay, setReplay] = useState<ReplayResponse | null>(null);
   const [artifact, setArtifact] = useState<ArtifactResponse | null>(null);
   const [artifactKey, setArtifactKey] = useState('');
-  const [busy, setBusy] = useState<'decision' | 'replay' | 'artifact' | null>(null);
+  const [learnings, setLearnings] = useState<LearningsResponse | null>(null);
+  const [promotion, setPromotion] = useState<PromotionResponse | null>(null);
+  const [ablation, setAblation] = useState<AblationResponse | null>(null);
+  const [audit, setAudit] = useState<AuditResponse | null>(null);
+  const [busy, setBusy] = useState<
+    'decision' | 'replay' | 'artifact' | 'learnings' | 'promote' | 'ablation' | 'audit' | null
+  >(null);
   const [error, setError] = useState('');
 
   async function runDecision() {
@@ -131,6 +280,67 @@ export function ContextconLiveTrace() {
       await new Promise((resolve) => window.setTimeout(resolve, 2000));
       const result = await loadReplay();
       if ((result?.turn_count ?? 0) > baselineTurns) return;
+    }
+  }
+
+  async function loadLearnings() {
+    setBusy('learnings');
+    setError('');
+    setPromotion(null);
+    try {
+      const result = await postJson<LearningsResponse>('/api/contextcon/learnings');
+      setLearnings(result);
+    } catch {
+      setError('The pending-learnings endpoint did not answer.');
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function promoteLearning(memoryId: string) {
+    const confirmed = window.confirm(
+      'Promote this synthetic lesson into collective memory? This cannot be undone.',
+    );
+    if (!confirmed) return;
+    setBusy('promote');
+    setError('');
+    try {
+      const result = await postJson<PromotionResponse>('/api/contextcon/promote', {
+        memory_id: memoryId,
+        reviewer: 'ContextCon judge',
+      });
+      setPromotion(result);
+      if (result.promoted) void loadLearnings();
+    } catch {
+      setError('The human-reviewed promotion endpoint did not answer.');
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function runAblation() {
+    setBusy('ablation');
+    setError('');
+    try {
+      const result = await postJson<AblationResponse>('/api/contextcon/ablation');
+      setAblation(result);
+    } catch {
+      setError('The memory comparison endpoint did not answer.');
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function generateAudit() {
+    setBusy('audit');
+    setError('');
+    try {
+      const result = await postJson<AuditResponse>('/api/contextcon/audit');
+      setAudit(result);
+    } catch {
+      setError('The audit endpoint did not answer.');
+    } finally {
+      setBusy(null);
     }
   }
 
@@ -202,6 +412,30 @@ export function ContextconLiveTrace() {
           >
             {busy === 'replay' ? 'Loading…' : 'Replay traced decisions'}
           </button>
+          <button
+            disabled={busy !== null}
+            onClick={runAblation}
+            style={secondaryButtonStyle}
+            type="button"
+          >
+            {busy === 'ablation' ? 'Comparing…' : 'Compare memory on/off'}
+          </button>
+          <button
+            disabled={busy !== null}
+            onClick={loadLearnings}
+            style={secondaryButtonStyle}
+            type="button"
+          >
+            {busy === 'learnings' ? 'Loading…' : 'Review memory promotion'}
+          </button>
+          <button
+            disabled={busy !== null}
+            onClick={generateAudit}
+            style={secondaryButtonStyle}
+            type="button"
+          >
+            {busy === 'audit' ? 'Generating…' : 'Generate audit artifact'}
+          </button>
         </div>
       </div>
       <p style={{ marginBottom: 0 }}>
@@ -230,6 +464,126 @@ export function ContextconLiveTrace() {
         </div>
       ) : null}
 
+      {ablation ? (
+        <div style={{ ...cardStyle, marginTop: '1rem' }}>
+          <p
+            style={{
+              fontSize: 12,
+              fontWeight: 800,
+              letterSpacing: '0.08em',
+              margin: 0,
+              textTransform: 'uppercase',
+            }}
+          >
+            Memory causal comparison
+          </p>
+          <div
+            style={{
+              display: 'grid',
+              gap: '0.8rem',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+              marginTop: '0.7rem',
+            }}
+          >
+            <div>
+              <strong>Memory on</strong>
+              <p style={{ margin: '0.25rem 0' }}>{ablation.memory_on?.reply || '—'}</p>
+              <p style={{ color: '#5c5548', fontSize: 13, margin: 0 }}>
+                recall {ablation.memory_on?.recall_status || 'unknown'} ·{' '}
+                {ablation.memory_on?.memory_count ?? 0} memories ·{' '}
+                {ablation.memory_on?.knowledge_count ?? 0} knowledge ·{' '}
+                {ablation.memory_on?.prior_turn_count ?? 0} prior turns
+              </p>
+            </div>
+            <div>
+              <strong>Memory off</strong>
+              <p style={{ margin: '0.25rem 0' }}>{ablation.memory_off?.reply || '—'}</p>
+              <p style={{ color: '#5c5548', fontSize: 13, margin: 0 }}>
+                {ablation.memory_off?.recall_reason || 'memory ablated'} · no shared-memory
+                retrieval or writeback
+              </p>
+            </div>
+          </div>
+          {ablation.artifact?.content_hash ? (
+            <p style={{ fontFamily: 'ui-monospace, monospace', fontSize: 12, marginBottom: 0 }}>
+              comparison artifact: {ablation.artifact.content_hash.slice(0, 20)}…{' '}
+              {ablation.artifact.confirmed ? 'hash-confirmed' : 'written'}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {learnings ? (
+        <div style={{ ...cardStyle, marginTop: '1rem' }}>
+          <p
+            style={{
+              fontSize: 12,
+              fontWeight: 800,
+              letterSpacing: '0.08em',
+              margin: 0,
+              textTransform: 'uppercase',
+            }}
+          >
+            Human-reviewed promotion into collective memory
+          </p>
+          <p style={{ color: '#5c5548', fontSize: 14 }}>
+            Meko keeps new lessons private until a human approves them. Approving one here is
+            intentionally irreversible; the backend first writes a hash-addressed review
+            certificate, then calls Meko's promotion API.
+          </p>
+          {(learnings.learnings ?? []).length ? (
+            <div style={{ display: 'grid', gap: '0.6rem' }}>
+              {(learnings.learnings ?? []).map((learning) => (
+                <div
+                  key={learning.id}
+                  style={{ background: '#f7f4ec', borderRadius: 12, padding: '0.7rem' }}
+                >
+                  <p style={{ margin: 0 }}>{learning.text}</p>
+                  <button
+                    disabled={busy !== null || !learning.id}
+                    onClick={() => learning.id && promoteLearning(learning.id)}
+                    style={{
+                      ...secondaryButtonStyle,
+                      fontSize: 12,
+                      marginTop: '0.5rem',
+                      padding: '0.42rem 0.7rem',
+                    }}
+                    type="button"
+                  >
+                    {busy === 'promote' ? 'Promoting…' : 'Approve and promote'}
+                  </button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p style={{ marginBottom: 0 }}>
+              No matching synthetic lessons are currently waiting; prior approved lessons may
+              already be collective.
+            </p>
+          )}
+          {promotion ? (
+            <p style={{ color: promotion.promoted ? '#216e3d' : '#8b2d20', fontWeight: 700 }}>
+              {promotion.promoted
+                ? `Promoted ${promotion.memory_id}. Review certificate ${
+                    promotion.review_artifact?.content_hash?.slice(0, 16) || ''
+                  }…`
+                : promotion.reason || 'Not promoted.'}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {audit ? (
+        <div style={{ ...cardStyle, marginTop: '1rem' }}>
+          <strong>Audit artifact:</strong>{' '}
+          {audit.generated
+            ? `${audit.artifact?.content_hash || 'written'} · ${audit.messages ?? 0} traced turns · ${
+                audit.llm_calls ?? 0
+              } token observations`
+            : audit.reason || 'not generated'}
+        </div>
+      ) : null}
+
       {replay ? (
         <div style={{ marginTop: '1rem' }}>
           <div style={cardStyle}>
@@ -252,6 +606,7 @@ export function ContextconLiveTrace() {
                   }}
                 >
                   {turn.agent || 'agent'} · {turn.ts || 'undated'}
+                  {turn.workflow_stage ? ` · resumed stage: ${turn.workflow_stage}` : ''}
                 </p>
                 <div style={{ display: 'grid', gap: '0.65rem', marginTop: '0.7rem' }}>
                   <div>
@@ -266,6 +621,7 @@ export function ContextconLiveTrace() {
                     <strong>Output</strong>
                     <p style={{ margin: '0.2rem 0 0' }}>{turn.output || '—'}</p>
                   </div>
+                  {turn.decision_trace ? <DecisionTracePanel trace={turn.decision_trace} /> : null}
                   {turn.citation_ids?.length || turn.artifact_hash ? (
                     <div>
                       <p

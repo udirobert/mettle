@@ -97,6 +97,12 @@ class ReplayFakeMekoClient(FakeMekoClient):
                             "scenario_id": "salary_review",
                             "citation_ids": ["mem-1"],
                             "artifact_hash": "abc123",
+                            "decision_trace": {
+                                "schema": "mettle.decision_trace.v1",
+                                "operations": [
+                                    {"tool": "context_search", "kind": "retrieval"}
+                                ],
+                            },
                         },
                         "created_at": "2026-12-21 13:00:00+00:00",
                     }
@@ -493,6 +499,123 @@ class MekoOperationTests(unittest.TestCase):
         self.assertEqual(args["plan"], ["Recall memory.", "Prepare advice."])
         self.assertTrue(args["seed"])
 
+    def test_recall_exposes_bounded_logical_retrieval_operations(self):
+        context_result = {
+            "results": {
+                "memory": [
+                    {"id": "generic", "memory": "A generic near match.", "score": 0.9}
+                ],
+            },
+            "token_savings": {"tokens_saved": 42},
+        }
+
+        class MemorySearchFakeClient(FakeMekoClient):
+            def call(self, tool, arguments):
+                if tool == "memory_search":
+                    return {
+                        "results": [
+                            {
+                                "id": "exact-lesson",
+                                "memory": "Debrief lesson with Dana Whitfield: metrics are still owed.",
+                                "metadata": {
+                                    "product": "mettle",
+                                    "owner_id": "c_alice",
+                                    "counterpart_key": "dana-whitfield--meridianlabs",
+                                },
+                            }
+                        ]
+                    }
+                return super().call(tool, arguments)
+
+        fake = MemorySearchFakeClient(context_result)
+        with (
+            patch.object(meko, "_config", return_value={"MEKO_API_KEY": "k"}),
+            patch.object(meko, "MekoClient", return_value=fake),
+        ):
+            snapshot = meko.recall("Prepare for Dana.", state(), role="coach")
+
+        operations = snapshot["operations"]
+        self.assertEqual(operations[0]["tool"], "context_search")
+        self.assertEqual(operations[0]["kind"], "retrieval")
+        self.assertTrue(any(op["tool"] == "memory_search" for op in operations))
+
+    def test_decision_trace_combines_retrieval_writes_and_token_use(self):
+        snapshot = {
+            "status": "ready",
+            "query": "Prepare for Dana.",
+            "memories": [{"id": "m1", "text": "Dana needs metrics."}],
+            "knowledge": [],
+            "conversation_hits": [],
+            "token_savings": {"tokens_saved": 42},
+            "operations": [
+                {
+                    "tool": "context_search",
+                    "kind": "retrieval",
+                    "status": "success",
+                    "result_count": 1,
+                }
+            ],
+        }
+        trace = meko.decision_trace(
+            snapshot,
+            usage={"input_tokens": 100, "output_tokens": 20},
+            artifact={
+                "content_hash": "a" * 64,
+                "confirmed": True,
+                "filename": "brief.json",
+            },
+            memory_ids=["m1"],
+        )
+        kinds = [op["kind"] for op in trace["operations"]]
+        self.assertEqual(
+            kinds, ["retrieval", "memory_write", "artifact_write", "generation"]
+        )
+        self.assertEqual(trace["retrieval"]["counts"]["memory"], 1)
+        self.assertEqual(trace["retrieval"]["citations"][0]["id"], "m1")
+
+    def test_memory_ablation_disables_recall_without_touching_meko(self):
+        ablated = {**state(), "meko_memory_enabled": False}
+        with patch.object(meko, "_config", return_value={"MEKO_API_KEY": "k"}):
+            snapshot = meko.recall("Prepare for Dana.", ablated, role="wingman")
+        self.assertEqual(snapshot["status"], "disabled")
+        self.assertEqual(snapshot["reason"], "memory ablated for comparison")
+
+    def test_ephemeral_ablation_does_not_write_turns_or_token_usage(self):
+        ephemeral = {**state(), "meko_ephemeral": True}
+        fake = FakeMekoClient()
+        with (
+            patch.object(meko, "_config", return_value={"MEKO_API_KEY": "k"}),
+            patch.object(meko, "MekoClient", return_value=fake),
+        ):
+            turn = meko.record_turn(
+                "wingman",
+                ephemeral,
+                input_text="Question",
+                output_text="Answer",
+                reasoning="Comparison arm.",
+            )
+            tracked = meko.track_token_usage(
+                "wingman",
+                ephemeral,
+                name="ablation",
+                input_tokens=1,
+                output_tokens=1,
+            )
+        self.assertIsNone(turn)
+        self.assertFalse(tracked)
+        self.assertFalse(fake.calls)
+
+    def test_promotion_requires_explicit_human_approval_before_any_network_call(self):
+        with patch.object(meko, "_config", return_value={"MEKO_API_KEY": "k"}):
+            result = meko.promote_reviewed_memory(
+                state(),
+                "2f8184bf-df8d-4936-98ea-28e6bebd9edf",
+                approved=False,
+                reviewer="tester",
+            )
+        self.assertFalse(result["promoted"])
+        self.assertIn("explicit approval", result["reason"])
+
     def test_trace_replay_filters_exact_owner_counterpart_metadata(self):
         fake = ReplayFakeMekoClient()
         with (
@@ -509,6 +632,9 @@ class MekoOperationTests(unittest.TestCase):
         self.assertEqual(turn["citation_ids"], ["mem-1"])
         self.assertEqual(turn["artifact_hash"], "abc123")
         self.assertIn("prior leveling-rubric commitment", turn["reasoning"])
+        self.assertEqual(
+            turn["decision_trace"]["operations"][0]["tool"], "context_search"
+        )
 
     def test_memory_read_and_forget_include_auto_extracted_rows_by_exact_conversation(
         self,

@@ -1,0 +1,7 @@
+{
+  "artifact": "13fa92cc964497709683ca352f9a898883bafde3063f43171546368b6f348671",
+  "budget_ok": false,
+  "clusters_ok": false,
+  "ysql_connection_present": false,
+  "conclusion": "Authenticated owner datapack read succeeds, but AMP discovery endpoints return not-found and the datapack exposes no YSQL connection fields on this Meko Cloud account."
+}

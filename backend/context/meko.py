@@ -35,6 +35,7 @@ logger = logging.getLogger(__name__)
 REPO_ROOT = Path(__file__).resolve().parents[2]
 LOCAL_CONFIG = REPO_ROOT / ".env.meko.local"
 DEFAULT_URL = "https://mcp.mekodata.ai/mcp"
+DEFAULT_API_BASE = "https://api.mekodata.ai/api/v1"
 DEFAULT_DATAPACK = "mettle-contextcon"
 PROTOCOL_VERSION = "2025-06-18"
 
@@ -136,7 +137,7 @@ class MekoClient:
     def close(self) -> None:
         self._client.close()
 
-    def __enter__(self) -> "MekoClient":
+    def __enter__(self) -> MekoClient:
         return self
 
     def __exit__(self, *_exc: object) -> None:
@@ -490,6 +491,135 @@ def _empty_snapshot(query: str, status: str, **extra: Any) -> dict[str, Any]:
     }
 
 
+def _trace_operation(
+    tool: str,
+    kind: str,
+    status: str,
+    **fields: Any,
+) -> dict[str, Any]:
+    """Build one bounded, judge-readable logical operation entry."""
+    entry: dict[str, Any] = {
+        "tool": tool,
+        "kind": kind,
+        "status": status,
+    }
+    for key, value in fields.items():
+        if value is None:
+            continue
+        if isinstance(value, str):
+            entry[key] = _clip(value, 240)
+        elif isinstance(value, (int, float, bool)):
+            entry[key] = value
+        elif isinstance(value, list):
+            entry[key] = value[:12]
+        elif isinstance(value, dict):
+            entry[key] = value
+    return entry
+
+
+def _result_counts(buckets: object) -> dict[str, int]:
+    if not isinstance(buckets, dict):
+        return {}
+    counts: dict[str, int] = {}
+    for key in ("memory", "knowledge_base", "conversation"):
+        rows = buckets.get(key)
+        if isinstance(rows, list):
+            counts[key] = len(rows)
+        elif isinstance(rows, dict) and isinstance(rows.get("hits"), list):
+            counts[key] = len(rows["hits"])
+    return counts
+
+
+def decision_trace(
+    snapshot: dict[str, Any] | None,
+    *,
+    usage: dict[str, int] | None = None,
+    artifact: dict[str, Any] | None = None,
+    memory_ids: list[str] | None = None,
+    extra_operations: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Return a compact causal trace for one agent decision.
+
+    The trace is intentionally logical rather than a transport dump: it names
+    the Meko tools and LLM generation step, bounded retrieval counts, selected
+    citation ids, memory/artifact writes, and provider-reported token use. That
+    is enough for replay/audit without persisting full prompts or user text in
+    duplicate metadata.
+    """
+    snapshot = snapshot or {}
+    citations = [
+        {
+            "kind": kind,
+            "id": item.get("id"),
+            "score": item.get("score"),
+            "text": _clip(item.get("text"), 180),
+        }
+        for kind, key in (
+            ("memory", "memories"),
+            ("knowledge", "knowledge"),
+            ("prior_turn", "conversation_hits"),
+        )
+        for item in (snapshot.get(key) or [])[:8]
+        if isinstance(item, dict) and item.get("id")
+    ]
+    operations: list[dict[str, Any]] = [
+        dict(item)
+        for item in (snapshot.get("operations") or [])
+        if isinstance(item, dict)
+    ]
+    if memory_ids:
+        operations.append(
+            _trace_operation(
+                "memory_add",
+                "memory_write",
+                "success",
+                detail="Durable private memory/learnings written for later agents.",
+                result_count=len(memory_ids),
+                selected_count=len(memory_ids),
+                memory_ids=memory_ids[:12],
+            )
+        )
+    if artifact and artifact.get("content_hash"):
+        operations.append(
+            _trace_operation(
+                "artifact_put",
+                "artifact_write",
+                "success" if artifact.get("confirmed") else "written_unconfirmed",
+                detail="Hash-addressed evidence artifact written.",
+                artifact_hash=artifact.get("content_hash"),
+                filename=artifact.get("filename"),
+            )
+        )
+    if usage and (usage.get("input_tokens") or usage.get("output_tokens")):
+        operations.append(
+            _trace_operation(
+                "llm_generation",
+                "generation",
+                "success",
+                detail="Provider-reported generation tokens for this decision.",
+                input_tokens=int(usage.get("input_tokens") or 0),
+                output_tokens=int(usage.get("output_tokens") or 0),
+            )
+        )
+    operations.extend(extra_operations or [])
+    savings = snapshot.get("token_savings") if isinstance(snapshot, dict) else None
+    return {
+        "schema": "mettle.decision_trace.v1",
+        "retrieval": {
+            "status": snapshot.get("status"),
+            "query": _clip(snapshot.get("query"), 240),
+            "counts": {
+                "memory": len(snapshot.get("memories") or []),
+                "knowledge": len(snapshot.get("knowledge") or []),
+                "conversation": len(snapshot.get("conversation_hits") or []),
+            },
+            "token_savings": savings if isinstance(savings, dict) else None,
+            "citations": citations[:10],
+        },
+        "operations": operations[:24],
+    }
+
+
 def recall(
     query: str,
     state: dict[str, Any],
@@ -500,8 +630,11 @@ def recall(
     """Retrieve relevant memory, knowledge, and prior turns from Meko."""
     query = query.strip()
     reason = disabled_reason()
+    if state.get("meko_memory_enabled") is False:
+        reason = "memory ablated for comparison"
     if reason:
         return _empty_snapshot(query, "disabled", reason=reason)
+    operations: list[dict[str, Any]] = []
     try:
         with _client_scope() as client:
             datapack = _datapack(client, owner_id_for_state(state))
@@ -517,6 +650,17 @@ def recall(
                 },
             )
             buckets = (result or {}).get("results") if isinstance(result, dict) else {}
+            operations.append(
+                _trace_operation(
+                    "context_search",
+                    "retrieval",
+                    "success",
+                    query=query,
+                    detail="Broad hybrid retrieval over memories, knowledge, and prior turns.",
+                    result_count=sum(_result_counts(buckets).values()),
+                    result_counts=_result_counts(buckets),
+                )
+            )
             if isinstance(buckets, dict):
                 buckets["memory"] = _supplement_memory(
                     client,
@@ -527,6 +671,7 @@ def recall(
                     datapack,
                     buckets.get("memory"),
                     limit,
+                    operations,
                 )
                 buckets["knowledge_base"] = _supplement_knowledge(
                     client,
@@ -537,10 +682,13 @@ def recall(
                     datapack,
                     buckets.get("knowledge_base"),
                     limit,
+                    operations,
                 )
     except Exception as exc:
         logger.warning("meko recall failed", exc_info=True)
-        return _empty_snapshot(query, "unavailable", error=type(exc).__name__)
+        snapshot = _empty_snapshot(query, "unavailable", error=type(exc).__name__)
+        snapshot["operations"] = operations
+        return snapshot
 
     buckets = (result or {}).get("results") if isinstance(result, dict) else {}
     if not isinstance(buckets, dict):
@@ -566,8 +714,15 @@ def recall(
             else None,
             "datapack_id": datapack,
             "conversation_id": conversation_id,
+            "operations": operations[:12],
         }
     )
+    if operations:
+        operations[0]["selected_count"] = (
+            len(snapshot.get("memories") or [])
+            + len(snapshot.get("knowledge") or [])
+            + len(snapshot.get("conversation_hits") or [])
+        )
     return snapshot
 
 
@@ -696,6 +851,7 @@ def _supplement_memory(
     datapack: str,
     rows: object,
     limit: int,
+    operations: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     """Add exact counterpart memories that broad hybrid recall ranked too low.
 
@@ -750,6 +906,15 @@ def _supplement_memory(
             )
         except Exception:
             logger.warning("meko supplemental memory retrieval failed", exc_info=True)
+            if operations is not None:
+                operations.append(
+                    _trace_operation(
+                        "memory_search",
+                        "retrieval",
+                        "failed",
+                        detail="Exact counterpart memory supplement failed.",
+                    )
+                )
             return existing
         candidates = (
             [row for row in (result.get("results") or []) if isinstance(row, dict)]
@@ -757,6 +922,18 @@ def _supplement_memory(
             else []
         )
         exact = exact_counterpart_rows(candidates)
+        if operations is not None:
+            operations.append(
+                _trace_operation(
+                    "memory_search",
+                    "retrieval",
+                    "success",
+                    query=original_query,
+                    detail="Widened memory search for exact owner/counterpart rows.",
+                    result_count=len(candidates),
+                    selected_count=len(exact),
+                )
+            )
     if not exact:
         return existing
 
@@ -789,6 +966,7 @@ def _supplement_knowledge(
     datapack: str,
     rows: object,
     limit: int,
+    operations: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     """Add high-quality playbook hits when broad context retrieval misses them."""
     existing = (
@@ -819,12 +997,33 @@ def _supplement_knowledge(
         )
     except Exception:
         logger.warning("meko supplemental knowledge retrieval failed", exc_info=True)
+        if operations is not None:
+            operations.append(
+                _trace_operation(
+                    "knowledgebase_search",
+                    "retrieval",
+                    "failed",
+                    detail="Targeted playbook retrieval failed.",
+                )
+            )
         return existing
     supplemental = (
         [row for row in (result.get("results") or []) if isinstance(row, dict)]
         if isinstance(result, dict)
         else []
     )
+    if operations is not None:
+        operations.append(
+            _trace_operation(
+                "knowledgebase_search",
+                "retrieval",
+                "success",
+                query=knowledge_query_for_state(query_state, purpose, role),
+                detail="Targeted playbook retrieval after broad hybrid recall.",
+                result_count=len(supplemental),
+                selected_count=min(len(supplemental), target),
+            )
+        )
 
     merged: list[dict[str, Any]] = []
     seen: set[str] = set()
@@ -851,8 +1050,13 @@ def record_turn(
     seed_suffix: str | None = None,
 ) -> dict[str, Any] | None:
     """Append one verbatim agent turn, with decision reasoning, to Meko."""
-    if not enabled() or not output_text.strip():
+    if not enabled() or not output_text.strip() or state.get("meko_ephemeral") is True:
         return None
+    metadata = dict(metadata or {})
+    if state.get("workflow_run_id"):
+        metadata.setdefault("workflow_run_id", state.get("workflow_run_id"))
+    if state.get("workflow_stage"):
+        metadata.setdefault("workflow_stage", state.get("workflow_stage"))
     try:
         with _client_scope() as client:
             datapack = _datapack(client, owner_id_for_state(state))
@@ -1132,7 +1336,11 @@ def track_token_usage(
     message_id: str | None = None,
 ) -> bool:
     """Record provider-reported token use against the role's trace."""
-    if not enabled() or input_tokens + output_tokens <= 0:
+    if (
+        not enabled()
+        or input_tokens + output_tokens <= 0
+        or state.get("meko_ephemeral") is True
+    ):
         return False
     try:
         with _client_scope() as client:
@@ -1153,6 +1361,264 @@ def track_token_usage(
     except Exception:
         logger.warning("meko token tracking failed", exc_info=True)
         return False
+
+
+def _rest_request(
+    method: str,
+    path: str,
+    payload: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Call Meko's public datapack REST API without exposing the key."""
+    base = (_config().get("MEKO_API_BASE") or DEFAULT_API_BASE).rstrip("/")
+    response = httpx.request(
+        method,
+        f"{base}{path}",
+        json=payload,
+        headers={
+            "Authorization": f"Bearer {_key()}",
+            "User-Agent": "mettle-contextcon/1.0",
+            "Content-Type": "application/json",
+        },
+        timeout=_timeout(),
+    )
+    if response.status_code >= 400:
+        detail = response.text[:240].replace("\n", " ")
+        raise MekoError(f"Meko REST {response.status_code}: {detail}")
+    body = response.json() if response.text.strip() else {}
+    return body if isinstance(body, dict) else {"data": body}
+
+
+def list_learning_memories(
+    state: dict[str, Any], *, limit: int = 50
+) -> list[dict[str, Any]] | None:
+    """List review-pending private memories/learnings for human promotion.
+
+    Meko intentionally keeps promotion off the MCP write path. This REST read
+    is owner-scoped through the demo datapack and never marks or mutates rows.
+    """
+    if not enabled():
+        return None
+    try:
+        with _client_scope() as client:
+            datapack = _datapack(client, owner_id_for_state(state))
+        body = _rest_request(
+            "GET",
+            f"/memories?datapack_id={datapack}&scope=learnings&page_size={min(max(limit, 1), 100)}",
+        )
+        data = body.get("data") if isinstance(body, dict) else {}
+        rows = data.get("memories") if isinstance(data, dict) else []
+        return [row for row in rows or [] if isinstance(row, dict)]
+    except Exception:
+        logger.warning("meko learning-memory list failed", exc_info=True)
+        return None
+
+
+def promote_reviewed_memory(
+    state: dict[str, Any],
+    memory_id: str,
+    *,
+    approved: bool,
+    reviewer: str,
+) -> dict[str, Any] | None:
+    """Promote one validated synthetic lesson only after explicit human approval.
+
+    The function refuses arbitrary ids: the id must currently appear in Meko's
+    review-pending learnings list and its text must name the counterpart for
+    this owner/scenario. It writes a hash-addressed review certificate before
+    the irreversible promotion so the governance decision itself is auditable.
+    """
+    if not enabled():
+        return None
+    memory_id = memory_id.strip()
+    if not approved or not re.fullmatch(r"[0-9a-fA-F-]{36}", memory_id):
+        return {
+            "promoted": False,
+            "reason": "explicit approval and a valid memory id are required",
+        }
+    rows = list_learning_memories(state, limit=100) or []
+    row = next((item for item in rows if item.get("id") == memory_id), None)
+    if row is None:
+        return {
+            "promoted": False,
+            "reason": "memory is not pending review in this datapack",
+        }
+    profile = state.get("counterpart_profile") or {}
+    counterpart_name = str(profile.get("name") or "")
+    text = str(row.get("data") or row.get("memory") or row.get("text") or "")
+    if not text.startswith("Debrief lesson") or (
+        counterpart_name and counterpart_name not in text
+    ):
+        return {
+            "promoted": False,
+            "reason": "memory is outside the approved synthetic review scope",
+        }
+
+    review = {
+        "schema": "mettle.memory_review.v1",
+        "memory_id": memory_id,
+        "decision": "approved_for_collective_memory",
+        "reviewer": reviewer[:80] or "human reviewer",
+        "reviewed_at": _utcnow(),
+        "memory_text": text,
+        "checks": [
+            "synthetic demo counterpart matched",
+            "memory is a debrief lesson, not a verified commitment",
+            "memory was present in Meko's pending-learnings queue",
+            "human explicitly approved collective sharing",
+        ],
+    }
+    artifact = put_artifact(
+        "debrief",
+        state,
+        filename=f"memory-review-{memory_id}.json",
+        content=json.dumps(review, indent=2, sort_keys=True).encode(),
+        content_type="application/json",
+    )
+    if not artifact or not artifact.get("content_hash"):
+        return {
+            "promoted": False,
+            "reason": "review certificate artifact write failed; memory was not promoted",
+        }
+    try:
+        with _client_scope() as client:
+            datapack = _datapack(client, owner_id_for_state(state))
+        result = _rest_request(
+            "POST",
+            "/promote-memories",
+            {"datapack_id": datapack, "memory_ids": [memory_id]},
+        )
+    except Exception as exc:
+        logger.warning("meko memory promotion failed", exc_info=True)
+        return {
+            "promoted": False,
+            "reason": type(exc).__name__,
+            "review_artifact": artifact,
+        }
+    data = result.get("data") if isinstance(result, dict) else {}
+    inserted = data.get("inserted_ids") if isinstance(data, dict) else []
+    updated = data.get("updated_ids") if isinstance(data, dict) else []
+    return {
+        "promoted": memory_id in (inserted or []) or memory_id in (updated or []),
+        "memory_id": memory_id,
+        "result": data,
+        "review_artifact": artifact,
+    }
+
+
+def write_workflow_checkpoint(
+    role: str,
+    state: dict[str, Any],
+    *,
+    run_id: str,
+    stage: str,
+    payload: dict[str, Any],
+) -> dict[str, Any] | None:
+    """Persist a resumable workflow checkpoint as memory plus a hash artifact."""
+    if not enabled():
+        return None
+    run_id = re.sub(r"[^a-zA-Z0-9_.-]", "", run_id)[:80]
+    stage = re.sub(r"[^a-zA-Z0-9_.-]", "", stage)[:80]
+    if not run_id or not stage:
+        return None
+    checkpoint = {
+        "schema": "mettle.workflow_checkpoint.v1",
+        "run_id": run_id,
+        "stage": stage,
+        "created_at": _utcnow(),
+        "owner_id": owner_id_for_state(state),
+        "scenario_id": scenario_key_for_state(state),
+        "counterpart_key": counterpart_key_for_state(state),
+        "payload": payload,
+    }
+    try:
+        raw = json.dumps(checkpoint, indent=2, sort_keys=True).encode()
+    except (TypeError, ValueError):
+        logger.warning("meko workflow checkpoint payload was not JSON serializable")
+        return None
+    artifact = put_artifact(
+        role,
+        state,
+        filename=f"workflow-checkpoint-{run_id}-{stage}.json",
+        content=raw,
+        content_type="application/json",
+    )
+    content_hash = (artifact or {}).get("content_hash")
+    memory = remember_fact(
+        role,
+        state,
+        (
+            f"Workflow checkpoint {stage} for run {run_id}: resume from artifact "
+            f"{content_hash}. Stage completed at {checkpoint['created_at']}."
+        ),
+        kind="workflow_checkpoint",
+        metadata={
+            # ``run_id`` is reserved by Meko for the conversation/run reference;
+            # use a namespaced key so the workflow id survives hydration.
+            "workflow_run_id": run_id,
+            "stage": stage,
+            "artifact_hash": content_hash,
+            "checkpoint_created_at": checkpoint["created_at"],
+        },
+    )
+    return {
+        "run_id": run_id,
+        "stage": stage,
+        "artifact": artifact,
+        "memory": memory,
+        "checkpoint": checkpoint,
+    }
+
+
+def latest_workflow_checkpoint(
+    state: dict[str, Any], run_id: str
+) -> dict[str, Any] | None:
+    """Read the newest exact checkpoint row and verify its artifact payload."""
+    if not enabled():
+        return None
+    try:
+        with _client_scope() as client:
+            datapack = _datapack(client, owner_id_for_state(state))
+            _conversations, rows = _exact_memory_rows(
+                client,
+                state,
+                datapack,
+                counterpart_key_for_state(state),
+                limit=100,
+            )
+        candidates = []
+        for row in rows:
+            metadata = _metadata_dict(row.get("metadata"))
+            row_run_id = metadata.get("workflow_run_id") or metadata.get("run_id")
+            text_matches = run_id in str(
+                row.get("memory") or row.get("data") or row.get("text") or ""
+            )
+            if metadata.get("kind") != "workflow_checkpoint" or (
+                row_run_id != run_id and not text_matches
+            ):
+                continue
+            candidates.append((str(row.get("created_at") or ""), row, metadata))
+        if not candidates:
+            return None
+        _created, row, metadata = sorted(candidates, key=lambda item: item[0])[-1]
+        artifact_hash = str(metadata.get("artifact_hash") or "")
+        artifact = get_artifact(state, artifact_hash, max_chars=200_000)
+        payload = None
+        if artifact and artifact.get("text"):
+            try:
+                payload = json.loads(artifact["text"])
+            except json.JSONDecodeError:
+                payload = None
+        return {
+            "run_id": run_id,
+            "stage": metadata.get("stage"),
+            "memory_id": row.get("id"),
+            "artifact_hash": artifact_hash,
+            "artifact_verified": bool((artifact or {}).get("verified")),
+            "checkpoint": payload,
+        }
+    except Exception:
+        logger.warning("meko workflow checkpoint read failed", exc_info=True)
+        return None
 
 
 def _normalize_trace_id(value: object) -> str:
@@ -1214,6 +1680,7 @@ def _exact_memory_rows(
     ref: str,
     *,
     limit: int = 100,
+    hydrate: bool = True,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Enumerate memories attached to exact counterpart conversations.
 
@@ -1253,7 +1720,7 @@ def _exact_memory_rows(
                 continue
             hydrated = dict(row)
             memory_id = row.get("id")
-            if memory_id:
+            if memory_id and hydrate:
                 try:
                     detail = client.call(
                         "memory_get_by_id",
@@ -1509,11 +1976,16 @@ def trace_replay(state: dict[str, Any], *, limit: int = 30) -> dict[str, Any]:
                             if isinstance(message_meta.get("citation_ids"), list)
                             else [],
                             "artifact_hash": message_meta.get("artifact_hash"),
+                            "workflow_run_id": message_meta.get("workflow_run_id"),
+                            "workflow_stage": message_meta.get("workflow_stage"),
                             "memory_ids": list(message_meta.get("memory_ids") or [])[
                                 :12
                             ]
                             if isinstance(message_meta.get("memory_ids"), list)
                             else [],
+                            "decision_trace": message_meta.get("decision_trace")
+                            if isinstance(message_meta.get("decision_trace"), dict)
+                            else None,
                         }
                     )
             turns.sort(key=lambda item: item.get("ts") or "")
@@ -1616,14 +2088,13 @@ def build_audit_report(state: dict[str, Any]) -> dict[str, Any] | None:
                     "limit": 25,
                 },
             )
-            memories = client.call(
-                "memory_get_all",
-                {
-                    "conversation_id": conversation_id,
-                    "agent_id": _agent_id("debrief"),
-                    "datapack_id": datapack,
-                    "page_size": 100,
-                },
+            _exact_conversations, exact_memories = _exact_memory_rows(
+                client,
+                state,
+                datapack,
+                counterpart_key_for_state(state),
+                limit=500,
+                hydrate=False,
             )
     except Exception:
         logger.warning("meko audit data read failed", exc_info=True)
@@ -1643,12 +2114,22 @@ def build_audit_report(state: dict[str, Any]) -> dict[str, Any] | None:
         logger.warning("meko self-learning status read failed", exc_info=True)
         learning = None
 
-    replay = trace_replay(state, limit=12)
+    replay = trace_replay(state, limit=30)
 
-    conv_rows = (
+    all_conv_rows = (
         conversations.get("conversations") if isinstance(conversations, dict) else []
     )
-    mem_rows = memories.get("memories") if isinstance(memories, dict) else []
+    replay_conversation_ids = {
+        str(turn.get("conversation_id") or "")
+        for turn in (replay.get("turns") or [])
+        if turn.get("conversation_id")
+    }
+    conv_rows = [
+        row
+        for row in (all_conv_rows or [])
+        if str(row.get("id") or "") in replay_conversation_ids
+    ]
+    mem_rows = exact_memories
     events = list(state.get("meko_events") or [])
     artifacts = [event for event in events if event.get("artifact_hash")]
     agent_names = sorted({row.get("agent_id", "unknown") for row in (conv_rows or [])})
@@ -1670,7 +2151,8 @@ def build_audit_report(state: dict[str, Any]) -> dict[str, Any] | None:
         f"- Agents with stored conversations: **{len(agent_names)}** ({', '.join(agent_names) or 'none'})",
         f"- Stored decision turns: **{total_messages}**",
         f"- LLM/token observations attached to traces: **{total_llm_calls}**",
-        f"- Durable memories in the owner-scoped datapack: **{description.get('memory_count', 0)}**",
+        f"- Durable memories in the datapack: **{description.get('memory_count', 0)}**",
+        f"- Memories exactly attributable to this owner/counterpart trace: **{len(mem_rows)}**",
         f"- Knowledge chunks: **{description.get('knowledge_chunk_count', 0)}**",
         f"- Hash-verified artifacts referenced in this run: **{len(artifacts)}**",
         "",
@@ -1743,6 +2225,80 @@ def build_audit_report(state: dict[str, Any]) -> dict[str, Any] | None:
             )
     else:
         lines.append("- No replayable traced turns were available at generation time.")
+
+    unique_turns: list[dict[str, Any]] = []
+    seen_decisions: set[tuple[str, str]] = set()
+    for turn in reversed(replay_turns):
+        key = (str(turn.get("agent") or ""), str(turn.get("input") or ""))
+        if key in seen_decisions:
+            continue
+        seen_decisions.add(key)
+        unique_turns.append(turn)
+        if len(unique_turns) >= 10:
+            break
+
+    lines.extend(
+        [
+            "",
+            "## Distinct-decision operation matrix",
+            "",
+        ]
+    )
+    if unique_turns:
+        lines.extend(
+            [
+                "| # | Agent | Decision input | Retrieval | Memory/artifact writes | Tokens |",
+                "|---:|---|---|---|---|---|",
+            ]
+        )
+        for index, turn in enumerate(unique_turns, start=1):
+            trace = (
+                turn.get("decision_trace")
+                if isinstance(turn.get("decision_trace"), dict)
+                else {}
+            )
+            operations = trace.get("operations") if isinstance(trace, dict) else []
+            operations = operations if isinstance(operations, list) else []
+            retrieval_ops = [
+                op
+                for op in operations
+                if isinstance(op, dict) and op.get("kind") == "retrieval"
+            ]
+            retrieval = (
+                "; ".join(
+                    f"{op.get('tool')}:{op.get('selected_count', op.get('result_count', 0))}"
+                    for op in retrieval_ops[:3]
+                )
+                or f"{len(turn.get('citation_ids') or [])} citation id(s)"
+            )
+            writes = "; ".join(
+                str(op.get("tool"))
+                for op in operations
+                if isinstance(op, dict)
+                and op.get("kind") in {"memory_write", "artifact_write"}
+            ) or ("artifact" if turn.get("artifact_hash") else "—")
+            token_total = sum(
+                int(op.get("input_tokens") or 0) + int(op.get("output_tokens") or 0)
+                for op in operations
+                if isinstance(op, dict) and op.get("kind") == "generation"
+            )
+
+            def cell(value: object) -> str:
+                return str(value or "—").replace("|", "\\|").replace("\n", " ")[:140]
+
+            lines.append(
+                f"| {index} | {cell(turn.get('agent'))} | {cell(turn.get('input'))} | "
+                f"{cell(retrieval)} | {cell(writes)} | {token_total or '—'} |"
+            )
+        granular = sum(1 for turn in unique_turns if turn.get("decision_trace"))
+        lines.append(
+            f"\nOperation-granular traces are present for **{granular}** "
+            "of these distinct decision(s)."
+        )
+    else:
+        lines.append(
+            "- No distinct replayed decisions were available at generation time."
+        )
 
     lines.extend(
         [

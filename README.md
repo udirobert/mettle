@@ -16,16 +16,19 @@ debrief (AgentMail).
 Mettle's ContextCon entry is **Mettle Remembered**: Scout, Coach, Opponent,
 Wingman, and Debrief share one Meko datapack instead of replaying the whole
 relationship history at every step. The UI includes a **Shared memory — show
-your work** panel with citations, hash-verified artifacts, and cross-agent
-replay of input → reasoning → output.
+your work** panel with citations, hash-verified artifacts, cross-agent replay
+of input → reasoning → output, operation-granular decision traces, human-gated
+memory promotion, checkpoint/resume evidence, and a memory-on/off causal
+comparison.
 
 Evidence lives in [`docs/CONTEXTCON.md`](docs/CONTEXTCON.md), including the
 10×10 live glm-5p3 benchmark: **4.29× fewer total tokens**, **5.49× fewer input
 tokens**, **3.09× lower cost**, and slightly higher deterministic quality
 (0.950 vs 0.931) with live Meko retrieval. Raw per-run evidence is preserved in
 [`docs/contextcon-final-glm5p3-10x10/`](docs/contextcon-final-glm5p3-10x10/).
-The entry was published on HackerEarth on 2026-12-21; the post-publication
-competitive review and remaining improvement priorities are in
+The entry was published on HackerEarth on 2026-12-21 and subsequently extended
+with a ten-distinct-decision audit matrix. The competitive review, remaining
+AMP/real-user caveats, and implementation update are in
 [`docs/contextcon-competitive-analysis.md`](docs/contextcon-competitive-analysis.md).
 
 ## Repository map

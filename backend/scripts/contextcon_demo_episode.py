@@ -17,6 +17,15 @@ CASH_QUESTION = (
     "She says cash cannot move this cycle. What should I ask for instead of conceding?"
 )
 
+MATRIX_WINGMAN_QUESTIONS = [
+    "She questions whether the team-health operating rhythm is really owned by me. What proof should I offer?",
+    "She says the posted band stops at my current level. How do I reopen leveling without sounding abrasive?",
+    "She offers a title change with no date for compensation review. Should I accept it?",
+    "She asks why this review is different from the March conversation. What should I say?",
+    "She wants VP sign-off before any cash movement. What exactly should I ask her to put in writing?",
+    "She goes quiet after I name $185k. What should my next sentence be?",
+]
+
 
 def post(
     client: httpx.Client, path: str, body: dict[str, Any], owner: str
@@ -38,6 +47,11 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--base-url", default="http://127.0.0.1:8123")
     parser.add_argument("--owner", default="c_contextcon_demo")
+    parser.add_argument(
+        "--single-decision",
+        action="store_true",
+        help="Run only the canonical four-agent episode, not the ten-decision matrix.",
+    )
     args = parser.parse_args()
 
     base = args.base_url.rstrip("/")
@@ -97,6 +111,22 @@ def main() -> int:
             },
             args.owner,
         )
+        matrix_replies = []
+        if not args.single_decision:
+            for question in MATRIX_WINGMAN_QUESTIONS:
+                matrix_replies.append(
+                    post(
+                        client,
+                        "/webmcp/wingman",
+                        {
+                            "scenario_id": "salary_review",
+                            "transcript": live_transcript,
+                            "coach_analysis": coach.get("coach_analysis"),
+                            "open_reactive_query": question,
+                        },
+                        args.owner,
+                    )
+                )
         debrief_transcript = [
             *live_transcript,
             {
@@ -138,6 +168,9 @@ def main() -> int:
             {
                 "owner": args.owner,
                 "wingman_reply": wingman.get("reply"),
+                "matrix_wingman_decisions": len(matrix_replies)
+                if "matrix_replies" in locals()
+                else 0,
                 "debrief_note_count": len(debrief.get("notes") or []),
                 "replay": {
                     "status": replay.get("status"),

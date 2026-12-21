@@ -1,0 +1,11 @@
+{
+  "memory_id": "2f8184bf-df8d-4936-98ea-28e6bebd9edf",
+  "promoted": true,
+  "promotion_result": {
+    "inserted_ids": ["2f8184bf-df8d-4936-98ea-28e6bebd9edf"],
+    "updated_ids": [],
+    "not_found_ids": []
+  },
+  "review_certificate_artifact": "9629f29a5bd9295e9859dd903a2e00b1e8ac2919ad27883cc04eab7fe4255e94",
+  "collective_memory_count_after_promotion": 1
+}

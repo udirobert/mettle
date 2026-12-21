@@ -10,10 +10,9 @@ from __future__ import annotations
 
 import os
 
+from context import meko
 from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.types import interrupt
-
-from context import meko
 
 from .llm import get_llm
 from .state import ConversationState
@@ -287,6 +286,7 @@ def answer_reactive_query(state: ConversationState) -> dict:
         metadata={
             "source_event": state.get("conversation_source"),
             "citation_ids": citation_ids[:12],
+            "decision_trace": meko.decision_trace(snapshot, usage=usage),
         },
     )
     if usage["input_tokens"] or usage["output_tokens"]:
