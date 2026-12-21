@@ -181,5 +181,5 @@ Mettle existed before ContextCon as a conversation-agent product. The ContextCon
 - [x] push the final public branch and confirm the live deployment uses this build
 - [x] record the under-five-minute demo video
 - [x] prepare the presentation upload
-- [ ] submit with theme **Show Your Work** and include the benchmark artifacts as documentation
-- [ ] disclose the pre-existing Mettle base in the submission text
+- [x] submit with theme **Show Your Work** and include the benchmark artifacts as documentation — published Dec 21, 2026 as **Mettle Remembered**
+- [x] disclose the pre-existing Mettle base in the submission text
