@@ -12,7 +12,7 @@ const REPLAY_BODY = {
     name: 'Dana Whitfield',
     organization: 'Meridian Labs',
   },
-  limit: 12,
+  limit: 30,
 };
 
 function rateKey(request: NextRequest): string {

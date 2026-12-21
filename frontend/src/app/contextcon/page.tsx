@@ -88,12 +88,14 @@ export default function ContextconPage() {
           <h2 style={headingStyle}>Judge in two minutes</h2>
           <ol style={{ paddingLeft: '1.25rem' }}>
             <li>Run the synthetic Wingman decision below; replay refreshes automatically.</li>
-            <li>Follow input → reasoning → output, citations, and verify one artifact hash.</li>
-            <li>Check the measured 10×10 token table.</li>
             <li>
-              Open the product and inspect the same evidence in{' '}
-              <strong>Shared memory — show your work</strong>.
+              Follow input → reasoning → output, retrieval/write operations, citations, and token
+              use.
             </li>
+            <li>
+              Compare memory on/off, review one pending lesson, or generate the audit artifact.
+            </li>
+            <li>Verify one artifact hash, then check the measured 10×10 token table.</li>
           </ol>
         </section>
 
