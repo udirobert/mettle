@@ -24,6 +24,9 @@ Evidence lives in [`docs/CONTEXTCON.md`](docs/CONTEXTCON.md), including the
 tokens**, **3.09× lower cost**, and slightly higher deterministic quality
 (0.950 vs 0.931) with live Meko retrieval. Raw per-run evidence is preserved in
 [`docs/contextcon-final-glm5p3-10x10/`](docs/contextcon-final-glm5p3-10x10/).
+The entry was published on HackerEarth on 2026-12-21; the post-publication
+competitive review and remaining improvement priorities are in
+[`docs/contextcon-competitive-analysis.md`](docs/contextcon-competitive-analysis.md).
 
 ## Repository map
 
@@ -106,6 +109,12 @@ Backend (Modal):
 ```bash
 modal deploy modal_app.py
 ```
+
+`modal_app.py` expects three ordered secrets: `mettle-env` for the ordinary
+product environment, `mettle-contextcon-env` for ContextCon-specific provider
+overrides, and `mettle-contextcon-datapack` for the synthetic public demo
+datapack pin. Keep ordinary production credentials in `mettle-env`; do not
+overwrite that secret when changing only the judge-demo configuration.
 
 Set `OPENAI_API_KEY` as a Modal secret if you want LLM-backed output; otherwise
 the endpoints fall back to deterministic output. For Neon AI Gateway, also set

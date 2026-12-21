@@ -50,7 +50,7 @@ Example: the Wingman is asked, “She says cash cannot move this cycle. What sho
 
 ## Clean cross-agent demo episode
 
-The judge-facing `/contextcon` page is backed by a dedicated synthetic demo datapack: `4d45f6a2-7780-4b11-86d2-ecca57b23acf`. This is the same isolated synthetic datapack family used for benchmark measurement; unrelated synthetic counterpart memories are intentionally present as noise, while exact owner/counterpart metadata controls what Mettle promotes into prompts. Ordinary product users still use per-owner datapacks. The demo owner alone can be pinned to this public fixture with `METTLE_CONTEXTCON_DATAPACK_ID`, avoiding a deployment-wide shared datapack.
+The judge-facing `/contextcon` page is backed by a dedicated synthetic demo datapack: `4d45f6a2-7780-4b11-86d2-ecca57b23acf`. This is the same isolated synthetic datapack used for the final benchmark measurement; unrelated synthetic counterpart memories are intentionally present as noise, while exact owner/counterpart metadata controls what Mettle admits into prompts. Ordinary product users still use per-owner datapacks. The demo owner alone can be pinned to this public fixture with `METTLE_CONTEXTCON_DATAPACK_ID`, avoiding a deployment-wide shared datapack.
 
 The canonical episode was seeded and then run through the public backend API, not through a special judge-only graph path:
 
@@ -142,12 +142,16 @@ Final verification:
 
 This did not reach the high band, and we are reporting that honestly. It still demonstrates the full loop: weak search → diagnosed coverage gap → memory and knowledge additions → replay verification → ranked evidence showing the new artifacts in use. Structured evidence: `docs/contextcon-selflearning-verify.json`. The idempotent operational script is `backend/scripts/meko_selflearning_fix_wingman.py`.
 
+## Post-publication improvement areas
+
+The published submission is accurate for the build described here. Competitive research after publication identified several high-value improvements that are **not yet implemented and are not claimed as existing product behavior**: more granular per-decision traces, human-approved promotion of lessons into collective memory, AMP/YSQL-in-datapack evidence, checkpoint/resume from Meko state, and a judge-facing memory-on/off comparison. See `docs/contextcon-competitive-analysis.md` for the evidence and priority order.
+
 ## Privacy and data posture
 
 - Dana Whitfield / Meridian Labs is synthetic benchmark data.
 - No real salary threads, patient data, or financial-planning data are used.
 - Owner, scenario, counterpart, role, product, and verification metadata are explicit on memories and conversations.
-- Exact counterpart memories are filtered client-side because Meko does not yet expose server-side metadata filters; unmarked auto-extracted memories are not promoted into Mettle's prompt context.
+- Exact counterpart memories are filtered client-side because Meko does not yet expose server-side metadata filters; unmarked auto-extracted memories are not admitted into Mettle's prompt context.
 - Debrief memory writes are fail-closed for commitments: no verbatim transcript quote, no durable commitment memory.
 - The frontend exposes the evidence trail to the user rather than hiding memory use.
 
@@ -160,7 +164,8 @@ Mettle existed before ContextCon as a conversation-agent product. The ContextCon
 - Live product: `https://mettle-xi.vercel.app`
 - Judge evidence page: `https://mettle-xi.vercel.app/contextcon`
 - Backend currently expected at `https://ungethe--mettle-agent.modal.run`
-- Backend endpoints: `/meko/status`, `/meko/replay`, `/meko/artifact`
+- Backend endpoints: `POST /meko/status`, `POST /meko/replay`, `POST /meko/artifact`
+- Production verification on 2026-12-21: the judge page returned 200; replay returned 10 turns across 4 agent conversations; the Coach artifact readback was found and SHA-256 verified
 - UI evidence panel: **Shared memory — show your work** in Coach/Rehearse/Debrief flows
 - Tests: `cd backend && uv run pytest -q`
 - Benchmark uses Fireworks `accounts/fireworks/models/glm-5p3`; product model selection remains configurable through `OPENAI_MODEL`/`OPENAI_BASE_URL`
@@ -173,10 +178,11 @@ Mettle existed before ContextCon as a conversation-agent product. The ContextCon
 - media source bundle: https://github.com/udirobert/mettle/releases/download/contextcon-submission-v1/mettle-contextcon-media-source.zip
 - presentation source: `docs/contextcon-submission/presentation.html`
 - demo script: `docs/contextcon-submission/demo-script.md`
-- HackerEarth draft: `docs/contextcon-submission/hackerearth-submission-draft.md`
+- HackerEarth submission record: `docs/contextcon-submission/hackerearth-submission.md`
+- competitive analysis and post-publication improvement priorities: `docs/contextcon-competitive-analysis.md`
 - Editframe video source and narration segments: `video/`; download and extract the media source bundle into `video/src/assets/` to regenerate the video locally
 
-## Remaining submission checklist
+## Submission checklist
 
 - [x] push the final public branch and confirm the live deployment uses this build
 - [x] record the under-five-minute demo video

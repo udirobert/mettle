@@ -1,4 +1,6 @@
-# HackerEarth submission draft — Mettle Remembered
+# HackerEarth submission record — Mettle Remembered
+
+Status: **published** on HackerEarth under Challenge 7, **Show Your Work**, on 2026-12-21. This file preserves the source content used for the published submission so later edits can be compared against it.
 
 ## Theme
 
