@@ -186,7 +186,7 @@ Mettle existed before ContextCon as a conversation-agent product. The ContextCon
 - Judge evidence page: `https://mettle-xi.vercel.app/contextcon`
 - Backend currently expected at `https://ungethe--mettle-agent.modal.run`
 - Backend endpoints: `POST /meko/status`, `POST /meko/replay`, `POST /meko/artifact`, `POST /meko/audit`, `POST /meko/learnings`, `POST /meko/promote`, `POST /meko/memory-ablation`
-- Production verification on 2026-12-21: replay returned 27 turns across 4 agent conversations; newest-first deduplication yielded 10 distinct decisions, all operation-traced; audit, promotion, checkpoint, comparison, and AMP-probe artifacts were found and SHA-256 verified
+- Production verification on 2026-12-21: replay returned 28 turns across 4 agent conversations, including visible Coach `coach_complete` and Wingman `wingman_resumed` workflow stages; newest-first deduplication yielded 10 distinct decisions, all operation-traced; audit, promotion, checkpoint, comparison, and AMP-probe artifacts were found and SHA-256 verified
 - UI evidence panel: **Shared memory — show your work** in Coach/Rehearse/Debrief flows
 - Tests: `cd backend && uv run pytest -q`
 - Benchmark uses Fireworks `accounts/fireworks/models/glm-5p3`; product model selection remains configurable through `OPENAI_MODEL`/`OPENAI_BASE_URL`
@@ -197,7 +197,7 @@ Mettle existed before ContextCon as a conversation-agent product. The ContextCon
 - demo video: https://www.youtube.com/watch?v=g1J5i083GmQ (2:06, unlisted, narration included)
 - demo video release asset: https://github.com/udirobert/mettle/releases/download/contextcon-submission-v1/mettle-remembered-demo.mp4
 - media source bundle: https://github.com/udirobert/mettle/releases/download/contextcon-submission-v1/mettle-contextcon-media-source.zip
-- presentation source: `docs/contextcon-submission/presentation.html`
+- presentation source: `docs/contextcon-submission/presentation.html` (regenerated with a competitive-risk hardening slide after publication)
 - demo script: `docs/contextcon-submission/demo-script.md`
 - HackerEarth submission record: `docs/contextcon-submission/hackerearth-submission.md`
 - competitive analysis and post-publication improvement priorities: `docs/contextcon-competitive-analysis.md`

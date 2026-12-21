@@ -1,6 +1,6 @@
 # HackerEarth submission record — Mettle Remembered
 
-Status: **published** on HackerEarth under Challenge 7, **Show Your Work**, on 2026-12-21. This file preserves the source content used for the published submission so later edits can be compared against it.
+Status: **published** on HackerEarth under Challenge 7, **Show Your Work**, on 2026-12-21. The published submission was updated later the same day with the post-publication hardening evidence below, a regenerated presentation, and a source archive built from current `main`. This file preserves the source content used for the published submission so later edits can be compared against it.
 
 ## Theme
 
