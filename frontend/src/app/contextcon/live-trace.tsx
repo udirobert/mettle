@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 
+import { contextconYsqlEvidence } from '@/lib/contextcon-ysql-evidence';
+
 type DecisionResponse = {
   reply?: string;
   degraded?: boolean;
@@ -156,15 +158,39 @@ async function postJson<T>(url: string, body: unknown = {}): Promise<T> {
   return (await response.json()) as T;
 }
 
+function replayTimestampKey(value?: string): string {
+  const match = value?.match(/(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}:\d{2})(?:\.(\d{1,6}))?/);
+  if (!match) return '';
+  const milliseconds = `${match[3] || ''}000`.slice(0, 3);
+  return `${match[1]}T${match[2]}.${milliseconds}`;
+}
+
+const canonicalTraceTimestamps = new Set(
+  contextconYsqlEvidence.queries.decision_hash_index.rows
+    .map((row) => replayTimestampKey(row[8]))
+    .filter(Boolean),
+);
+
+function replayDecisionKey(turn: ReplayTurn): string {
+  return [turn.agent || '', turn.input || '', turn.workflow_run_id || ''].join('\u001f');
+}
+
 function canonicalReplayTurns(turns: ReplayTurn[], limit = 12): ReplayTurn[] {
   const selected: ReplayTurn[] = [];
   const seen = new Set<string>();
   for (let index = turns.length - 1; index >= 0; index -= 1) {
     const turn = turns[index];
-    const key = [turn.agent || '', turn.input || '', turn.workflow_run_id || ''].join('\u001f');
+    const key = replayDecisionKey(turn);
     if (seen.has(key)) continue;
     seen.add(key);
-    selected.push(turn);
+    const canonicalCandidate = canonicalTraceTimestamps.has(replayTimestampKey(turn.ts))
+      ? turn
+      : turns.find(
+          (candidate) =>
+            replayDecisionKey(candidate) === key &&
+            canonicalTraceTimestamps.has(replayTimestampKey(candidate.ts)),
+        );
+    selected.push(canonicalCandidate || turn);
     if (selected.length >= limit) break;
   }
   return selected;
@@ -610,7 +636,9 @@ export function ContextconLiveTrace() {
             <div style={{ color: '#6a604f', fontSize: 12, marginTop: '0.45rem' }}>
               Canonical YSQL/audit evidence freezes the original 32-turn episode. A larger live
               source count includes repeated judge-control exercise retained in Meko history;
-              comparison writeback is now ephemeral, so new comparisons no longer alter it.
+              comparison writeback is now ephemeral, so new comparisons no longer alter it. When
+              duplicates exist, the rows below prefer exact canonical traced timestamps from the
+              validated SQL index.
             </div>
           </div>
           <div style={{ display: 'grid', gap: '0.8rem', marginTop: '0.8rem' }}>
