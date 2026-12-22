@@ -607,6 +607,11 @@ export function ContextconLiveTrace() {
             <strong>{turns.length}</strong> newest distinct decisions
             {replay.agents?.length ? ` · ${replay.agents.join(', ')}` : ''}
             {replay.reason ? ` · ${replay.reason}` : ''}
+            <div style={{ color: '#6a604f', fontSize: 12, marginTop: '0.45rem' }}>
+              Canonical YSQL/audit evidence freezes the original 32-turn episode. A larger live
+              source count includes repeated judge-control exercise retained in Meko history;
+              comparison writeback is now ephemeral, so new comparisons no longer alter it.
+            </div>
           </div>
           <div style={{ display: 'grid', gap: '0.8rem', marginTop: '0.8rem' }}>
             {turns.map((turn, index) => (
