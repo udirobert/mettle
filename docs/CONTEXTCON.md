@@ -219,7 +219,7 @@ Mettle existed before ContextCon as a conversation-agent product. The ContextCon
 - Judge evidence page: `https://mettle-xi.vercel.app/contextcon`
 - Backend currently expected at `https://ungethe--mettle-agent.modal.run`
 - Backend endpoints: `POST /meko/status`, `POST /meko/replay`, `POST /meko/artifact`, `POST /meko/audit`, `POST /meko/learnings`, `POST /meko/promote`, `POST /meko/memory-ablation`, `POST /meko/ysql/sync`, `POST /meko/ysql/evidence`
-- Production verification on 2026-12-22 returned 32 turns across 4 agent conversations, including visible Coach `coach_complete` and Wingman `wingman_resumed` workflow stages; newest-first deduplication yielded 12 distinct decisions, all operation-traced; audit, promotion, checkpoint, comparison, AMP-probe, and YugabyteDB/YSQL proof artifacts were found and SHA-256 verified
+- Production verification on 2026-12-22 returned 32 turns across 4 agent conversations, including visible Coach `coach_complete` and Wingman `wingman_resumed` workflow stages; newest-first deduplication yielded 12 distinct decisions, all operation-traced; audit, promotion, checkpoint, comparison, AMP-probe, and YugabyteDB/YSQL proof artifacts were found and SHA-256 verified. After repeated judge-control exercise, the live replay window was widened to 50 source turns; the UI now distinguishes the immutable 32-turn canonical SQL episode from later history and prefers exact canonical SQL trace timestamps for duplicate decision rows
 - UI evidence panel: **Shared memory — show your work** in Coach/Rehearse/Debrief flows
 - Tests: `cd backend && uv run pytest -q`
 - Benchmark uses Fireworks `accounts/fireworks/models/glm-5p3`; product model selection remains configurable through `OPENAI_MODEL`/`OPENAI_BASE_URL`
@@ -227,9 +227,9 @@ Mettle existed before ContextCon as a conversation-agent product. The ContextCon
 ## Submission assets
 
 - presentation PDF release asset: https://github.com/udirobert/mettle/releases/download/contextcon-submission-v1/mettle-remembered-presentation.pdf
-- demo video: https://www.youtube.com/watch?v=4kLS_urC7S4 (2:14 as displayed by YouTube; 133.2s rendered, unlisted, narration included)
+- demo video: https://www.youtube.com/watch?v=NJlENYAfmac (2:14 as displayed by YouTube; 133.2s rendered, unlisted, narration included)
 - demo video release asset: https://github.com/udirobert/mettle/releases/download/contextcon-submission-v1/mettle-remembered-demo.mp4
-- refreshed demo MP4 verification: SHA-256 `5958f74d98a2c37cac95d2e281221c8ddb719ad243581eeb27d50a25534a452e`, 34,236,750 bytes, 1920×1080 at 30 fps
+- refreshed demo MP4 verification: SHA-256 `526b058749cff8b06d0214a30e954a6b62ab87afe2291dd459113389bcd44617`, 34,243,168 bytes, 1920×1080 at 30 fps
 - regenerated presentation PDF verification: SHA-256 `cfc1b8bf982b0da4770f57b5e94f9b278bbd9a31edb6627342b98f0c7788c979`, 1,081,563 bytes
 - media source bundle: https://github.com/udirobert/mettle/releases/download/contextcon-submission-v1/mettle-contextcon-media-source.zip
 - presentation source: `docs/contextcon-submission/presentation.html` (regenerated with a competitive-risk hardening slide after publication)
