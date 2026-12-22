@@ -156,6 +156,20 @@ async function postJson<T>(url: string, body: unknown = {}): Promise<T> {
   return (await response.json()) as T;
 }
 
+function canonicalReplayTurns(turns: ReplayTurn[], limit = 12): ReplayTurn[] {
+  const selected: ReplayTurn[] = [];
+  const seen = new Set<string>();
+  for (let index = turns.length - 1; index >= 0; index -= 1) {
+    const turn = turns[index];
+    const key = [turn.agent || '', turn.input || '', turn.workflow_run_id || ''].join('\u001f');
+    if (seen.has(key)) continue;
+    seen.add(key);
+    selected.push(turn);
+    if (selected.length >= limit) break;
+  }
+  return selected;
+}
+
 function DecisionTracePanel({ trace }: { trace: DecisionTrace }) {
   const retrieval = trace.retrieval;
   const operations = trace.operations ?? [];
@@ -363,7 +377,7 @@ export function ContextconLiveTrace() {
     }
   }
 
-  const turns = replay?.turns ?? [];
+  const turns = canonicalReplayTurns(replay?.turns ?? []);
 
   return (
     <section
@@ -588,14 +602,24 @@ export function ContextconLiveTrace() {
         <div style={{ marginTop: '1rem' }}>
           <div style={cardStyle}>
             <strong>Trace status:</strong> {replay.status || 'unknown'} ·{' '}
-            <strong>{replay.turn_count ?? 0}</strong> turns across{' '}
-            <strong>{replay.conversation_count ?? 0}</strong> agent conversations
+            <strong>{replay.turn_count ?? 0}</strong> source turns across{' '}
+            <strong>{replay.conversation_count ?? 0}</strong> agent conversations · showing{' '}
+            <strong>{turns.length}</strong> newest distinct decisions
             {replay.agents?.length ? ` · ${replay.agents.join(', ')}` : ''}
             {replay.reason ? ` · ${replay.reason}` : ''}
           </div>
           <div style={{ display: 'grid', gap: '0.8rem', marginTop: '0.8rem' }}>
             {turns.map((turn, index) => (
-              <article key={`${turn.ts}-${turn.agent}-${index}`} style={cardStyle}>
+              <details
+                key={`${turn.ts}-${turn.agent}-${index}`}
+                open={index === 0}
+                style={cardStyle}
+              >
+                <summary style={{ cursor: 'pointer', fontWeight: 700 }}>
+                  {turn.agent || 'agent'} · {(turn.input || 'decision').slice(0, 110)}
+                  {(turn.input || '').length > 110 ? '…' : ''}
+                  {turn.workflow_stage ? ` · ${turn.workflow_stage}` : ''}
+                </summary>
                 <p
                   style={{
                     fontSize: 12,
@@ -658,7 +682,7 @@ export function ContextconLiveTrace() {
                     </div>
                   ) : null}
                 </div>
-              </article>
+              </details>
             ))}
           </div>
           {artifact ? (
