@@ -124,6 +124,8 @@ type AuditResponse = {
   messages?: number;
   llm_calls?: number;
   memory_count?: number;
+  replay_turns?: number;
+  distinct_decisions?: number;
 };
 
 const buttonStyle = {
@@ -617,7 +619,9 @@ export function ContextconLiveTrace() {
         <div style={{ ...cardStyle, marginTop: '1rem' }}>
           <strong>Audit artifact:</strong>{' '}
           {audit.generated
-            ? `${audit.artifact?.content_hash || 'written'} · ${audit.messages ?? 0} traced turns · ${
+            ? `${audit.artifact?.content_hash || 'written'} · ${
+                audit.distinct_decisions ?? 0
+              } distinct decisions · ${audit.messages ?? 0} traced turns · ${
                 audit.llm_calls ?? 0
               } token observations`
             : audit.reason || 'not generated'}

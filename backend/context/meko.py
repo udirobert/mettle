@@ -2374,6 +2374,8 @@ def build_audit_report(state: dict[str, Any]) -> dict[str, Any] | None:
         "messages": total_messages,
         "llm_calls": total_llm_calls,
         "memory_count": description.get("memory_count", 0),
+        "replay_turns": len(replay_turns),
+        "distinct_decisions": len(unique_turns),
     }
 
 
