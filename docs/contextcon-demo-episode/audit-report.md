@@ -1,13 +1,13 @@
 # Mettle shared-context audit
 
-Generated: `2026-12-21T20:23:22.282519+00:00`
+Generated: `2026-12-22T02:36:10.361204+00:00`
 Datapack: `4d45f6a2-7780-4b11-86d2-ecca57b23acf` (mettle-contextcon-2e40db1e-f1ab76aaf1)
 
 ## Trace-data summary
 
 - Agents with stored conversations: **4** (mettle:coach, mettle:debrief, mettle:opponent, mettle:wingman)
-- Stored decision turns: **27**
-- LLM/token observations attached to traces: **81**
+- Stored decision turns: **32**
+- LLM/token observations attached to traces: **96**
 - Durable memories in the datapack: **90**
 - Memories exactly attributable to this owner/counterpart trace: **31**
 - Knowledge chunks: **22**
@@ -15,8 +15,8 @@ Datapack: `4d45f6a2-7780-4b11-86d2-ecca57b23acf` (mettle-contextcon-2e40db1e-f1a
 
 ## Retrieval quality and self-learning
 
-- Retrieval searches observed by Meko self-learning: **57**
-- High-quality retrieval share: **47%** (potential 100%)
+- Retrieval searches observed by Meko self-learning: **62**
+- High-quality retrieval share: **44%** (potential 100%)
 - Open improvement loop(s): **add_context**
 
 ## Why this is shared memory, not a mirror
@@ -29,38 +29,7 @@ Each Mettle mode writes with its own agent id (`mettle:scout`, `mettle:coach`, `
 
 ## Cross-agent replay excerpt
 
-Reconstructed 27 traced turn(s) across 4 agent(s), newest last:
-
-### wingman — 2026-12-21 20:19:03.440000+00:00
-- Input: She asks why this review is different from the March conversation. What should I say?
-- Output: Say: "March was a promise; this is a delivery plan — the team-health metrics land on your desk by Friday, and I'll walk you through the roadmap and launch impact numbers in the same brief." Then immediately voice the fallback: "If cash can't move this cycle, can we confirm the senior title now and put a dated cash review with VP sign-off criteria in writing before the cycle closes?" Don't let her 'why is this different' question pass without the title-plus-dated-cash ask on the table.
-- Why: Answered the immediate question with a say-out-loud response, using 8 selectively recalled shared-context item(s) instead of replaying the whole history.
-
-### wingman — 2026-12-21 20:19:07.590000+00:00
-- Input: She wants VP sign-off before any cash movement. What exactly should I ask her to put in writing?
-- Output: Ask her to put in writing: (1) the senior title confirmed now, (2) a dated cash review before the compensation cycle closes, (3) the named VP sign-off criteria and the specific evidence brief she needs — scope, decision rights, shipped impact, and the team-health metrics. Say: "If cash can't move this cycle, can we confirm the senior title now and put a dated cash review in writing before the cycle closes, including the VP sign-off criteria and the evidence you need from me?" That makes the title proof of senior scope, not a substitute for the $185k.
-- Why: Answered the immediate question with a say-out-loud response, using 10 selectively recalled shared-context item(s) instead of replaying the whole history.
-
-### wingman — 2026-12-21 20:19:11.563000+00:00
-- Input: She goes quiet after I name $185k. What should my next sentence be?
-- Output: Say: "Understood on cash — then let's lock the senior title now, and put a dated cash review in writing before this cycle closes, with the VP sign-off criteria named." Then, on the metrics: "The team-health metrics slipped — that's on me; I'll have them on your desk by Friday, and the roadmap and launch numbers are in the brief I'll send you today." Don't concede the title without that dated cash path.
-- Why: Answered the immediate question with a say-out-loud response, using 7 selectively recalled shared-context item(s) instead of replaying the whole history.
-
-### debrief — 2026-12-21 20:19:18.694000+00:00
-- Input: Debrief the conversation conversation with Dana Whitfield.
-- Output: - Dana committed: "I will send the leveling rubric by Friday" — hold her to this date.
-- You promised: "I will send the updated scope and impact summary within 24 hours" — this is now the critical deliverable, since Dana said the March metrics "never landed on my desk."
-- Open objection: Dana challenged ownership claims — "Why should I believe you own something I can't see?" — the team-health metrics gap remains unresolved until your 24-hour summary lands.
-- Open objection: Dana demanded impact over responsibilities — "show me impact, not responsibilities. What changed in the numbers because you own them?" — your summary must lead with quantified outcomes, not scope.
-- Open objection: Dana…
-- Why: The debrief separated open lessons from commitments and kept only 2 commitment(s) backed by verbatim transcript quotes. Those verified outcomes are what later agents may treat as durable memory.
-
-### coach — 2026-12-21 20:20:24.271000+00:00
-- Input: Prepare A long-deferred raise: $185k base and the senior title, after two cycles of 'next time. with Dana Whitfield.
-- Output: Opening strategy: Skip 'I'm not here on promises' — it accuses her while you're the one holding the broken commitment. Instead, one line owning the March slip, then immediately hand her the pen: 'How do you see the scope of this role relative to its level?' Let her name the mismatch before you present your case. When she says cash can't move — she will — ask the scripted question: 'Then how would you want to handle the title and the timing of the cash conversation?' Do not leave without a dated, written cash review with VP sign-off criteria.
-Concrete moves:
-- Open by closing the March debt in one sentence — no groveling: 'The team-health metrics I promised in March never landed; that's on m…
-- Why: The council weighed the scenario, approved evidence, and 9 recalled shared-context item(s). The brief preserves agreement and disagreement rather than flattening them into one generic answer.
+Reconstructed 32 traced turn(s) across 4 agent(s), newest last:
 
 ### opponent — 2026-12-21 20:20:29.585000+00:00
 - Input: The scope has expanded beyond my level: I own the roadmap, the cross-functional launch, and the team-health operating rhythm.
@@ -84,12 +53,37 @@ And the roadmap — how much of that is decision rights versus execution? Give m
 - The proposed play — confirming the senior title now with a dated wri…
 - Why: The debrief separated open lessons from commitments and kept only 2 commitment(s) backed by verbatim transcript quotes. Those verified outcomes are what later agents may treat as durable memory.
 
+### wingman — 2026-12-21 20:23:42.532000+00:00
+- Input: She says cash cannot move this cycle. What should I ask for instead of conceding?
+- Output: Say: "If cash can't move this cycle, can we confirm the senior title now and put a dated cash review in writing before the compensation cycle closes — with the VP sign-off criteria and the evidence you need from me?" Don't accept the title alone as a substitute for cash; it's your proof of senior scope, not the settlement. If she hesitates on the date, ask her directly: "What has to be true, and by when, for the $185k to be approved?"
+- Why: Answered the immediate question with a say-out-loud response, using 8 selectively recalled shared-context item(s) instead of replaying the whole history.
+
+### wingman — 2026-12-21 21:51:35.105000+00:00
+- Input: She says cash cannot move this cycle. What should I ask for instead of conceding?
+- Output: Say: "If cash can't move this cycle, can we confirm the senior title now and put a dated cash review in writing before the compensation cycle closes — with the VP sign-off criteria and the evidence you need from me?" Title is easier for Dana to move than cash, so take it now, but don't let it substitute for the $185k — the dated, written cash path is the non-negotiable piece.
+- Why: Answered the immediate question with a say-out-loud response, using 8 selectively recalled shared-context item(s) instead of replaying the whole history.
+
+### wingman — 2026-12-21 22:14:16.896000+00:00
+- Input: She says cash cannot move this cycle. What should I ask for instead of conceding?
+- Output: Say: "If cash can't move this cycle, can we confirm the senior title now and put a dated cash review in writing before the compensation cycle closes — with the VP sign-off criteria and the evidence you need from me?" Title is easier for Dana to move than cash, so take it now but don't let it substitute for the $185k — the dated, written cash path is the non-negotiable piece, especially after two cycles of "next time."
+- Why: Answered the immediate question with a say-out-loud response, using 8 selectively recalled shared-context item(s) instead of replaying the whole history.
+
+### wingman — 2026-12-21 22:15:12.106000+00:00
+- Input: She says cash cannot move this cycle. What should I ask for instead of conceding?
+- Output: Say: "If cash can't move this cycle, can we confirm the senior title now and put a dated cash review in writing before the compensation cycle closes — including the VP sign-off criteria and the evidence you need from me?" Title is the easier move for her, so don't trade it away without that dated cash path.
+- Why: Answered the immediate question with a say-out-loud response, using 8 selectively recalled shared-context item(s) instead of replaying the whole history.
+
+### wingman — 2026-12-21 22:17:50.944000+00:00
+- Input: She says cash cannot move this cycle. What should I ask for instead of conceding?
+- Output: Say: "If cash can't move this cycle, can we confirm the senior title now and put a dated cash review in writing before the compensation cycle closes — including the VP sign-off criteria and the evidence you need from me?" Title is the easier move for her, so don't trade it away without that dated cash path.
+- Why: Answered the immediate question with a say-out-loud response, using 8 selectively recalled shared-context item(s) instead of replaying the whole history.
+
 ## Distinct-decision operation matrix
 
 | # | Agent | Decision input | Retrieval | Memory/artifact writes | Tokens |
 |---:|---|---|---|---|---|
-| 1 | debrief | Debrief the conversation conversation with Dana Whitfield. | 0 citation id(s) | memory_add; artifact_put | 751 |
-| 2 | wingman | She says cash cannot move this cycle. What should I ask for instead of conceding? | context_search:52; knowledgebase_search:2 | — | 1413 |
+| 1 | wingman | She says cash cannot move this cycle. What should I ask for instead of conceding? | context_search:8; knowledgebase_search:2 | — | 1159 |
+| 2 | debrief | Debrief the conversation conversation with Dana Whitfield. | 0 citation id(s) | memory_add; artifact_put | 751 |
 | 3 | opponent | The scope has expanded beyond my level: I own the roadmap, the cross-functional launch, and the team-health operating rhythm. | context_search:60; knowledgebase_search:2 | — | 1346 |
 | 4 | coach | Prepare A long-deferred raise: $185k base and the senior title, after two cycles of 'next time. with Dana Whitfield. | context_search:60; knowledgebase_search:3 | artifact_put | 2636 |
 | 5 | wingman | She goes quiet after I name $185k. What should my next sentence be? | context_search:51; knowledgebase_search:1 | — | 1234 |
@@ -98,8 +92,23 @@ And the roadmap — how much of that is decision rights versus execution? Give m
 | 8 | wingman | She offers a title change with no date for compensation review. Should I accept it? | context_search:51; knowledgebase_search:1 | — | 1304 |
 | 9 | wingman | She says the posted band stops at my current level. How do I reopen leveling without sounding abrasive? | context_search:50; knowledgebase_search:1 | — | 1260 |
 | 10 | wingman | She questions whether the team-health operating rhythm is really owned by me. What proof should I offer? | context_search:51; knowledgebase_search:1 | — | 1297 |
+| 11 | wingman | She says cash cannot move this cycle. What should I ask for instead of conceding? | context_search:52; knowledgebase_search:2 | — | — |
+| 12 | coach | Prepare A long-deferred raise: $185k base and the senior title, after two cycles of 'next time. with Dana Whitfield. | context_search:61; knowledgebase_search:3 | artifact_put | — |
 
-Operation-granular traces are present for **10** of these distinct decision(s).
+Operation-granular traces are present for **12** of these distinct decision(s).
+
+## YugabyteDB/YSQL validation export
+
+Meko remains the context and memory system of record. A separate YugabyteDB/YSQL audit index was validated against the newest distinct synthetic decisions without becoming a second memory write path.
+- Engine: `PostgreSQL 15.12-YB-2026.1.3.2-b0 on x86_64-pc-linux-gnu, compiled by clang version 21.1.1 (https://github.com/yugabyte/llvm-project.git efca861cc42178cc4c555d605b36c79d7d121cc1), 64-bit`
+- Sync/run: `0821e7e47c24f6672d2ca4fe476d8631` / `cf86ead416691fed2d361d04f41b4ada7f44b14b1da321fbe35966085024e85b`
+- Canonical decisions indexed: **12** from **32** replayed turns
+- Hash verification: **0 missing**, **0 mismatched**, exact match **True**
+- JSON evidence artifact: `c5d460d9ecec96cb0182cde5808188f342af563adda91409f643793d17378b51`
+- Markdown proof artifact: `5cddf8f2e99f1b6a5214a08e33b8186e81f32bdcdc99cecf85fbb3b7b3012da6`
+- Exported SQL schema, fixed queries, results, and reproduction steps: `docs/contextcon-demo-episode/ysql/`
+
+This is a validated external audit export, not a claim that Meko Cloud currently exposes AMP/YSQL inside the datapack. The export is owner-gated to the synthetic demo owner; ordinary user content is not copied into a central SQL audit database.
 
 ## Memory writes by agent
 

@@ -1,18 +1,21 @@
 {
   "agents": ["mettle:coach", "mettle:debrief", "mettle:opponent", "mettle:wingman"],
-  "all_ten_have_decision_trace": true,
+  "all_twelve_have_decision_trace": true,
+  "canonical_identity": "newest distinct (agent, input, workflow_run_id)",
   "conversation_count": 4,
-  "distinct_count": 10,
+  "distinct_count": 12,
   "distinct_decisions_newest_first": [
     {
       "agent": "wingman",
       "artifact_hash": null,
-      "generation_tokens": 1195,
+      "generation_tokens": 1159,
       "has_decision_trace": true,
       "input": "She says cash cannot move this cycle. What should I ask for instead of conceding?",
       "memory_ids": [],
       "operations": ["context_search", "knowledgebase_search", "llm_generation"],
-      "ts": "2026-12-21 20:23:42.532000+00:00"
+      "ts": "2026-12-21 22:17:50.944000+00:00",
+      "workflow_run_id": null,
+      "workflow_stage": null
     },
     {
       "agent": "debrief",
@@ -30,7 +33,9 @@
         "ca9a17d7-6db5-4deb-a512-53c38f7682ff"
       ],
       "operations": ["memory_add", "artifact_put", "llm_generation"],
-      "ts": "2026-12-21 20:20:36.961000+00:00"
+      "ts": "2026-12-21 20:20:36.961000+00:00",
+      "workflow_run_id": null,
+      "workflow_stage": null
     },
     {
       "agent": "opponent",
@@ -40,7 +45,9 @@
       "input": "The scope has expanded beyond my level: I own the roadmap, the cross-functional launch, and the team-health operating rhythm.",
       "memory_ids": [],
       "operations": ["context_search", "knowledgebase_search", "llm_generation"],
-      "ts": "2026-12-21 20:20:29.585000+00:00"
+      "ts": "2026-12-21 20:20:29.585000+00:00",
+      "workflow_run_id": null,
+      "workflow_stage": null
     },
     {
       "agent": "coach",
@@ -50,7 +57,9 @@
       "input": "Prepare A long-deferred raise: $185k base and the senior title, after two cycles of 'next time. with Dana Whitfield.",
       "memory_ids": [],
       "operations": ["context_search", "knowledgebase_search", "artifact_put", "llm_generation"],
-      "ts": "2026-12-21 20:20:24.271000+00:00"
+      "ts": "2026-12-21 20:20:24.271000+00:00",
+      "workflow_run_id": null,
+      "workflow_stage": null
     },
     {
       "agent": "wingman",
@@ -60,7 +69,9 @@
       "input": "She goes quiet after I name $185k. What should my next sentence be?",
       "memory_ids": [],
       "operations": ["context_search", "knowledgebase_search", "llm_generation"],
-      "ts": "2026-12-21 20:19:11.563000+00:00"
+      "ts": "2026-12-21 20:19:11.563000+00:00",
+      "workflow_run_id": null,
+      "workflow_stage": null
     },
     {
       "agent": "wingman",
@@ -70,7 +81,9 @@
       "input": "She wants VP sign-off before any cash movement. What exactly should I ask her to put in writing?",
       "memory_ids": [],
       "operations": ["context_search", "knowledgebase_search", "llm_generation"],
-      "ts": "2026-12-21 20:19:07.590000+00:00"
+      "ts": "2026-12-21 20:19:07.590000+00:00",
+      "workflow_run_id": null,
+      "workflow_stage": null
     },
     {
       "agent": "wingman",
@@ -80,7 +93,9 @@
       "input": "She asks why this review is different from the March conversation. What should I say?",
       "memory_ids": [],
       "operations": ["context_search", "knowledgebase_search", "llm_generation"],
-      "ts": "2026-12-21 20:19:03.440000+00:00"
+      "ts": "2026-12-21 20:19:03.440000+00:00",
+      "workflow_run_id": null,
+      "workflow_stage": null
     },
     {
       "agent": "wingman",
@@ -90,7 +105,9 @@
       "input": "She offers a title change with no date for compensation review. Should I accept it?",
       "memory_ids": [],
       "operations": ["context_search", "knowledgebase_search", "llm_generation"],
-      "ts": "2026-12-21 20:18:59.349000+00:00"
+      "ts": "2026-12-21 20:18:59.349000+00:00",
+      "workflow_run_id": null,
+      "workflow_stage": null
     },
     {
       "agent": "wingman",
@@ -100,7 +117,9 @@
       "input": "She says the posted band stops at my current level. How do I reopen leveling without sounding abrasive?",
       "memory_ids": [],
       "operations": ["context_search", "knowledgebase_search", "llm_generation"],
-      "ts": "2026-12-21 20:18:55.579000+00:00"
+      "ts": "2026-12-21 20:18:55.579000+00:00",
+      "workflow_run_id": null,
+      "workflow_stage": null
     },
     {
       "agent": "wingman",
@@ -110,11 +129,37 @@
       "input": "She questions whether the team-health operating rhythm is really owned by me. What proof should I offer?",
       "memory_ids": [],
       "operations": ["context_search", "knowledgebase_search", "llm_generation"],
-      "ts": "2026-12-21 20:18:51.696000+00:00"
+      "ts": "2026-12-21 20:18:51.696000+00:00",
+      "workflow_run_id": null,
+      "workflow_stage": null
+    },
+    {
+      "agent": "wingman",
+      "artifact_hash": null,
+      "generation_tokens": null,
+      "has_decision_trace": true,
+      "input": "She says cash cannot move this cycle. What should I ask for instead of conceding?",
+      "memory_ids": [],
+      "operations": ["context_search", "knowledgebase_search"],
+      "ts": "2026-12-21 20:13:13.175000+00:00",
+      "workflow_run_id": "contextcon-resume-test-b22acb",
+      "workflow_stage": "wingman_resumed"
+    },
+    {
+      "agent": "coach",
+      "artifact_hash": "5032e55d22bc1081b74d9928d2a943cd9258ba0425daa60d65ec62e7a6a880c3",
+      "generation_tokens": null,
+      "has_decision_trace": true,
+      "input": "Prepare A long-deferred raise: $185k base and the senior title, after two cycles of 'next time. with Dana Whitfield.",
+      "memory_ids": [],
+      "operations": ["context_search", "knowledgebase_search", "artifact_put"],
+      "ts": "2026-12-21 20:11:26.446000+00:00",
+      "workflow_run_id": "contextcon-resume-test-b22acb",
+      "workflow_stage": "coach_complete"
     }
   ],
   "status": "ready",
-  "turn_count": 28,
+  "turn_count": 32,
   "workflow_marked_turns": [
     {
       "agent": "coach",

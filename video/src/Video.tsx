@@ -55,6 +55,7 @@ export const Video = () => {
           <span className="pill">memory causality</span>
           <span className="pill">human approval</span>
           <span className="pill">self-learning</span>
+          <span className="pill">YSQL audit</span>
         </div>
         <div className="footer-mark">
           <span>High-stakes conversations are longitudinal.</span>
@@ -194,10 +195,10 @@ export const Video = () => {
       <Timegroup mode="fixed" duration="23.4s" className="scene dark-scene scene-pad">
         <Audio src="/assets/audio/scene6.m4a" />
         <p className="kicker">Evidence hardening</p>
-        <h1 className="title-lg">Causal memory. Governed memory. Resumable memory.</h1>
+        <h1 className="title-lg">Causal. Governed. Resumable. SQL-visible.</h1>
         <div className="hardening-grid">
           <div className="hardening-card rise-in">
-            <p className="hardening-value">10</p>
+            <p className="hardening-value">12</p>
             <h3>Traced decisions</h3>
             <p>
               Every decision carries retrieval, write, workflow, artifact, and token operations.
@@ -221,9 +222,9 @@ export const Video = () => {
         </div>
         <div className="boundary-strip rise-in delay-3">
           <span>
-            <strong>0.37 → 0.6758</strong> self-learning retrieval remediation
+            <strong>YSQL exact match</strong> 12 canonical decisions · 0 missing · 0 mismatches
           </span>
-          <span>per-owner isolation by default · AMP/YSQL blocker documented</span>
+          <span>0.37 → 0.6758 retrieval remediation · AMP boundary documented</span>
         </div>
       </Timegroup>
 
@@ -236,9 +237,9 @@ export const Video = () => {
         <div className="close-url rise-in delay-1">mettle-xi.vercel.app/contextcon</div>
         <p className="disclosure">
           Disclosure: Mettle existed before ContextCon. The new hackathon work is the shared Meko
-          context layer, replay and audit surface, memory ablation, checkpoint/resume evidence,
-          human-approved promotion, token instrumentation, benchmark harness, self-learning
-          remediation, and documentation.
+          context layer, replay and audit surface, YugabyteDB/YSQL audit export, memory ablation,
+          checkpoint/resume evidence, human-approved promotion, token instrumentation, benchmark
+          harness, self-learning remediation, and documentation.
         </p>
       </Timegroup>
     </Timegroup>

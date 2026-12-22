@@ -1,0 +1,1072 @@
+{
+  "base_url": "https://ungethe--mettle-agent.modal.run",
+  "canonical_decisions": [
+    {
+      "agent": "coach",
+      "agent_id": "mettle:coach",
+      "artifact_hash": "5032e55d22bc1081b74d9928d2a943cd9258ba0425daa60d65ec62e7a6a880c3",
+      "artifact_refs": ["5032e55d22bc1081b74d9928d2a943cd9258ba0425daa60d65ec62e7a6a880c3"],
+      "artifact_write_count": 1,
+      "citation_ids": [
+        "020c0888-113f-44b8-a6f2-388ba8cc332e",
+        "65fe5275-a43b-4dfd-a1a3-439ef7b7e211",
+        "122b4e3e-0de7-4cf2-809a-4163ca66591c",
+        "7af484fb-09af-4a23-99fb-d56ef07575ab",
+        "fcaed01f-8e99-4822-8ddc-5a7835ad468b",
+        "b0a144e1-3f07-489a-bfe8-8e85f9340706",
+        "a7a9cf3e-0859-5651-a8cb-2bb349fb73ca",
+        "f2ebb9b0-5d7b-56f1-8658-5571ff095e1d",
+        "135fb91c-0edb-53da-89ae-3fb67fa33a31"
+      ],
+      "conversation_id": "02deab556a3bedef58def93b5c9a085f",
+      "counterpart_key": "dana-whitfield--meridianlabs",
+      "decision_key": "6d254cb83c6633b6729b205994f8afbb1ad123acb1266e41417476f6f43802a9",
+      "evidence_hash": "981796dd74ad298e32a090e607df52b779f42a5dd57c05d0f261ec43054ee335",
+      "input": "Prepare A long-deferred raise: $185k base and the senior title, after two cycles of 'next time. with Dana Whitfield.",
+      "input_tokens": 0,
+      "meko_datapack_id": "4d45f6a2-7780-4b11-86d2-ecca57b23acf",
+      "memory_ids": [],
+      "memory_write_count": 0,
+      "message_id": "17e939f410f799b611d7716f1ab1f773",
+      "operation_count": 3,
+      "operation_summary": [
+        {
+          "artifact_hash": null,
+          "input_tokens": 0,
+          "kind": "retrieval",
+          "memory_ids": [],
+          "output_tokens": 0,
+          "status": "success",
+          "tool": "context_search"
+        },
+        {
+          "artifact_hash": null,
+          "input_tokens": 0,
+          "kind": "retrieval",
+          "memory_ids": [],
+          "output_tokens": 0,
+          "status": "success",
+          "tool": "knowledgebase_search"
+        },
+        {
+          "artifact_hash": "5032e55d22bc1081b74d9928d2a943cd9258ba0425daa60d65ec62e7a6a880c3",
+          "input_tokens": 0,
+          "kind": "artifact_write",
+          "memory_ids": [],
+          "output_tokens": 0,
+          "status": "success",
+          "tool": "artifact_put"
+        }
+      ],
+      "output": "Opening strategy: Open with the scope case she asked for \u2014 what the role became over the last two cycles \u2014 deliver the March team-health metrics in one sentence, then state $185k as the figure that matches the senior scope.\nConcrete moves:\n- Open with the expanded scope case she asked for, then name $185k as the band for that scope.\n- Close the March team-health metrics loop in one sentence up front and hand them over today.\n- If cash cannot move this cycle, lock a specific written review date and milestone before leaving.",
+      "output_tokens": 0,
+      "owner_scope": "c_contextcon_demo",
+      "reasoning": "The council weighed the scenario, approved evidence, and 9 recalled shared-context item(s). The brief preserves agreement and disagreement rather than flattening them into one generic answer.",
+      "retrieval_count": 2,
+      "scenario_id": "salary-review",
+      "schema": "mettle.ysql_audit_decision.v1",
+      "traced_at": "2026-12-21 20:11:26.446000+00:00",
+      "workflow_run_id": "contextcon-resume-test-b22acb",
+      "workflow_stage": "coach_complete"
+    },
+    {
+      "agent": "wingman",
+      "agent_id": "mettle:wingman",
+      "artifact_hash": null,
+      "artifact_refs": [],
+      "artifact_write_count": 0,
+      "citation_ids": [
+        "7af484fb-09af-4a23-99fb-d56ef07575ab",
+        "fcaed01f-8e99-4822-8ddc-5a7835ad468b",
+        "65fe5275-a43b-4dfd-a1a3-439ef7b7e211",
+        "122b4e3e-0de7-4cf2-809a-4163ca66591c",
+        "020c0888-113f-44b8-a6f2-388ba8cc332e",
+        "f59e8c1c-f9e7-4042-a554-25a3dbaa206b",
+        "75d2c082-d3df-5550-b80b-87f9dfc79176",
+        "e135cb81-2ee2-5fa9-9b25-64c90b477869"
+      ],
+      "conversation_id": "3e3c76756d93afae02f17a5572e01793",
+      "counterpart_key": "dana-whitfield--meridianlabs",
+      "decision_key": "efbc8d350108581e20cbeb977a67596e60ae4a145dbcdfe49d396281ea3d8008",
+      "evidence_hash": "b740edea0d5f9807deee9606929d0486a82b56ec1efd2c5eabd78573f57cc32c",
+      "input": "She says cash cannot move this cycle. What should I ask for instead of conceding?",
+      "input_tokens": 0,
+      "meko_datapack_id": "4d45f6a2-7780-4b11-86d2-ecca57b23acf",
+      "memory_ids": [],
+      "memory_write_count": 0,
+      "message_id": "85c6ac9637232c55069a12d14777d8ec",
+      "operation_count": 2,
+      "operation_summary": [
+        {
+          "artifact_hash": null,
+          "input_tokens": 0,
+          "kind": "retrieval",
+          "memory_ids": [],
+          "output_tokens": 0,
+          "status": "success",
+          "tool": "context_search"
+        },
+        {
+          "artifact_hash": null,
+          "input_tokens": 0,
+          "kind": "retrieval",
+          "memory_ids": [],
+          "output_tokens": 0,
+          "status": "success",
+          "tool": "knowledgebase_search"
+        }
+      ],
+      "output": "Ask: \"Can we confirm the senior title now and put a dated cash review with VP sign-off criteria in writing before the compensation cycle closes?\" The title can move faster than cash; do not concede the dated cash path.",
+      "output_tokens": 0,
+      "owner_scope": "c_contextcon_demo",
+      "reasoning": "Answered the immediate question with a say-out-loud response, using 8 selectively recalled shared-context item(s) instead of replaying the whole history.",
+      "retrieval_count": 2,
+      "scenario_id": "salary-review",
+      "schema": "mettle.ysql_audit_decision.v1",
+      "traced_at": "2026-12-21 20:13:13.175000+00:00",
+      "workflow_run_id": "contextcon-resume-test-b22acb",
+      "workflow_stage": "wingman_resumed"
+    },
+    {
+      "agent": "wingman",
+      "agent_id": "mettle:wingman",
+      "artifact_hash": null,
+      "artifact_refs": [],
+      "artifact_write_count": 0,
+      "citation_ids": [
+        "b0a144e1-3f07-489a-bfe8-8e85f9340706",
+        "7af484fb-09af-4a23-99fb-d56ef07575ab",
+        "f59e8c1c-f9e7-4042-a554-25a3dbaa206b",
+        "561fc49f-53c0-4d3a-9657-14e6aba7f040",
+        "febb5735-90c8-4432-8736-c324ffe050f4",
+        "020c0888-113f-44b8-a6f2-388ba8cc332e",
+        "d772c4cc-8382-5cd0-883c-2d12bd133791"
+      ],
+      "conversation_id": "3e3c76756d93afae02f17a5572e01793",
+      "counterpart_key": "dana-whitfield--meridianlabs",
+      "decision_key": "8ecf5d9edc66179803a2b4aa6aa1ee20852567c5799334ee01d3bfd4fcb48a18",
+      "evidence_hash": "fa11892e0bd48a00ab7bc0e9469fcf78bf2380f775f3f5f26429d43af798c8df",
+      "input": "She questions whether the team-health operating rhythm is really owned by me. What proof should I offer?",
+      "input_tokens": 1155,
+      "meko_datapack_id": "4d45f6a2-7780-4b11-86d2-ecca57b23acf",
+      "memory_ids": [],
+      "memory_write_count": 0,
+      "message_id": "baa14340bf0a214b8c775d966e7f10e4",
+      "operation_count": 3,
+      "operation_summary": [
+        {
+          "artifact_hash": null,
+          "input_tokens": 0,
+          "kind": "retrieval",
+          "memory_ids": [],
+          "output_tokens": 0,
+          "status": "success",
+          "tool": "context_search"
+        },
+        {
+          "artifact_hash": null,
+          "input_tokens": 0,
+          "kind": "retrieval",
+          "memory_ids": [],
+          "output_tokens": 0,
+          "status": "success",
+          "tool": "knowledgebase_search"
+        },
+        {
+          "artifact_hash": null,
+          "input_tokens": 1155,
+          "kind": "generation",
+          "memory_ids": [],
+          "output_tokens": 142,
+          "status": "success",
+          "tool": "llm_generation"
+        }
+      ],
+      "output": "Don't claim ownership \u2014 concede the miss and convert it: \"You're right, the March metrics never landed on your desk \u2014 that's on me, and it's the one gap in an otherwise delivered scope. The team-health numbers will be on your desk by Friday, and I'd like the senior title confirmed now with a dated cash review and VP sign-off criteria in writing before the cycle closes.\" That names the broken deliverable before she does, gives her the measurable artifact she's asking for, and puts your fallback on the table in the first ten minutes. If she pushes back on cash, the title-plus-dated-review is the ask \u2014 don't trade the title away without it.",
+      "output_tokens": 142,
+      "owner_scope": "c_contextcon_demo",
+      "reasoning": "Answered the immediate question with a say-out-loud response, using 7 selectively recalled shared-context item(s) instead of replaying the whole history.",
+      "retrieval_count": 2,
+      "scenario_id": "salary-review",
+      "schema": "mettle.ysql_audit_decision.v1",
+      "traced_at": "2026-12-21 20:18:51.696000+00:00",
+      "workflow_run_id": null,
+      "workflow_stage": null
+    },
+    {
+      "agent": "wingman",
+      "agent_id": "mettle:wingman",
+      "artifact_hash": null,
+      "artifact_refs": [],
+      "artifact_write_count": 0,
+      "citation_ids": [
+        "7af484fb-09af-4a23-99fb-d56ef07575ab",
+        "020c0888-113f-44b8-a6f2-388ba8cc332e",
+        "d7d395f7-28e7-4d51-8126-5e9390c7500a",
+        "f59e8c1c-f9e7-4042-a554-25a3dbaa206b",
+        "b70b8830-3a02-40cb-aa54-cae3d86d38a9",
+        "65fe5275-a43b-4dfd-a1a3-439ef7b7e211",
+        "d772c4cc-8382-5cd0-883c-2d12bd133791"
+      ],
+      "conversation_id": "3e3c76756d93afae02f17a5572e01793",
+      "counterpart_key": "dana-whitfield--meridianlabs",
+      "decision_key": "e089ead1ba34c13c5625867ff4e95d277101e3918d3e2750fba75415c6325390",
+      "evidence_hash": "e9b85d0b7c325882c67e67f9fd8bf42eb4f4def9fb08a653d2dce724345a2414",
+      "input": "She says the posted band stops at my current level. How do I reopen leveling without sounding abrasive?",
+      "input_tokens": 1154,
+      "meko_datapack_id": "4d45f6a2-7780-4b11-86d2-ecca57b23acf",
+      "memory_ids": [],
+      "memory_write_count": 0,
+      "message_id": "87ecd84496bbc09584b89069bcc7c36e",
+      "operation_count": 3,
+      "operation_summary": [
+        {
+          "artifact_hash": null,
+          "input_tokens": 0,
+          "kind": "retrieval",
+          "memory_ids": [],
+          "output_tokens": 0,
+          "status": "success",
+          "tool": "context_search"
+        },
+        {
+          "artifact_hash": null,
+          "input_tokens": 0,
+          "kind": "retrieval",
+          "memory_ids": [],
+          "output_tokens": 0,
+          "status": "success",
+          "tool": "knowledgebase_search"
+        },
+        {
+          "artifact_hash": null,
+          "input_tokens": 1154,
+          "kind": "generation",
+          "memory_ids": [],
+          "output_tokens": 106,
+          "status": "success",
+          "tool": "llm_generation"
+        }
+      ],
+      "output": "Say: \"The band describes the level I was hired at \u2014 my scope has outgrown it, and that's exactly what the leveling rubric you promised Friday is meant to test. Let's ground the discussion in the rubric rather than the posted band.\" Then, since she said cash can't move this cycle, add: \"Can we confirm the senior title now and put a dated cash review with VP sign-off criteria in writing before the cycle closes?\" Don't trade the title away without that dated cash path.",
+      "output_tokens": 106,
+      "owner_scope": "c_contextcon_demo",
+      "reasoning": "Answered the immediate question with a say-out-loud response, using 7 selectively recalled shared-context item(s) instead of replaying the whole history.",
+      "retrieval_count": 2,
+      "scenario_id": "salary-review",
+      "schema": "mettle.ysql_audit_decision.v1",
+      "traced_at": "2026-12-21 20:18:55.579000+00:00",
+      "workflow_run_id": null,
+      "workflow_stage": null
+    },
+    {
+      "agent": "wingman",
+      "agent_id": "mettle:wingman",
+      "artifact_hash": null,
+      "artifact_refs": [],
+      "artifact_write_count": 0,
+      "citation_ids": [
+        "7af484fb-09af-4a23-99fb-d56ef07575ab",
+        "020c0888-113f-44b8-a6f2-388ba8cc332e",
+        "65fe5275-a43b-4dfd-a1a3-439ef7b7e211",
+        "f59e8c1c-f9e7-4042-a554-25a3dbaa206b",
+        "122b4e3e-0de7-4cf2-809a-4163ca66591c",
+        "d7d395f7-28e7-4d51-8126-5e9390c7500a",
+        "75d2c082-d3df-5550-b80b-87f9dfc79176"
+      ],
+      "conversation_id": "3e3c76756d93afae02f17a5572e01793",
+      "counterpart_key": "dana-whitfield--meridianlabs",
+      "decision_key": "edb3dd7ca75a1466d95be1159e17284c6de0ddce859f02a2c5b2f049d5e19c25",
+      "evidence_hash": "e1123ae369e99ee2344783a0cdce182a58bc0f345c4a2e120099a1ef138a1bcf",
+      "input": "She offers a title change with no date for compensation review. Should I accept it?",
+      "input_tokens": 1221,
+      "meko_datapack_id": "4d45f6a2-7780-4b11-86d2-ecca57b23acf",
+      "memory_ids": [],
+      "memory_write_count": 0,
+      "message_id": "dc5988b5d67a0c3cda7ee0a93d8cb1fd",
+      "operation_count": 3,
+      "operation_summary": [
+        {
+          "artifact_hash": null,
+          "input_tokens": 0,
+          "kind": "retrieval",
+          "memory_ids": [],
+          "output_tokens": 0,
+          "status": "success",
+          "tool": "context_search"
+        },
+        {
+          "artifact_hash": null,
+          "input_tokens": 0,
+          "kind": "retrieval",
+          "memory_ids": [],
+          "output_tokens": 0,
+          "status": "success",
+          "tool": "knowledgebase_search"
+        },
+        {
+          "artifact_hash": null,
+          "input_tokens": 1221,
+          "kind": "generation",
+          "memory_ids": [],
+          "output_tokens": 83,
+          "status": "success",
+          "tool": "llm_generation"
+        }
+      ],
+      "output": "Don't accept it \u2014 a title with no dated cash path is the third deferral in a row. Say: \"I can accept the title now if we put a dated cash review in writing before the compensation cycle closes, with the VP sign-off criteria and the evidence you need from me.\" That gives her the scope-and-impact framing she wants while locking the cash decision instead of trading it away.",
+      "output_tokens": 83,
+      "owner_scope": "c_contextcon_demo",
+      "reasoning": "Answered the immediate question with a say-out-loud response, using 7 selectively recalled shared-context item(s) instead of replaying the whole history.",
+      "retrieval_count": 2,
+      "scenario_id": "salary-review",
+      "schema": "mettle.ysql_audit_decision.v1",
+      "traced_at": "2026-12-21 20:18:59.349000+00:00",
+      "workflow_run_id": null,
+      "workflow_stage": null
+    },
+    {
+      "agent": "wingman",
+      "agent_id": "mettle:wingman",
+      "artifact_hash": null,
+      "artifact_refs": [],
+      "artifact_write_count": 0,
+      "citation_ids": [
+        "7af484fb-09af-4a23-99fb-d56ef07575ab",
+        "f59e8c1c-f9e7-4042-a554-25a3dbaa206b",
+        "020c0888-113f-44b8-a6f2-388ba8cc332e",
+        "b0a144e1-3f07-489a-bfe8-8e85f9340706",
+        "febb5735-90c8-4432-8736-c324ffe050f4",
+        "65fe5275-a43b-4dfd-a1a3-439ef7b7e211",
+        "d772c4cc-8382-5cd0-883c-2d12bd133791",
+        "25980570-8e4d-5a82-97c9-fd57de4afd66"
+      ],
+      "conversation_id": "3e3c76756d93afae02f17a5572e01793",
+      "counterpart_key": "dana-whitfield--meridianlabs",
+      "decision_key": "f29a454ca1b414301b7eb484c63714c665eec8844476aff0cc4cd03af724c0ca",
+      "evidence_hash": "6c6ca6d41eb9efd891286b460f55bfd0953f0f53db863e3c82642f464f0f9e20",
+      "input": "She asks why this review is different from the March conversation. What should I say?",
+      "input_tokens": 1226,
+      "meko_datapack_id": "4d45f6a2-7780-4b11-86d2-ecca57b23acf",
+      "memory_ids": [],
+      "memory_write_count": 0,
+      "message_id": "66331a1f58bd5c02545bf3a8754262f6",
+      "operation_count": 3,
+      "operation_summary": [
+        {
+          "artifact_hash": null,
+          "input_tokens": 0,
+          "kind": "retrieval",
+          "memory_ids": [],
+          "output_tokens": 0,
+          "status": "success",
+          "tool": "context_search"
+        },
+        {
+          "artifact_hash": null,
+          "input_tokens": 0,
+          "kind": "retrieval",
+          "memory_ids": [],
+          "output_tokens": 0,
+          "status": "success",
+          "tool": "knowledgebase_search"
+        },
+        {
+          "artifact_hash": null,
+          "input_tokens": 1226,
+          "kind": "generation",
+          "memory_ids": [],
+          "output_tokens": 109,
+          "status": "success",
+          "tool": "llm_generation"
+        }
+      ],
+      "output": "Say: \"March was a promise; this is a delivery plan \u2014 the team-health metrics land on your desk by Friday, and I'll walk you through the roadmap and launch impact numbers in the same brief.\" Then immediately voice the fallback: \"If cash can't move this cycle, can we confirm the senior title now and put a dated cash review with VP sign-off criteria in writing before the cycle closes?\" Don't let her 'why is this different' question pass without the title-plus-dated-cash ask on the table.",
+      "output_tokens": 109,
+      "owner_scope": "c_contextcon_demo",
+      "reasoning": "Answered the immediate question with a say-out-loud response, using 8 selectively recalled shared-context item(s) instead of replaying the whole history.",
+      "retrieval_count": 2,
+      "scenario_id": "salary-review",
+      "schema": "mettle.ysql_audit_decision.v1",
+      "traced_at": "2026-12-21 20:19:03.440000+00:00",
+      "workflow_run_id": null,
+      "workflow_stage": null
+    },
+    {
+      "agent": "wingman",
+      "agent_id": "mettle:wingman",
+      "artifact_hash": null,
+      "artifact_refs": [],
+      "artifact_write_count": 0,
+      "citation_ids": [
+        "7af484fb-09af-4a23-99fb-d56ef07575ab",
+        "65fe5275-a43b-4dfd-a1a3-439ef7b7e211",
+        "020c0888-113f-44b8-a6f2-388ba8cc332e",
+        "f59e8c1c-f9e7-4042-a554-25a3dbaa206b",
+        "122b4e3e-0de7-4cf2-809a-4163ca66591c",
+        "fcaed01f-8e99-4822-8ddc-5a7835ad468b",
+        "75d2c082-d3df-5550-b80b-87f9dfc79176",
+        "e135cb81-2ee2-5fa9-9b25-64c90b477869"
+      ],
+      "conversation_id": "3e3c76756d93afae02f17a5572e01793",
+      "counterpart_key": "dana-whitfield--meridianlabs",
+      "decision_key": "0d9c5bce9f4b23daa8e705e383bca7c95d485b16bd155a54d61c65ce63fae711",
+      "evidence_hash": "734bc342fc8195e03a2a0d04da4f81556c0526fdebf2576a88805af744582e44",
+      "input": "She wants VP sign-off before any cash movement. What exactly should I ask her to put in writing?",
+      "input_tokens": 1469,
+      "meko_datapack_id": "4d45f6a2-7780-4b11-86d2-ecca57b23acf",
+      "memory_ids": [],
+      "memory_write_count": 0,
+      "message_id": "c189a35577f054976f979eb00b4f803d",
+      "operation_count": 3,
+      "operation_summary": [
+        {
+          "artifact_hash": null,
+          "input_tokens": 0,
+          "kind": "retrieval",
+          "memory_ids": [],
+          "output_tokens": 0,
+          "status": "success",
+          "tool": "context_search"
+        },
+        {
+          "artifact_hash": null,
+          "input_tokens": 0,
+          "kind": "retrieval",
+          "memory_ids": [],
+          "output_tokens": 0,
+          "status": "success",
+          "tool": "knowledgebase_search"
+        },
+        {
+          "artifact_hash": null,
+          "input_tokens": 1469,
+          "kind": "generation",
+          "memory_ids": [],
+          "output_tokens": 125,
+          "status": "success",
+          "tool": "llm_generation"
+        }
+      ],
+      "output": "Ask her to put in writing: (1) the senior title confirmed now, (2) a dated cash review before the compensation cycle closes, (3) the named VP sign-off criteria and the specific evidence brief she needs \u2014 scope, decision rights, shipped impact, and the team-health metrics. Say: \"If cash can't move this cycle, can we confirm the senior title now and put a dated cash review in writing before the cycle closes, including the VP sign-off criteria and the evidence you need from me?\" That makes the title proof of senior scope, not a substitute for the $185k.",
+      "output_tokens": 125,
+      "owner_scope": "c_contextcon_demo",
+      "reasoning": "Answered the immediate question with a say-out-loud response, using 10 selectively recalled shared-context item(s) instead of replaying the whole history.",
+      "retrieval_count": 2,
+      "scenario_id": "salary-review",
+      "schema": "mettle.ysql_audit_decision.v1",
+      "traced_at": "2026-12-21 20:19:07.590000+00:00",
+      "workflow_run_id": null,
+      "workflow_stage": null
+    },
+    {
+      "agent": "wingman",
+      "agent_id": "mettle:wingman",
+      "artifact_hash": null,
+      "artifact_refs": [],
+      "artifact_write_count": 0,
+      "citation_ids": [
+        "7af484fb-09af-4a23-99fb-d56ef07575ab",
+        "020c0888-113f-44b8-a6f2-388ba8cc332e",
+        "fcaed01f-8e99-4822-8ddc-5a7835ad468b",
+        "65fe5275-a43b-4dfd-a1a3-439ef7b7e211",
+        "f59e8c1c-f9e7-4042-a554-25a3dbaa206b",
+        "122b4e3e-0de7-4cf2-809a-4163ca66591c",
+        "d772c4cc-8382-5cd0-883c-2d12bd133791"
+      ],
+      "conversation_id": "3e3c76756d93afae02f17a5572e01793",
+      "counterpart_key": "dana-whitfield--meridianlabs",
+      "decision_key": "1aa10ff430465031ebde186269541322ace026ebeb2f7b59890c8b4e3f7c5d64",
+      "evidence_hash": "327f1e11ab2d2a4dbea77357ca6d7516dc512a9976f6f144a0b5a76a06edb3f6",
+      "input": "She goes quiet after I name $185k. What should my next sentence be?",
+      "input_tokens": 1139,
+      "meko_datapack_id": "4d45f6a2-7780-4b11-86d2-ecca57b23acf",
+      "memory_ids": [],
+      "memory_write_count": 0,
+      "message_id": "45bc9c146df236b8e498393c60f61ee3",
+      "operation_count": 3,
+      "operation_summary": [
+        {
+          "artifact_hash": null,
+          "input_tokens": 0,
+          "kind": "retrieval",
+          "memory_ids": [],
+          "output_tokens": 0,
+          "status": "success",
+          "tool": "context_search"
+        },
+        {
+          "artifact_hash": null,
+          "input_tokens": 0,
+          "kind": "retrieval",
+          "memory_ids": [],
+          "output_tokens": 0,
+          "status": "success",
+          "tool": "knowledgebase_search"
+        },
+        {
+          "artifact_hash": null,
+          "input_tokens": 1139,
+          "kind": "generation",
+          "memory_ids": [],
+          "output_tokens": 95,
+          "status": "success",
+          "tool": "llm_generation"
+        }
+      ],
+      "output": "Say: \"Understood on cash \u2014 then let's lock the senior title now, and put a dated cash review in writing before this cycle closes, with the VP sign-off criteria named.\" Then, on the metrics: \"The team-health metrics slipped \u2014 that's on me; I'll have them on your desk by Friday, and the roadmap and launch numbers are in the brief I'll send you today.\" Don't concede the title without that dated cash path.",
+      "output_tokens": 95,
+      "owner_scope": "c_contextcon_demo",
+      "reasoning": "Answered the immediate question with a say-out-loud response, using 7 selectively recalled shared-context item(s) instead of replaying the whole history.",
+      "retrieval_count": 2,
+      "scenario_id": "salary-review",
+      "schema": "mettle.ysql_audit_decision.v1",
+      "traced_at": "2026-12-21 20:19:11.563000+00:00",
+      "workflow_run_id": null,
+      "workflow_stage": null
+    },
+    {
+      "agent": "coach",
+      "agent_id": "mettle:coach",
+      "artifact_hash": "354080b7c7da6f63fe52d79d228564bb1e8a4ced2c5bc6fa298e64d575f2198b",
+      "artifact_refs": ["354080b7c7da6f63fe52d79d228564bb1e8a4ced2c5bc6fa298e64d575f2198b"],
+      "artifact_write_count": 1,
+      "citation_ids": [
+        "020c0888-113f-44b8-a6f2-388ba8cc332e",
+        "92d5a049-52be-4156-a370-2ba3fd271d57",
+        "65fe5275-a43b-4dfd-a1a3-439ef7b7e211",
+        "122b4e3e-0de7-4cf2-809a-4163ca66591c",
+        "5287d12d-cd2b-4e89-935c-cfca1f788e6b",
+        "7af484fb-09af-4a23-99fb-d56ef07575ab",
+        "a7a9cf3e-0859-5651-a8cb-2bb349fb73ca",
+        "f2ebb9b0-5d7b-56f1-8658-5571ff095e1d",
+        "135fb91c-0edb-53da-89ae-3fb67fa33a31"
+      ],
+      "conversation_id": "02deab556a3bedef58def93b5c9a085f",
+      "counterpart_key": "dana-whitfield--meridianlabs",
+      "decision_key": "65572fd5c20d12245be550384b33120d5137f24cce912709584c09103d5fbe2d",
+      "evidence_hash": "ce7f03c7167d5315defa040e8a30af8490c4607802e4dd6207835d777bc82c7d",
+      "input": "Prepare A long-deferred raise: $185k base and the senior title, after two cycles of 'next time. with Dana Whitfield.",
+      "input_tokens": 1543,
+      "meko_datapack_id": "4d45f6a2-7780-4b11-86d2-ecca57b23acf",
+      "memory_ids": [],
+      "memory_write_count": 0,
+      "message_id": "160ac010c4071cfeb933cb5fb04b89ad",
+      "operation_count": 4,
+      "operation_summary": [
+        {
+          "artifact_hash": null,
+          "input_tokens": 0,
+          "kind": "retrieval",
+          "memory_ids": [],
+          "output_tokens": 0,
+          "status": "success",
+          "tool": "context_search"
+        },
+        {
+          "artifact_hash": null,
+          "input_tokens": 0,
+          "kind": "retrieval",
+          "memory_ids": [],
+          "output_tokens": 0,
+          "status": "success",
+          "tool": "knowledgebase_search"
+        },
+        {
+          "artifact_hash": "354080b7c7da6f63fe52d79d228564bb1e8a4ced2c5bc6fa298e64d575f2198b",
+          "input_tokens": 0,
+          "kind": "artifact_write",
+          "memory_ids": [],
+          "output_tokens": 0,
+          "status": "success",
+          "tool": "artifact_put"
+        },
+        {
+          "artifact_hash": null,
+          "input_tokens": 1543,
+          "kind": "generation",
+          "memory_ids": [],
+          "output_tokens": 1093,
+          "status": "success",
+          "tool": "llm_generation"
+        }
+      ],
+      "output": "Opening strategy: Skip 'I'm not here on promises' \u2014 it accuses her while you're the one holding the broken commitment. Instead, one line owning the March slip, then immediately hand her the pen: 'How do you see the scope of this role relative to its level?' Let her name the mismatch before you present your case. When she says cash can't move \u2014 she will \u2014 ask the scripted question: 'Then how would you want to handle the title and the timing of the cash conversation?' Do not leave without a dated, written cash review with VP sign-off criteria.\nConcrete moves:\n- Open by closing the March debt in one sentence \u2014 no groveling: 'The team-health metrics I promised in March never landed; that's on m\u2026",
+      "output_tokens": 1093,
+      "owner_scope": "c_contextcon_demo",
+      "reasoning": "The council weighed the scenario, approved evidence, and 9 recalled shared-context item(s). The brief preserves agreement and disagreement rather than flattening them into one generic answer.",
+      "retrieval_count": 2,
+      "scenario_id": "salary-review",
+      "schema": "mettle.ysql_audit_decision.v1",
+      "traced_at": "2026-12-21 20:20:24.271000+00:00",
+      "workflow_run_id": null,
+      "workflow_stage": null
+    },
+    {
+      "agent": "opponent",
+      "agent_id": "mettle:opponent",
+      "artifact_hash": null,
+      "artifact_refs": [],
+      "artifact_write_count": 0,
+      "citation_ids": [
+        "020c0888-113f-44b8-a6f2-388ba8cc332e",
+        "92d5a049-52be-4156-a370-2ba3fd271d57",
+        "65fe5275-a43b-4dfd-a1a3-439ef7b7e211",
+        "b0a144e1-3f07-489a-bfe8-8e85f9340706",
+        "5287d12d-cd2b-4e89-935c-cfca1f788e6b",
+        "29c6234d-2187-4ad6-b14d-25be0ed9813c",
+        "a7a9cf3e-0859-5651-a8cb-2bb349fb73ca",
+        "f2ebb9b0-5d7b-56f1-8658-5571ff095e1d"
+      ],
+      "conversation_id": "8e58b731ab10da3f2efdf5982fe77d66",
+      "counterpart_key": "dana-whitfield--meridianlabs",
+      "decision_key": "2fc50e84fc48fe2f80d3eb7920fc823297f0a2ec79c67305f4d4836ca9bbe62a",
+      "evidence_hash": "f3b3a346315f1d65fc6d83e21407a82abd9f9805ceb83668a202b1e5b0f46c23",
+      "input": "The scope has expanded beyond my level: I own the roadmap, the cross-functional launch, and the team-health operating rhythm.",
+      "input_tokens": 1262,
+      "meko_datapack_id": "4d45f6a2-7780-4b11-86d2-ecca57b23acf",
+      "memory_ids": [],
+      "memory_write_count": 0,
+      "message_id": "1d8c00609c5bded47e8b219e8fefa195",
+      "operation_count": 3,
+      "operation_summary": [
+        {
+          "artifact_hash": null,
+          "input_tokens": 0,
+          "kind": "retrieval",
+          "memory_ids": [],
+          "output_tokens": 0,
+          "status": "success",
+          "tool": "context_search"
+        },
+        {
+          "artifact_hash": null,
+          "input_tokens": 0,
+          "kind": "retrieval",
+          "memory_ids": [],
+          "output_tokens": 0,
+          "status": "success",
+          "tool": "knowledgebase_search"
+        },
+        {
+          "artifact_hash": null,
+          "input_tokens": 1262,
+          "kind": "generation",
+          "memory_ids": [],
+          "output_tokens": 84,
+          "status": "success",
+          "tool": "llm_generation"
+        }
+      ],
+      "output": "Owning it and delivering on it are different things. The team-health metrics you promised after the March review never landed. Why should I count that rhythm as scope when I have no evidence it exists?\n\nAnd the roadmap \u2014 how much of that is decision rights versus execution? Give me the numbers: team size, budget, what you've shipped this half.",
+      "output_tokens": 84,
+      "owner_scope": "c_contextcon_demo",
+      "reasoning": "Stayed in character as Dana Whitfield, pressing unresolved concerns rather than coaching the user; 12 shared-context item(s) were available to condition the persona.",
+      "retrieval_count": 2,
+      "scenario_id": "salary-review",
+      "schema": "mettle.ysql_audit_decision.v1",
+      "traced_at": "2026-12-21 20:20:29.585000+00:00",
+      "workflow_run_id": null,
+      "workflow_stage": null
+    },
+    {
+      "agent": "debrief",
+      "agent_id": "mettle:debrief",
+      "artifact_hash": "8fba4dfd0a7a55644882273f8cb9fb697e79695c0b0854449e2019f7d58f9811",
+      "artifact_refs": ["8fba4dfd0a7a55644882273f8cb9fb697e79695c0b0854449e2019f7d58f9811"],
+      "artifact_write_count": 1,
+      "citation_ids": [],
+      "conversation_id": "59bc8e542759296447f06e5b0e88bde8",
+      "counterpart_key": "dana-whitfield--meridianlabs",
+      "decision_key": "8f8a5cca1c2d735956374bb503325c24f332a823c0dac2163e9dc26fbb2336fa",
+      "evidence_hash": "f96f55e08aad25e99ce28fb8a326fb1961ef0ac0142397b98b88c2a00235dbe6",
+      "input": "Debrief the conversation conversation with Dana Whitfield.",
+      "input_tokens": 559,
+      "meko_datapack_id": "4d45f6a2-7780-4b11-86d2-ecca57b23acf",
+      "memory_ids": [
+        "6db0f976-c8c7-4a33-844b-84ff1e0bf7fe",
+        "09d07aef-000b-4386-b9d9-439a95fb365f",
+        "72645839-7ad1-4fed-9f73-9ca61b928982",
+        "6377f851-de95-4b0f-adb6-98fd44498a18",
+        "0d2786ce-5279-4ed1-a399-37aa49f8353d",
+        "2196ced0-4a02-44f5-968e-edf7879cd8d0",
+        "ca9a17d7-6db5-4deb-a512-53c38f7682ff"
+      ],
+      "memory_write_count": 1,
+      "message_id": "52d50f9ee794fd72888fae6c1d64a9c3",
+      "operation_count": 3,
+      "operation_summary": [
+        {
+          "artifact_hash": null,
+          "input_tokens": 0,
+          "kind": "memory_write",
+          "memory_ids": [
+            "6db0f976-c8c7-4a33-844b-84ff1e0bf7fe",
+            "09d07aef-000b-4386-b9d9-439a95fb365f",
+            "72645839-7ad1-4fed-9f73-9ca61b928982",
+            "6377f851-de95-4b0f-adb6-98fd44498a18",
+            "0d2786ce-5279-4ed1-a399-37aa49f8353d",
+            "2196ced0-4a02-44f5-968e-edf7879cd8d0",
+            "ca9a17d7-6db5-4deb-a512-53c38f7682ff"
+          ],
+          "output_tokens": 0,
+          "status": "success",
+          "tool": "memory_add"
+        },
+        {
+          "artifact_hash": "8fba4dfd0a7a55644882273f8cb9fb697e79695c0b0854449e2019f7d58f9811",
+          "input_tokens": 0,
+          "kind": "artifact_write",
+          "memory_ids": [],
+          "output_tokens": 0,
+          "status": "success",
+          "tool": "artifact_put"
+        },
+        {
+          "artifact_hash": null,
+          "input_tokens": 559,
+          "kind": "generation",
+          "memory_ids": [],
+          "output_tokens": 192,
+          "status": "success",
+          "tool": "llm_generation"
+        }
+      ],
+      "output": "- Dana committed to send the leveling rubric by Friday.\n- You committed to send the updated scope and impact summary within 24 hours.\n- Open objection: Dana challenged the team-health operating rhythm as scope, stating \"the team-health metrics you promised after the March review never landed\" \u2014 this evidence debt remains unresolved.\n- Open objection: Dana questioned whether roadmap ownership is decision rights or execution and asked for numbers on team size, budget, and what you shipped this half \u2014 not yet provided.\n- Dana stated \"cash cannot move this cycle,\" leaving the $185k base and any dated cash review unconfirmed.\n- The proposed play \u2014 confirming the senior title now with a dated wri\u2026",
+      "output_tokens": 192,
+      "owner_scope": "c_contextcon_demo",
+      "reasoning": "The debrief separated open lessons from commitments and kept only 2 commitment(s) backed by verbatim transcript quotes. Those verified outcomes are what later agents may treat as durable memory.",
+      "retrieval_count": 0,
+      "scenario_id": "salary-review",
+      "schema": "mettle.ysql_audit_decision.v1",
+      "traced_at": "2026-12-21 20:20:36.961000+00:00",
+      "workflow_run_id": null,
+      "workflow_stage": null
+    },
+    {
+      "agent": "wingman",
+      "agent_id": "mettle:wingman",
+      "artifact_hash": null,
+      "artifact_refs": [],
+      "artifact_write_count": 0,
+      "citation_ids": [
+        "7af484fb-09af-4a23-99fb-d56ef07575ab",
+        "5287d12d-cd2b-4e89-935c-cfca1f788e6b",
+        "fcaed01f-8e99-4822-8ddc-5a7835ad468b",
+        "29c6234d-2187-4ad6-b14d-25be0ed9813c",
+        "65fe5275-a43b-4dfd-a1a3-439ef7b7e211",
+        "0d2786ce-5279-4ed1-a399-37aa49f8353d",
+        "75d2c082-d3df-5550-b80b-87f9dfc79176",
+        "e135cb81-2ee2-5fa9-9b25-64c90b477869"
+      ],
+      "conversation_id": "3e3c76756d93afae02f17a5572e01793",
+      "counterpart_key": "dana-whitfield--meridianlabs",
+      "decision_key": "a7f1f390db8e320963635e6387d89de5dd2bef80b5e2ec5ec0d57e94b69e279a",
+      "evidence_hash": "1129b6d2514e9ca3f302368e1077e9134dcaa5a45d523808408e94982381271a",
+      "input": "She says cash cannot move this cycle. What should I ask for instead of conceding?",
+      "input_tokens": 1091,
+      "meko_datapack_id": "4d45f6a2-7780-4b11-86d2-ecca57b23acf",
+      "memory_ids": [],
+      "memory_write_count": 0,
+      "message_id": "1b0d1289343831e78e0f9369f19bbd6c",
+      "operation_count": 3,
+      "operation_summary": [
+        {
+          "artifact_hash": null,
+          "input_tokens": 0,
+          "kind": "retrieval",
+          "memory_ids": [],
+          "output_tokens": 0,
+          "status": "success",
+          "tool": "context_search"
+        },
+        {
+          "artifact_hash": null,
+          "input_tokens": 0,
+          "kind": "retrieval",
+          "memory_ids": [],
+          "output_tokens": 0,
+          "status": "success",
+          "tool": "knowledgebase_search"
+        },
+        {
+          "artifact_hash": null,
+          "input_tokens": 1091,
+          "kind": "generation",
+          "memory_ids": [],
+          "output_tokens": 68,
+          "status": "success",
+          "tool": "llm_generation"
+        }
+      ],
+      "output": "Say: \"If cash can't move this cycle, can we confirm the senior title now and put a dated cash review in writing before the compensation cycle closes \u2014 including the VP sign-off criteria and the evidence you need from me?\" Title is the easier move for her, so don't trade it away without that dated cash path.",
+      "output_tokens": 68,
+      "owner_scope": "c_contextcon_demo",
+      "reasoning": "Answered the immediate question with a say-out-loud response, using 8 selectively recalled shared-context item(s) instead of replaying the whole history.",
+      "retrieval_count": 2,
+      "scenario_id": "salary-review",
+      "schema": "mettle.ysql_audit_decision.v1",
+      "traced_at": "2026-12-21 22:17:50.944000+00:00",
+      "workflow_run_id": null,
+      "workflow_stage": null
+    }
+  ],
+  "endpoint": {
+    "credentials_included_in_evidence": false,
+    "database": "mettle_ysql_validation3",
+    "host": "127.0.0.1",
+    "port": 5433,
+    "scheme": "postgresql"
+  },
+  "engine_version": "PostgreSQL 15.12-YB-2026.1.3.2-b0 on x86_64-pc-linux-gnu, compiled by clang version 21.1.1 (https://github.com/yugabyte/llvm-project.git efca861cc42178cc4c555d605b36c79d7d121cc1), 64-bit",
+  "evidence": {
+    "counterpart_key": "dana-whitfield--meridianlabs",
+    "owner_scope": "c_contextcon_demo",
+    "queries": {
+      "artifact_references": {
+        "rows": [
+          ["354080b7c7da6f63fe52d79d228564bb1e8a4ced2c5bc6fa298e64d575f2198b", 1],
+          ["5032e55d22bc1081b74d9928d2a943cd9258ba0425daa60d65ec62e7a6a880c3", 1],
+          ["8fba4dfd0a7a55644882273f8cb9fb697e79695c0b0854449e2019f7d58f9811", 1]
+        ],
+        "sql": "SELECT artifact_hash, COUNT(*)::int AS references FROM mettle_ysql_audit_events WHERE owner_scope = %s AND scenario_id = %s AND counterpart_key = %s AND artifact_hash IS NOT NULL GROUP BY artifact_hash ORDER BY artifact_hash LIMIT 12"
+      },
+      "checkpoint_stages": {
+        "rows": [
+          ["contextcon-resume-test-b22acb", "coach_complete", 1],
+          ["contextcon-resume-test-b22acb", "wingman_resumed", 1]
+        ],
+        "sql": "SELECT workflow_run_id, workflow_stage, COUNT(*)::int AS decisions FROM mettle_ysql_audit_decisions WHERE owner_scope = %s AND scenario_id = %s AND counterpart_key = %s AND workflow_run_id IS NOT NULL GROUP BY workflow_run_id, workflow_stage ORDER BY workflow_run_id, workflow_stage LIMIT 12"
+      },
+      "decision_hash_index": {
+        "rows": [
+          [
+            "wingman",
+            "1b0d1289343831e78e0f9369f19bbd6c",
+            "1129b6d2514e9ca3f302368e1077e9134dcaa5a45d523808408e94982381271a",
+            null,
+            null,
+            null,
+            3,
+            1159,
+            "2026-12-21 22:17:50.944+00"
+          ],
+          [
+            "debrief",
+            "52d50f9ee794fd72888fae6c1d64a9c3",
+            "f96f55e08aad25e99ce28fb8a326fb1961ef0ac0142397b98b88c2a00235dbe6",
+            "8fba4dfd0a7a55644882273f8cb9fb697e79695c0b0854449e2019f7d58f9811",
+            null,
+            null,
+            3,
+            751,
+            "2026-12-21 20:20:36.961+00"
+          ],
+          [
+            "opponent",
+            "1d8c00609c5bded47e8b219e8fefa195",
+            "f3b3a346315f1d65fc6d83e21407a82abd9f9805ceb83668a202b1e5b0f46c23",
+            null,
+            null,
+            null,
+            3,
+            1346,
+            "2026-12-21 20:20:29.585+00"
+          ],
+          [
+            "coach",
+            "160ac010c4071cfeb933cb5fb04b89ad",
+            "ce7f03c7167d5315defa040e8a30af8490c4607802e4dd6207835d777bc82c7d",
+            "354080b7c7da6f63fe52d79d228564bb1e8a4ced2c5bc6fa298e64d575f2198b",
+            null,
+            null,
+            4,
+            2636,
+            "2026-12-21 20:20:24.271+00"
+          ],
+          [
+            "wingman",
+            "45bc9c146df236b8e498393c60f61ee3",
+            "327f1e11ab2d2a4dbea77357ca6d7516dc512a9976f6f144a0b5a76a06edb3f6",
+            null,
+            null,
+            null,
+            3,
+            1234,
+            "2026-12-21 20:19:11.563+00"
+          ],
+          [
+            "wingman",
+            "c189a35577f054976f979eb00b4f803d",
+            "734bc342fc8195e03a2a0d04da4f81556c0526fdebf2576a88805af744582e44",
+            null,
+            null,
+            null,
+            3,
+            1594,
+            "2026-12-21 20:19:07.59+00"
+          ],
+          [
+            "wingman",
+            "66331a1f58bd5c02545bf3a8754262f6",
+            "6c6ca6d41eb9efd891286b460f55bfd0953f0f53db863e3c82642f464f0f9e20",
+            null,
+            null,
+            null,
+            3,
+            1335,
+            "2026-12-21 20:19:03.44+00"
+          ],
+          [
+            "wingman",
+            "dc5988b5d67a0c3cda7ee0a93d8cb1fd",
+            "e1123ae369e99ee2344783a0cdce182a58bc0f345c4a2e120099a1ef138a1bcf",
+            null,
+            null,
+            null,
+            3,
+            1304,
+            "2026-12-21 20:18:59.349+00"
+          ],
+          [
+            "wingman",
+            "87ecd84496bbc09584b89069bcc7c36e",
+            "e9b85d0b7c325882c67e67f9fd8bf42eb4f4def9fb08a653d2dce724345a2414",
+            null,
+            null,
+            null,
+            3,
+            1260,
+            "2026-12-21 20:18:55.579+00"
+          ],
+          [
+            "wingman",
+            "baa14340bf0a214b8c775d966e7f10e4",
+            "fa11892e0bd48a00ab7bc0e9469fcf78bf2380f775f3f5f26429d43af798c8df",
+            null,
+            null,
+            null,
+            3,
+            1297,
+            "2026-12-21 20:18:51.696+00"
+          ],
+          [
+            "wingman",
+            "85c6ac9637232c55069a12d14777d8ec",
+            "b740edea0d5f9807deee9606929d0486a82b56ec1efd2c5eabd78573f57cc32c",
+            null,
+            "contextcon-resume-test-b22acb",
+            "wingman_resumed",
+            2,
+            0,
+            "2026-12-21 20:13:13.175+00"
+          ],
+          [
+            "coach",
+            "17e939f410f799b611d7716f1ab1f773",
+            "981796dd74ad298e32a090e607df52b779f42a5dd57c05d0f261ec43054ee335",
+            "5032e55d22bc1081b74d9928d2a943cd9258ba0425daa60d65ec62e7a6a880c3",
+            "contextcon-resume-test-b22acb",
+            "coach_complete",
+            3,
+            0,
+            "2026-12-21 20:11:26.446+00"
+          ]
+        ],
+        "sql": "SELECT agent, message_id, evidence_hash, artifact_hash, workflow_run_id, workflow_stage, operation_count, (input_tokens + output_tokens)::int AS total_tokens, traced_at::text FROM mettle_ysql_audit_decisions WHERE owner_scope = %s AND scenario_id = %s AND counterpart_key = %s ORDER BY traced_at DESC, agent LIMIT 15"
+      },
+      "decisions_by_agent": {
+        "rows": [
+          ["coach", 2, 2636, 2],
+          ["debrief", 1, 751, 1],
+          ["opponent", 1, 1346, 1],
+          ["wingman", 8, 9183, 8]
+        ],
+        "sql": "SELECT agent, COUNT(*)::int AS decisions, COALESCE(SUM(input_tokens + output_tokens), 0)::int AS tokens, COUNT(*) FILTER (WHERE operation_count > 0)::int AS operation_traced FROM mettle_ysql_audit_decisions WHERE owner_scope = %s AND scenario_id = %s AND counterpart_key = %s GROUP BY agent ORDER BY agent"
+      },
+      "latest_sync": {
+        "rows": [
+          [
+            "0821e7e47c24f6672d2ca4fe476d8631",
+            32,
+            12,
+            0,
+            "cf86ead416691fed2d361d04f41b4ada7f44b14b1da321fbe35966085024e85b",
+            "2026-12-22 02:26:57.557633+00"
+          ]
+        ],
+        "sql": "SELECT sync_id, replay_turn_count, inserted_decision_count, existing_decision_count, run_hash, created_at::text FROM mettle_ysql_sync_runs WHERE owner_scope = %s AND scenario_id = %s AND counterpart_key = %s ORDER BY created_at DESC LIMIT 1"
+      }
+    },
+    "scenario_id": "salary-review",
+    "status": "ready",
+    "verification": {
+      "exact_hash_match": true,
+      "existing_decisions": 0,
+      "expected_decisions": 12,
+      "inserted_decisions": 12,
+      "mismatched_evidence_hashes": 0,
+      "mismatched_keys": [],
+      "missing_in_ysql": 0,
+      "missing_keys": [],
+      "source_replay_turns": 32,
+      "stored_scope_decisions": 12,
+      "sync_id": "0821e7e47c24f6672d2ca4fe476d8631"
+    }
+  },
+  "generated_at": "2026-12-22T02:26:58.504334+00:00",
+  "meko_replay": {
+    "agents": ["mettle:coach", "mettle:debrief", "mettle:opponent", "mettle:wingman"],
+    "conversation_count": 4,
+    "datapack_id": "4d45f6a2-7780-4b11-86d2-ecca57b23acf",
+    "status": "ready",
+    "turn_count": 32
+  },
+  "owner_scope": "c_contextcon_demo",
+  "privacy_boundary": {
+    "approved_owner_scopes": ["c_contextcon_demo"],
+    "credentials_included": false,
+    "ordinary_user_content_copied": false
+  },
+  "schema": "mettle.ysql_evidence.v1",
+  "sync": {
+    "canonical_decisions": 12,
+    "counterpart_key": "dana-whitfield--meridianlabs",
+    "datapack_id": "4d45f6a2-7780-4b11-86d2-ecca57b23acf",
+    "derived_events": 5,
+    "existing_decisions": 0,
+    "inserted_decisions": 12,
+    "owner_scope": "c_contextcon_demo",
+    "run_hash": "cf86ead416691fed2d361d04f41b4ada7f44b14b1da321fbe35966085024e85b",
+    "scenario_id": "salary-review",
+    "source_replay_turns": 32,
+    "status": "ready",
+    "sync_id": "0821e7e47c24f6672d2ca4fe476d8631",
+    "verification": {
+      "exact_hash_match": true,
+      "existing_decisions": 0,
+      "expected_decisions": 12,
+      "inserted_decisions": 12,
+      "mismatched_evidence_hashes": 0,
+      "mismatched_keys": [],
+      "missing_in_ysql": 0,
+      "missing_keys": [],
+      "source_replay_turns": 32,
+      "stored_scope_decisions": 12,
+      "sync_id": "0821e7e47c24f6672d2ca4fe476d8631"
+    }
+  },
+  "verification": {
+    "exact_hash_match": true,
+    "existing_decisions": 0,
+    "expected_decisions": 12,
+    "inserted_decisions": 12,
+    "mismatched_evidence_hashes": 0,
+    "mismatched_keys": [],
+    "missing_in_ysql": 0,
+    "missing_keys": [],
+    "source_replay_turns": 32,
+    "stored_scope_decisions": 12,
+    "sync_id": "0821e7e47c24f6672d2ca4fe476d8631"
+  }
+}

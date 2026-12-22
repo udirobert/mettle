@@ -59,7 +59,7 @@ The canonical episode was seeded and then run through the public backend API, no
 1. `backend/scripts/contextcon_seed_demo.py` wrote six Dana memory facts, sixteen unrelated noise memories, the two self-learning tactic memories, and indexed `negotiation-playbook.md` plus `live-tactics.md`.
 2. `backend/scripts/contextcon_demo_episode.py` ran Coach → Opponent → Wingman → Debrief for the fixed Dana Whitfield scenario, then added six additional distinct Wingman tactical decisions.
 3. `/meko/replay` reconstructed the trace across **4 agent conversations**, with agents `mettle:coach`, `mettle:debrief`, `mettle:opponent`, and `mettle:wingman`.
-4. Newest-first deduplication yields **10 distinct production decisions**, and every one carries a granular decision trace. The matrix spans all four agents; token totals are provider-reported.
+4. Newest-first deduplication yields **12 distinct production decisions**, and every one carries a granular decision trace. The matrix spans all four agents and preserves checkpointed resume runs as separate decision instances; token totals are provider-reported where the original trace recorded generation usage.
 5. Coach and Debrief produced hash-addressed artifacts; artifact readbacks are SHA-256 verified locally.
 6. A judge clicking **Run Wingman decision** appends another real Wingman turn. The page automatically refreshes replay after the decision so the new output can be inspected without a separate manual step.
 
@@ -69,12 +69,13 @@ Evidence files:
 - replay payload: `docs/contextcon-demo-episode/replay.json`
 - seed/idempotency output: `docs/contextcon-demo-episode/seed.json`
 - artifact verification summary: `docs/contextcon-demo-episode/artifact-verification.json`
-- ten-decision verification: `docs/contextcon-demo-episode/decision-matrix-verification.json`
+- twelve-decision verification: `docs/contextcon-demo-episode/decision-matrix-verification.json`
 - generated audit export: `docs/contextcon-demo-episode/audit-report.md`
 - memory-promotion evidence: `docs/contextcon-demo-episode/memory-promotion.json`
 - checkpoint/resume evidence: `docs/contextcon-demo-episode/checkpoint-resume.json`
 - memory-on/off evidence: `docs/contextcon-demo-episode/memory-ablation.json`
 - AMP availability evidence: `docs/contextcon-demo-episode/amp-availability-probe.json`
+- YugabyteDB/YSQL audit evidence: `docs/contextcon-demo-episode/ysql/`
 
 Reproduce against a configured backend:
 
@@ -86,6 +87,37 @@ uv run python scripts/contextcon_seed_demo.py \
 uv run python scripts/contextcon_demo_episode.py \
   --base-url http://127.0.0.1:8123 \
   --owner c_contextcon_demo
+```
+
+## YugabyteDB/YSQL audit evidence
+
+Direct AMP/YSQL inside the Meko datapack remains a verified blocker. To avoid inflating that limitation, Mettle uses a narrower and explicit pattern: **Meko stays the context/memory system of record, while a separate YugabyteDB/YSQL schema indexes structured audit evidence keyed back to Meko conversations, messages, artifacts, workflow stages, operation summaries, and token counts.** SQL is not a second memory write path.
+
+The validation bundle in `docs/contextcon-demo-episode/ysql/` was generated against a real YugabyteDB engine:
+
+- engine: `PostgreSQL 15.12-YB-2026.1.3.2-b0`
+- source replay: **32 turns** across 4 agent conversations
+- canonical audit rows: **12 decisions** — newest distinct decisions, with checkpointed Coach/Wingman workflow stages treated as separate decision instances
+- operation coverage: **12/12 canonical decisions operation-traced**
+- hash verification: **0 missing rows**, **0 evidence-hash mismatches**, `exact_hash_match: true`
+- sync/run: `0821e7e47c24f6672d2ca4fe476d8631` / `cf86ead416691fed2d361d04f41b4ada7f44b14b1da321fbe35966085024e85b`
+- fixed SQL evidence includes decisions by agent, a 12-row decision hash index, artifact references, checkpoint stages, and the latest sync run
+- the JSON export includes the bounded canonical row payloads needed to recompute all 12 evidence hashes independently; `ysql/verify_hashes.py` reproduced **12/12** hashes with zero mismatches
+- the JSON evidence and Markdown proof were written back into Meko as artifacts `c5d460d9ecec96cb0182cde5808188f342af563adda91409f643793d17378b51` and `5cddf8f2e99f1b6a5214a08e33b8186e81f32bdcdc99cecf85fbb3b7b3012da6`
+
+The validation database was an isolated, loopback-only YugabyteDB instance in a disposable remote sandbox. That is intentional evidence validation, not a claim of a production-grade networked YugabyteDB deployment. The production judge page therefore publishes the immutable proof bundle and machine-readable export rather than pretending a central live SQL service exists. `POST /meko/ysql/sync` and `POST /meko/ysql/evidence` are implemented and owner-gated; they degrade cleanly unless `YSQL_AUDIT_DATABASE_URL` or `YUGABYTE_YSQL_URL` is configured.
+
+Privacy boundary: the export is limited to approved owner scopes, currently only `c_contextcon_demo`. Ordinary Mettle user content is not copied into a central SQL audit database. The evidence bundle contains endpoint metadata but no database credentials.
+
+Reproduce with a credential-bearing YSQL URL supplied only through the environment:
+
+```bash
+cd backend
+YSQL_AUDIT_DATABASE_URL='postgresql://…' \
+  uv run python scripts/contextcon_ysql_evidence.py \
+  --base-url https://ungethe--mettle-agent.modal.run
+cd ..
+python docs/contextcon-demo-episode/ysql/verify_hashes.py
 ```
 
 ## Token-efficiency evidence
@@ -157,15 +189,16 @@ Competitive research after publication identified several high-value gaps. They 
 
 | Risk                            | Current status and evidence                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| granular per-decision traces    | **Implemented.** New turns carry bounded retrieval operations, memory/artifact writes, workflow metadata, citations, and provider-reported token usage. Production newest-first deduplication shows **10 distinct decisions, all with decision traces**; see `decision-matrix-verification.json`.                                                                                                                               |
-| 10-decision audit report        | **Implemented.** `/meko/audit` generated `contextcon-audit-salary-review.md`, hash `ab326ef2f1e489d40aeaaf6c1082548873a81269eb274024cf39047b36d3c680`, SHA-256 verified on readback. It contains a ten-row distinct-decision operation matrix.                                                                                                                                                                                  |
+| granular per-decision traces    | **Implemented.** New turns carry bounded retrieval operations, memory/artifact writes, workflow metadata, citations, and provider-reported token usage. Production newest-first deduplication shows **12 distinct decisions, all with decision traces**; see `decision-matrix-verification.json`.                                                                                                                               |
+| 12-decision audit report        | **Implemented.** `/meko/audit` generated `contextcon-audit-salary-review.md`, hash `405312a40dfb61624ceeb02ddafc9a513e130eaa057bd3ea6cc5583f6e29b6bf`, SHA-256 verified on readback. It contains a twelve-row distinct-decision operation matrix.                                                                                                                                                                               |
 | human-approved memory promotion | **Implemented and verified.** Pending synthetic lessons are listed through `/meko/learnings`; explicit approval writes a review certificate then calls `/promote-memories`. Memory `2f8184bf-df8d-4936-98ea-28e6bebd9edf` was promoted, review certificate hash `9629f29a5bd9295e9859dd903a2e00b1e8ac2919ad27883cc04eab7fe4255e94`, and the datapack reported `collective_memory_count: 1`.                                     |
 | checkpoint/resume               | **Implemented and demonstrated.** Run `contextcon-resume-test-b22acb` checkpointed Coach as artifact `1b362272af04fb571598785cfd41e87d06f86822a739ab7829c2fde2f0df08e4`, exited before Wingman, verified that artifact in a second process, and completed Wingman with completion artifact `37c6ecdeb5a528b3a720a71908ef74104422e06458496e638088a6df696c6c05`. Replay marks both turns with `workflow_run_id`/`workflow_stage`. |
 | memory-on/off causality         | **Implemented.** `/meko/memory-ablation` runs the fixed input with shared memory versus ephemeral no-memory mode. Comparison artifact `9c2d4f68cd10ccabb684dd9d571f45f284e0098a3279a4ee0e9170a1ecc67440` is hash-verified; memory-on used six memories and two knowledge chunks, while memory-off performed no retrieval/writeback.                                                                                             |
 | AMP/YSQL in datapack            | **Verified blocker, not claimed.** The authenticated owner can read the datapack, but AMP discovery endpoints returned not-found and no YSQL connection fields were exposed. Probe artifact `13fa92cc964497709683ca352f9a898883bafde3063f43171546368b6f348671` records the negative evidence. Neon Postgres remains separate product infrastructure.                                                                            |
+| external YugabyteDB/YSQL audit  | **Implemented as validated evidence.** A real YugabyteDB 2026.1.3.2 engine indexed 12 canonical synthetic decisions from 32 replay turns with 0 missing rows and 0 evidence-hash mismatches. Checkpoint stages, artifact references, per-agent token totals, and fixed SQL queries are exported under `docs/contextcon-demo-episode/ysql/`; implementation is owner-gated and does not copy ordinary user content.              |
 | real-user impact                | **Still blocked.** The only legitimate path is a genuine, consented, non-sensitive product use that the participant agrees may be summarized; seeded or self-congratulatory usage would not be credible impact evidence. No such artifact exists yet, so public evidence remains synthetic.                                                                                                                                     |
 
-The interactive judge page exposes the operation timeline, memory comparison, pending-lesson review/promotion, and audit generation behind fixed-input rate-limited proxy routes.
+The interactive judge page exposes the operation timeline, memory comparison, pending-lesson review/promotion, audit generation, and the YugabyteDB/YSQL validation evidence. Interactive mutation paths remain fixed-input and rate-limited.
 
 ## Privacy and data posture
 
@@ -178,15 +211,15 @@ The interactive judge page exposes the operation timeline, memory comparison, pe
 
 ## Pre-existing-work disclosure
 
-Mettle existed before ContextCon as a conversation-agent product. The ContextCon-specific work is the new shared-context layer and evidence surface: Meko retrieval, agent-attributed conversation traces, memory writeback, artifact verification, cross-agent replay, audit report generation, token instrumentation, benchmark harness, self-learning remediation, and this documentation. The submission does not represent the pre-existing product alone as new hackathon work.
+Mettle existed before ContextCon as a conversation-agent product. The ContextCon-specific work is the new shared-context layer and evidence surface: Meko retrieval, agent-attributed conversation traces, memory writeback, artifact verification, cross-agent replay, audit report generation, YugabyteDB/YSQL audit indexing, token instrumentation, benchmark harness, self-learning remediation, and this documentation. The submission does not represent the pre-existing product alone as new hackathon work.
 
 ## Operational notes for judges
 
 - Live product: `https://mettle-xi.vercel.app`
 - Judge evidence page: `https://mettle-xi.vercel.app/contextcon`
 - Backend currently expected at `https://ungethe--mettle-agent.modal.run`
-- Backend endpoints: `POST /meko/status`, `POST /meko/replay`, `POST /meko/artifact`, `POST /meko/audit`, `POST /meko/learnings`, `POST /meko/promote`, `POST /meko/memory-ablation`
-- Production verification on 2026-12-21: replay returned 30 turns across 4 agent conversations, including visible Coach `coach_complete` and Wingman `wingman_resumed` workflow stages; newest-first deduplication yielded 10 distinct decisions, all operation-traced; audit, promotion, checkpoint, comparison, and AMP-probe artifacts were found and SHA-256 verified
+- Backend endpoints: `POST /meko/status`, `POST /meko/replay`, `POST /meko/artifact`, `POST /meko/audit`, `POST /meko/learnings`, `POST /meko/promote`, `POST /meko/memory-ablation`, `POST /meko/ysql/sync`, `POST /meko/ysql/evidence`
+- Production verification on 2026-12-22: replay returned 32 turns across 4 agent conversations, including visible Coach `coach_complete` and Wingman `wingman_resumed` workflow stages; newest-first deduplication yielded 12 distinct decisions, all operation-traced; audit, promotion, checkpoint, comparison, AMP-probe, and YugabyteDB/YSQL proof artifacts were found and SHA-256 verified
 - UI evidence panel: **Shared memory — show your work** in Coach/Rehearse/Debrief flows
 - Tests: `cd backend && uv run pytest -q`
 - Benchmark uses Fireworks `accounts/fireworks/models/glm-5p3`; product model selection remains configurable through `OPENAI_MODEL`/`OPENAI_BASE_URL`

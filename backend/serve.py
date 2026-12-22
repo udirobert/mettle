@@ -13,7 +13,7 @@ from contextlib import asynccontextmanager
 
 import uvicorn
 from ag_ui_langgraph import add_langgraph_fastapi_endpoint
-from context import agentmail_client, meko, memory, research_client
+from context import agentmail_client, meko, memory, research_client, ysql_audit
 from context.ingestion import import_from_inbox
 from copilotkit import LangGraphAGUIAgent
 from dotenv import load_dotenv
@@ -107,7 +107,7 @@ class SolariResearchRequest(BaseModel):
 class MekoReplayRequest(BaseModel):
     scenario_id: str = Field(default="conversation", max_length=80)
     counterpart_profile: dict = Field(default_factory=dict)
-    limit: int = Field(default=30, ge=1, le=50)
+    limit: int = Field(default=50, ge=1, le=50)
 
 
 class MekoArtifactRequest(BaseModel):
@@ -244,6 +244,39 @@ async def meko_audit(
     if audit is None:
         return {"generated": False, "degraded": True, "reason": "audit unavailable"}
     return {"generated": True, **audit}
+
+
+@app.post("/meko/ysql/sync")
+async def meko_ysql_sync(
+    body: MekoReplayRequest,
+    x_mettle_client_id: str | None = Header(default=None),
+) -> dict:
+    """Sync the synthetic Meko replay into the owner-gated YSQL audit index."""
+    owner_id = memory.normalize_owner_id(x_mettle_client_id)
+    state = _meko_request_state(body, owner_id)
+    replay = meko.trace_replay(state, limit=body.limit)
+    sync = ysql_audit.sync_replay(replay)
+    evidence = ysql_audit.evidence_summary(
+        owner_scope=owner_id or "demo",
+        scenario_id=meko.scenario_key_for_state(state),
+        counterpart_key=meko.counterpart_key_for_state(state),
+    )
+    return {"sync": sync, "evidence": evidence}
+
+
+@app.post("/meko/ysql/evidence")
+async def meko_ysql_evidence(
+    body: MekoReplayRequest,
+    x_mettle_client_id: str | None = Header(default=None),
+) -> dict:
+    """Read bounded fixed-query evidence from the YSQL audit index."""
+    owner_id = memory.normalize_owner_id(x_mettle_client_id)
+    state = _meko_request_state(body, owner_id)
+    return ysql_audit.evidence_summary(
+        owner_scope=owner_id or "demo",
+        scenario_id=meko.scenario_key_for_state(state),
+        counterpart_key=meko.counterpart_key_for_state(state),
+    )
 
 
 @app.post("/meko/learnings")

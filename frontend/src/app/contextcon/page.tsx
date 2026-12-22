@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 
 import { ContextconLiveTrace } from './live-trace';
+import { ContextconYsqlPanel } from './ysql-panel';
 
 export const metadata: Metadata = {
   title: 'Mettle Remembered — ContextCon',
   description:
-    'Five conversation agents share one Meko datapack, with replayable input → reasoning → output evidence and a measured 10×10 token benchmark.',
+    'Five conversation agents share one Meko datapack, with replayable input → reasoning → output evidence, a YugabyteDB/YSQL audit proof, and a measured 10×10 token benchmark.',
 };
 
 const sectionStyle = {
@@ -95,11 +96,16 @@ export default function ContextconPage() {
             <li>
               Compare memory on/off, review one pending lesson, or generate the audit artifact.
             </li>
-            <li>Verify one artifact hash, then check the measured 10×10 token table.</li>
+            <li>
+              Inspect the YSQL decision hash index, verify one artifact hash, then check the
+              measured 10×10 token table.
+            </li>
           </ol>
         </section>
 
         <ContextconLiveTrace />
+
+        <ContextconYsqlPanel />
 
         <section style={sectionStyle}>
           <h2 style={headingStyle}>Governance, causality, and resume evidence</h2>
@@ -145,10 +151,11 @@ export default function ContextconPage() {
             </div>
           </div>
           <p>
-            AMP/YSQL is handled as a verified blocker rather than an inflated claim: the
-            authenticated owner can read the demo datapack, but Meko Cloud returned not-found for
-            AMP discovery and exposed no YSQL connection fields. The probe itself is stored as a
-            Meko artifact and documented in the repository.
+            Direct AMP/YSQL inside the Meko datapack is still a verified blocker rather than an
+            inflated claim: the authenticated owner can read the demo datapack, but Meko Cloud
+            returned not-found for AMP discovery and exposed no YSQL connection fields. Separately,
+            the YugabyteDB/YSQL panel above shows a real external audit index validated against the
+            same Meko replay, with exact evidence hashes and explicit owner scoping.
           </p>
         </section>
 
@@ -241,7 +248,7 @@ export default function ContextconPage() {
         </section>
 
         <section style={sectionStyle}>
-          <h2 style={headingStyle}>Meko surfaces used</h2>
+          <h2 style={headingStyle}>Meko and audit surfaces used</h2>
           <ul>
             <li>
               <strong>Conversations:</strong> every agent turn stores input, output, reasoning,
@@ -281,6 +288,11 @@ export default function ContextconPage() {
               after memory and knowledge remediation, verified through{' '}
               <code>selflearning_verify</code>.
             </li>
+            <li>
+              <strong>Keyed-back YugabyteDB/YSQL audit index:</strong> twelve canonical synthetic
+              decisions, including checkpointed resume stages, were indexed in a real YSQL engine
+              with zero missing rows and zero evidence-hash mismatches.
+            </li>
           </ul>
         </section>
 
@@ -289,9 +301,9 @@ export default function ContextconPage() {
           <p>
             Dana Whitfield and Meridian Labs are synthetic. Mettle existed before ContextCon as a
             conversation-agent product; the ContextCon work is the shared Meko context layer,
-            replay/audit surface, token instrumentation, benchmark harness, self-learning
-            remediation, and documentation. That boundary is disclosed in the repository rather than
-            presenting the pre-existing product alone as new work.
+            replay/audit surface, YugabyteDB/YSQL audit export, token instrumentation, benchmark
+            harness, self-learning remediation, and documentation. That boundary is disclosed in the
+            repository rather than presenting the pre-existing product alone as new work.
           </p>
           <p>
             <a href="https://github.com/udirobert/mettle/blob/main/docs/CONTEXTCON.md">

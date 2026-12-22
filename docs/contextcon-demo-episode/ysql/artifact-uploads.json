@@ -1,0 +1,24 @@
+{
+  "json_artifact": {
+    "artifact_id": "dc397f43-e1e0-4b2e-95f1-dc454467be7c",
+    "confirmed": true,
+    "content_hash": "c5d460d9ecec96cb0182cde5808188f342af563adda91409f643793d17378b51",
+    "content_type": "application/json",
+    "conversation_id": "59bc8e542759296447f06e5b0e88bde8",
+    "datapack_id": "4d45f6a2-7780-4b11-86d2-ecca57b23acf",
+    "filename": "contextcon-ysql-evidence.json",
+    "size_bytes": 46017,
+    "stored_in": "db"
+  },
+  "markdown_artifact": {
+    "artifact_id": "77b785c6-0221-434e-ae43-6f76de129592",
+    "confirmed": true,
+    "content_hash": "5cddf8f2e99f1b6a5214a08e33b8186e81f32bdcdc99cecf85fbb3b7b3012da6",
+    "content_type": "text/markdown",
+    "conversation_id": "59bc8e542759296447f06e5b0e88bde8",
+    "datapack_id": "4d45f6a2-7780-4b11-86d2-ecca57b23acf",
+    "filename": "contextcon-ysql-proof.md",
+    "size_bytes": 7142,
+    "stored_in": "db"
+  }
+}

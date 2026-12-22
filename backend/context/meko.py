@@ -2114,7 +2114,14 @@ def build_audit_report(state: dict[str, Any]) -> dict[str, Any] | None:
         logger.warning("meko self-learning status read failed", exc_info=True)
         learning = None
 
-    replay = trace_replay(state, limit=30)
+    replay = trace_replay(state, limit=50)
+    from . import ysql_audit
+
+    ysql_reference = ysql_audit.validation_evidence_reference(
+        owner_scope=owner_id_for_state(state),
+        scenario_id=scenario_key_for_state(state),
+        counterpart_key=counterpart_key_for_state(state),
+    )
 
     all_conv_rows = (
         conversations.get("conversations") if isinstance(conversations, dict) else []
@@ -2227,14 +2234,18 @@ def build_audit_report(state: dict[str, Any]) -> dict[str, Any] | None:
         lines.append("- No replayable traced turns were available at generation time.")
 
     unique_turns: list[dict[str, Any]] = []
-    seen_decisions: set[tuple[str, str]] = set()
+    seen_decisions: set[tuple[str, str, str]] = set()
     for turn in reversed(replay_turns):
-        key = (str(turn.get("agent") or ""), str(turn.get("input") or ""))
+        key = (
+            str(turn.get("agent") or ""),
+            str(turn.get("input") or ""),
+            str(turn.get("workflow_run_id") or ""),
+        )
         if key in seen_decisions:
             continue
         seen_decisions.add(key)
         unique_turns.append(turn)
-        if len(unique_turns) >= 10:
+        if len(unique_turns) >= 12:
             break
 
     lines.extend(
@@ -2298,6 +2309,25 @@ def build_audit_report(state: dict[str, Any]) -> dict[str, Any] | None:
     else:
         lines.append(
             "- No distinct replayed decisions were available at generation time."
+        )
+
+    if ysql_reference:
+        lines.extend(
+            [
+                "",
+                "## YugabyteDB/YSQL validation export",
+                "",
+                "Meko remains the context and memory system of record. A separate YugabyteDB/YSQL audit index was validated against the newest distinct synthetic decisions without becoming a second memory write path.",
+                f"- Engine: `{ysql_reference.get('engine_version')}`",
+                f"- Sync/run: `{ysql_reference.get('sync_id')}` / `{ysql_reference.get('run_hash')}`",
+                f"- Canonical decisions indexed: **{ysql_reference.get('canonical_decisions')}** from **{ysql_reference.get('source_replay_turns')}** replayed turns",
+                f"- Hash verification: **{ysql_reference.get('missing_in_ysql')} missing**, **{ysql_reference.get('mismatched_evidence_hashes')} mismatched**, exact match **{ysql_reference.get('exact_hash_match')}**",
+                f"- JSON evidence artifact: `{ysql_reference.get('json_artifact_hash')}`",
+                f"- Markdown proof artifact: `{ysql_reference.get('markdown_artifact_hash')}`",
+                f"- Exported SQL schema, fixed queries, results, and reproduction steps: `{ysql_reference.get('repository_path')}`",
+                "",
+                "This is a validated external audit export, not a claim that Meko Cloud currently exposes AMP/YSQL inside the datapack. The export is owner-gated to the synthetic demo owner; ordinary user content is not copied into a central SQL audit database.",
+            ]
         )
 
     lines.extend(

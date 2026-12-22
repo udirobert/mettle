@@ -161,14 +161,14 @@
   <p class="kicker">Post-publication hardening</p>
   <h2>The memory mechanism is inspectable, causal, and governed.</h2>
   <div class="grid3">
-    <div class="card"><p class="metric">10</p><p class="metric-label">distinct decisions with retrieval, write, workflow, citation, and token operations in the audit matrix</p></div>
+    <div class="card"><p class="metric">12</p><p class="metric-label">distinct decisions with retrieval, write, workflow, citation, and token operations in the audit matrix</p></div>
     <div class="card"><p class="metric">on/off</p><p class="metric-label">same fixed Wingman decision compared with memory enabled versus ephemeral ablation</p></div>
     <div class="card"><p class="metric">1</p><p class="metric-label">synthetic lesson promoted into collective memory only after explicit human approval</p></div>
     <div class="card"><h3>Checkpoint/resume</h3><p class="small">Coach state was hash-addressed, verified in a second process, and continued by Wingman.</p></div>
-    <div class="card"><h3>Audit artifact</h3><p class="small">The ten-decision report is hash-addressed and exported beside the raw replay evidence.</p></div>
-    <div class="card"><h3>Honest boundary</h3><p class="small">AMP/YSQL-in-datapack was probed and documented as unavailable rather than claimed.</p></div>
+    <div class="card"><h3>YSQL audit index</h3><p class="small">A real YugabyteDB engine indexed 12 canonical decision instances: zero missing rows, zero evidence-hash mismatches, checkpoint stages visible.</p></div>
+    <div class="card"><h3>Honest boundary</h3><p class="small">AMP/YSQL inside the datapack remains unavailable; the SQL audit index is external and keyed back to Meko evidence.</p></div>
   </div>
-  <p class="small muted" style="margin-top:0.2in">Artifact hashes and the operation matrix are linked from the live evidence page and <span class="link">docs/contextcon-demo-episode/</span>.</p>
+  <p class="small muted" style="margin-top:0.2in">Artifact hashes, fixed SQL results, and the operation matrix are linked from the live evidence page and <span class="link">docs/contextcon-demo-episode/</span>.</p>
   <div class="footer"><span>Competitive-risk hardening</span><span>07</span></div>
 </section>
 
@@ -224,11 +224,11 @@
   <p class="lede">Mettle turns shared context into a user-visible trust surface: better continuity, lower token use, and a decision trail a judge can inspect in two minutes.</p>
   <div class="grid3" style="margin-top:0.34in">
     <div class="card"><p class="metric">4</p><p class="metric-label">agent conversations in the canonical replay</p></div>
-    <div class="card"><p class="metric">10</p><p class="metric-label">distinct operation-traced decisions</p></div>
+    <div class="card"><p class="metric">12</p><p class="metric-label">distinct operation-traced decisions</p></div>
     <div class="card"><p class="metric">10×10</p><p class="metric-label">baseline/Meko benchmark runs</p></div>
   </div>
   <p class="link" style="margin-top:0.34in">https://mettle-xi.vercel.app/contextcon · github.com/udirobert/mettle</p>
-  <p class="small muted">Disclosure: Mettle existed before ContextCon. The new hackathon work is the shared Meko context layer, replay/audit surface, token instrumentation, benchmark harness, self-learning remediation, memory governance, checkpoint evidence, deployment isolation, and documentation.</p>
+  <p class="small muted">Disclosure: Mettle existed before ContextCon. The new hackathon work is the shared Meko context layer, replay/audit surface, YugabyteDB/YSQL audit export, token instrumentation, benchmark harness, self-learning remediation, memory governance, checkpoint evidence, deployment isolation, and documentation.</p>
   <div class="footer"><span>Mettle Remembered</span><span>11</span></div>
 </section>
 

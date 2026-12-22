@@ -8,9 +8,8 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from fastapi.testclient import TestClient
-
 import serve
+from fastapi.testclient import TestClient
 
 
 class MemoryRouteTests(unittest.TestCase):
@@ -123,6 +122,63 @@ class MemoryRouteTests(unittest.TestCase):
         self.assertEqual(state["client_id"], "c_2553c504")
         self.assertEqual(state["scenario_id"], "salary_review")
         self.assertEqual(replay.call_args.kwargs["limit"], 12)
+
+    def test_meko_ysql_sync_uses_client_scope_and_returns_evidence(self) -> None:
+        replay_result = {
+            "status": "ready",
+            "owner_id": "c_contextcon_demo",
+            "turns": [],
+        }
+        sync_result = {"status": "ready", "sync_id": "sync-1"}
+        evidence_result = {"status": "ready", "queries": {}}
+        with (
+            patch.object(
+                serve.meko, "trace_replay", return_value=replay_result
+            ) as replay,
+            patch.object(
+                serve.ysql_audit, "sync_replay", return_value=sync_result
+            ) as sync,
+            patch.object(
+                serve.ysql_audit, "evidence_summary", return_value=evidence_result
+            ) as evidence,
+        ):
+            response = self.client.post(
+                "/meko/ysql/sync",
+                headers={"X-Mettle-Client-Id": "c_contextcon_demo"},
+                json={
+                    "scenario_id": "salary_review",
+                    "counterpart_profile": {
+                        "name": "Dana Whitfield",
+                        "organization": "Meridian Labs",
+                    },
+                },
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["sync"], sync_result)
+        self.assertEqual(response.json()["evidence"], evidence_result)
+        self.assertEqual(replay.call_args.args[0]["client_id"], "c_contextcon_demo")
+        self.assertEqual(replay.call_args.kwargs["limit"], 50)
+        sync.assert_called_once_with(replay_result)
+        self.assertEqual(evidence.call_args.kwargs["owner_scope"], "c_contextcon_demo")
+        self.assertEqual(evidence.call_args.kwargs["scenario_id"], "salary-review")
+
+    def test_meko_ysql_evidence_degrades_cleanly_when_unconfigured(self) -> None:
+        with patch.object(
+            serve.ysql_audit,
+            "evidence_summary",
+            return_value={"status": "unconfigured", "degraded": True},
+        ):
+            response = self.client.post(
+                "/meko/ysql/evidence",
+                headers={"X-Mettle-Client-Id": "c_contextcon_demo"},
+                json={
+                    "scenario_id": "salary_review",
+                    "counterpart_profile": {"name": "Dana Whitfield"},
+                },
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "unconfigured")
+        self.assertTrue(response.json()["degraded"])
 
     def test_meko_artifact_route_returns_verified_artifact(self) -> None:
         artifact = {

@@ -6,7 +6,7 @@
   "owner_id": "c_contextcon_demo",
   "scenario_id": "salary-review",
   "status": "ready",
-  "turn_count": 28,
+  "turn_count": 32,
   "turns": [
     {
       "agent": "coach",
@@ -2645,6 +2645,554 @@
       "reasoning": "Answered the immediate question with a say-out-loud response, using 8 selectively recalled shared-context item(s) instead of replaying the whole history.",
       "scenario_id": "salary-review",
       "ts": "2026-12-21 20:23:42.532000+00:00",
+      "workflow_run_id": null,
+      "workflow_stage": null
+    },
+    {
+      "agent": "wingman",
+      "agent_id": "mettle:wingman",
+      "artifact_hash": null,
+      "citation_ids": [
+        "7af484fb-09af-4a23-99fb-d56ef07575ab",
+        "5287d12d-cd2b-4e89-935c-cfca1f788e6b",
+        "fcaed01f-8e99-4822-8ddc-5a7835ad468b",
+        "29c6234d-2187-4ad6-b14d-25be0ed9813c",
+        "65fe5275-a43b-4dfd-a1a3-439ef7b7e211",
+        "0d2786ce-5279-4ed1-a399-37aa49f8353d",
+        "75d2c082-d3df-5550-b80b-87f9dfc79176",
+        "e135cb81-2ee2-5fa9-9b25-64c90b477869"
+      ],
+      "conversation_id": "3e3c76756d93afae02f17a5572e01793",
+      "decision_trace": {
+        "operations": [
+          {
+            "detail": "Broad hybrid retrieval over memories, knowledge, and prior turns.",
+            "kind": "retrieval",
+            "query": "Live wingman question: She says cash cannot move this cycle. What should I ask for instead of conceding?. Relevant prior commitments, objections, counterpart preferences, and rehearsal outcomes.",
+            "result_count": 52,
+            "result_counts": {
+              "conversation": 0,
+              "knowledge_base": 2,
+              "memory": 50
+            },
+            "selected_count": 8,
+            "status": "success",
+            "tool": "context_search"
+          },
+          {
+            "detail": "Targeted playbook retrieval after broad hybrid recall.",
+            "kind": "retrieval",
+            "query": "Live wingman question: She says cash cannot move this cycle. What should I ask for instead of conceding?. Relevant prior commitments, objections, counterpart preferences, and rehearsal outcomes.: compensation and leveling negotiation. Appl\u2026",
+            "result_count": 2,
+            "selected_count": 2,
+            "status": "success",
+            "tool": "knowledgebase_search"
+          },
+          {
+            "detail": "Provider-reported generation tokens for this decision.",
+            "input_tokens": 1091,
+            "kind": "generation",
+            "output_tokens": 89,
+            "status": "success",
+            "tool": "llm_generation"
+          }
+        ],
+        "retrieval": {
+          "citations": [
+            {
+              "id": "7af484fb-09af-4a23-99fb-d56ef07575ab",
+              "kind": "memory",
+              "score": 0.6734488887213379,
+              "text": "Wingman lesson for Dana Whitfield: if she says cash cannot move this cycle, ask instead of conceding: 'Can we confirm the senior title now and put a dated cash review with VP sign\u2026"
+            },
+            {
+              "id": "5287d12d-cd2b-4e89-935c-cfca1f788e6b",
+              "kind": "memory",
+              "score": 0.5560779591345749,
+              "text": "Debrief lesson in this conversation with Dana Whitfield: Open objection: Dana stated flatly \"Cash cannot move this cycle\" \u2014 the $185k base is not resolved and no dated cash review\u2026"
+            },
+            {
+              "id": "fcaed01f-8e99-4822-8ddc-5a7835ad468b",
+              "kind": "memory",
+              "score": 0.5334039691433761,
+              "text": "Debrief lesson in this conversation with Dana Whitfield: Dana stated flatly that \"cash cannot move this cycle,\" leaving the $185k ask unresolved for this cycle."
+            },
+            {
+              "id": "29c6234d-2187-4ad6-b14d-25be0ed9813c",
+              "kind": "memory",
+              "score": 0.5299762343442719,
+              "text": "Debrief lesson in this conversation with Dana Whitfield: Next action: You should voice the prepared fallback (dated cash review in writing with VP sign-off criteria) before the cy\u2026"
+            },
+            {
+              "id": "65fe5275-a43b-4dfd-a1a3-439ef7b7e211",
+              "kind": "memory",
+              "score": 0.529440827810613,
+              "text": "Debrief lesson in a prior rehearsal with Dana Whitfield: when cash cannot move this cycle, Dana can move the senior title faster than cash; do not accept the title without a dated\u2026"
+            },
+            {
+              "id": "0d2786ce-5279-4ed1-a399-37aa49f8353d",
+              "kind": "memory",
+              "score": 0.4899215959197344,
+              "text": "Debrief lesson in this conversation with Dana Whitfield: Dana stated \"cash cannot move this cycle,\" leaving the $185k base and any dated cash review unconfirmed."
+            },
+            {
+              "id": "75d2c082-d3df-5550-b80b-87f9dfc79176",
+              "kind": "knowledge",
+              "score": null,
+              "text": "Section: Mettle live-conversation tactics > Cash cannot move this cycle\n\nWhen the counterpart says cash cannot move this cycle, do not concede and do not accept a vague next-cycle\u2026"
+            },
+            {
+              "id": "e135cb81-2ee2-5fa9-9b25-64c90b477869",
+              "kind": "knowledge",
+              "score": null,
+              "text": "Section: Mettle negotiation playbook > When cash cannot move this cycle\n\nTreat \"cash cannot move this cycle\" as a process constraint, not as a final refusal. Separate what can mov\u2026"
+            }
+          ],
+          "counts": {
+            "conversation": 0,
+            "knowledge": 2,
+            "memory": 6
+          },
+          "query": "Live wingman question: She says cash cannot move this cycle. What should I ask for instead of conceding?. Relevant prior commitments, objections, counterpart preferences, and rehearsal outcomes.",
+          "status": "ready",
+          "token_savings": {
+            "knowledge_base": {
+              "tokens_saved": 0,
+              "tokens_sent": 2000
+            },
+            "memory": {
+              "tokens_saved": 0,
+              "tokens_sent": 10000
+            },
+            "tokens_saved": 10000,
+            "total_tokens": 2000
+          }
+        },
+        "schema": "mettle.decision_trace.v1"
+      },
+      "input": "She says cash cannot move this cycle. What should I ask for instead of conceding?",
+      "memory_ids": [],
+      "message_id": "25d321bdc4a6436d0dd43046967d2243",
+      "output": "Say: \"If cash can't move this cycle, can we confirm the senior title now and put a dated cash review in writing before the compensation cycle closes \u2014 with the VP sign-off criteria and the evidence you need from me?\" Title is easier for Dana to move than cash, so take it now, but don't let it substitute for the $185k \u2014 the dated, written cash path is the non-negotiable piece.",
+      "plan": [
+        "Recall only memory relevant to the urgent question.",
+        "Ground the answer in the current transcript and counterpart concerns.",
+        "Keep the response short enough to use mid-conversation."
+      ],
+      "reasoning": "Answered the immediate question with a say-out-loud response, using 8 selectively recalled shared-context item(s) instead of replaying the whole history.",
+      "scenario_id": "salary-review",
+      "ts": "2026-12-21 21:51:35.105000+00:00",
+      "workflow_run_id": null,
+      "workflow_stage": null
+    },
+    {
+      "agent": "wingman",
+      "agent_id": "mettle:wingman",
+      "artifact_hash": null,
+      "citation_ids": [
+        "7af484fb-09af-4a23-99fb-d56ef07575ab",
+        "5287d12d-cd2b-4e89-935c-cfca1f788e6b",
+        "fcaed01f-8e99-4822-8ddc-5a7835ad468b",
+        "29c6234d-2187-4ad6-b14d-25be0ed9813c",
+        "65fe5275-a43b-4dfd-a1a3-439ef7b7e211",
+        "0d2786ce-5279-4ed1-a399-37aa49f8353d",
+        "75d2c082-d3df-5550-b80b-87f9dfc79176",
+        "e135cb81-2ee2-5fa9-9b25-64c90b477869"
+      ],
+      "conversation_id": "3e3c76756d93afae02f17a5572e01793",
+      "decision_trace": {
+        "operations": [
+          {
+            "detail": "Broad hybrid retrieval over memories, knowledge, and prior turns.",
+            "kind": "retrieval",
+            "query": "Live wingman question: She says cash cannot move this cycle. What should I ask for instead of conceding?. Relevant prior commitments, objections, counterpart preferences, and rehearsal outcomes.",
+            "result_count": 52,
+            "result_counts": {
+              "conversation": 0,
+              "knowledge_base": 2,
+              "memory": 50
+            },
+            "selected_count": 8,
+            "status": "success",
+            "tool": "context_search"
+          },
+          {
+            "detail": "Targeted playbook retrieval after broad hybrid recall.",
+            "kind": "retrieval",
+            "query": "Live wingman question: She says cash cannot move this cycle. What should I ask for instead of conceding?. Relevant prior commitments, objections, counterpart preferences, and rehearsal outcomes.: compensation and leveling negotiation. Appl\u2026",
+            "result_count": 2,
+            "selected_count": 2,
+            "status": "success",
+            "tool": "knowledgebase_search"
+          },
+          {
+            "detail": "Provider-reported generation tokens for this decision.",
+            "input_tokens": 1091,
+            "kind": "generation",
+            "output_tokens": 97,
+            "status": "success",
+            "tool": "llm_generation"
+          }
+        ],
+        "retrieval": {
+          "citations": [
+            {
+              "id": "7af484fb-09af-4a23-99fb-d56ef07575ab",
+              "kind": "memory",
+              "score": 0.6734690104190943,
+              "text": "Wingman lesson for Dana Whitfield: if she says cash cannot move this cycle, ask instead of conceding: 'Can we confirm the senior title now and put a dated cash review with VP sign\u2026"
+            },
+            {
+              "id": "5287d12d-cd2b-4e89-935c-cfca1f788e6b",
+              "kind": "memory",
+              "score": 0.5560426669879754,
+              "text": "Debrief lesson in this conversation with Dana Whitfield: Open objection: Dana stated flatly \"Cash cannot move this cycle\" \u2014 the $185k base is not resolved and no dated cash review\u2026"
+            },
+            {
+              "id": "fcaed01f-8e99-4822-8ddc-5a7835ad468b",
+              "kind": "memory",
+              "score": 0.5333695421907312,
+              "text": "Debrief lesson in this conversation with Dana Whitfield: Dana stated flatly that \"cash cannot move this cycle,\" leaving the $185k ask unresolved for this cycle."
+            },
+            {
+              "id": "29c6234d-2187-4ad6-b14d-25be0ed9813c",
+              "kind": "memory",
+              "score": 0.5299172634520746,
+              "text": "Debrief lesson in this conversation with Dana Whitfield: Next action: You should voice the prepared fallback (dated cash review in writing with VP sign-off criteria) before the cy\u2026"
+            },
+            {
+              "id": "65fe5275-a43b-4dfd-a1a3-439ef7b7e211",
+              "kind": "memory",
+              "score": 0.5294139785860269,
+              "text": "Debrief lesson in a prior rehearsal with Dana Whitfield: when cash cannot move this cycle, Dana can move the senior title faster than cash; do not accept the title without a dated\u2026"
+            },
+            {
+              "id": "0d2786ce-5279-4ed1-a399-37aa49f8353d",
+              "kind": "memory",
+              "score": 0.4898917801069149,
+              "text": "Debrief lesson in this conversation with Dana Whitfield: Dana stated \"cash cannot move this cycle,\" leaving the $185k base and any dated cash review unconfirmed."
+            },
+            {
+              "id": "75d2c082-d3df-5550-b80b-87f9dfc79176",
+              "kind": "knowledge",
+              "score": null,
+              "text": "Section: Mettle live-conversation tactics > Cash cannot move this cycle\n\nWhen the counterpart says cash cannot move this cycle, do not concede and do not accept a vague next-cycle\u2026"
+            },
+            {
+              "id": "e135cb81-2ee2-5fa9-9b25-64c90b477869",
+              "kind": "knowledge",
+              "score": null,
+              "text": "Section: Mettle negotiation playbook > When cash cannot move this cycle\n\nTreat \"cash cannot move this cycle\" as a process constraint, not as a final refusal. Separate what can mov\u2026"
+            }
+          ],
+          "counts": {
+            "conversation": 0,
+            "knowledge": 2,
+            "memory": 6
+          },
+          "query": "Live wingman question: She says cash cannot move this cycle. What should I ask for instead of conceding?. Relevant prior commitments, objections, counterpart preferences, and rehearsal outcomes.",
+          "status": "ready",
+          "token_savings": {
+            "knowledge_base": {
+              "tokens_saved": 0,
+              "tokens_sent": 2000
+            },
+            "memory": {
+              "tokens_saved": 0,
+              "tokens_sent": 10000
+            },
+            "tokens_saved": 10000,
+            "total_tokens": 2000
+          }
+        },
+        "schema": "mettle.decision_trace.v1"
+      },
+      "input": "She says cash cannot move this cycle. What should I ask for instead of conceding?",
+      "memory_ids": [],
+      "message_id": "e41ae0b91a644ea707aac1b2e5c8f472",
+      "output": "Say: \"If cash can't move this cycle, can we confirm the senior title now and put a dated cash review in writing before the compensation cycle closes \u2014 with the VP sign-off criteria and the evidence you need from me?\" Title is easier for Dana to move than cash, so take it now but don't let it substitute for the $185k \u2014 the dated, written cash path is the non-negotiable piece, especially after two cycles of \"next time.\"",
+      "plan": [
+        "Recall only memory relevant to the urgent question.",
+        "Ground the answer in the current transcript and counterpart concerns.",
+        "Keep the response short enough to use mid-conversation."
+      ],
+      "reasoning": "Answered the immediate question with a say-out-loud response, using 8 selectively recalled shared-context item(s) instead of replaying the whole history.",
+      "scenario_id": "salary-review",
+      "ts": "2026-12-21 22:14:16.896000+00:00",
+      "workflow_run_id": null,
+      "workflow_stage": null
+    },
+    {
+      "agent": "wingman",
+      "agent_id": "mettle:wingman",
+      "artifact_hash": null,
+      "citation_ids": [
+        "7af484fb-09af-4a23-99fb-d56ef07575ab",
+        "5287d12d-cd2b-4e89-935c-cfca1f788e6b",
+        "fcaed01f-8e99-4822-8ddc-5a7835ad468b",
+        "29c6234d-2187-4ad6-b14d-25be0ed9813c",
+        "65fe5275-a43b-4dfd-a1a3-439ef7b7e211",
+        "0d2786ce-5279-4ed1-a399-37aa49f8353d",
+        "75d2c082-d3df-5550-b80b-87f9dfc79176",
+        "e135cb81-2ee2-5fa9-9b25-64c90b477869"
+      ],
+      "conversation_id": "3e3c76756d93afae02f17a5572e01793",
+      "decision_trace": {
+        "operations": [
+          {
+            "detail": "Broad hybrid retrieval over memories, knowledge, and prior turns.",
+            "kind": "retrieval",
+            "query": "Live wingman question: She says cash cannot move this cycle. What should I ask for instead of conceding?. Relevant prior commitments, objections, counterpart preferences, and rehearsal outcomes.",
+            "result_count": 52,
+            "result_counts": {
+              "conversation": 0,
+              "knowledge_base": 2,
+              "memory": 50
+            },
+            "selected_count": 8,
+            "status": "success",
+            "tool": "context_search"
+          },
+          {
+            "detail": "Targeted playbook retrieval after broad hybrid recall.",
+            "kind": "retrieval",
+            "query": "Live wingman question: She says cash cannot move this cycle. What should I ask for instead of conceding?. Relevant prior commitments, objections, counterpart preferences, and rehearsal outcomes.: compensation and leveling negotiation. Appl\u2026",
+            "result_count": 2,
+            "selected_count": 2,
+            "status": "success",
+            "tool": "knowledgebase_search"
+          },
+          {
+            "detail": "Provider-reported generation tokens for this decision.",
+            "input_tokens": 1091,
+            "kind": "generation",
+            "output_tokens": 68,
+            "status": "success",
+            "tool": "llm_generation"
+          }
+        ],
+        "retrieval": {
+          "citations": [
+            {
+              "id": "7af484fb-09af-4a23-99fb-d56ef07575ab",
+              "kind": "memory",
+              "score": 0.6734366125913047,
+              "text": "Wingman lesson for Dana Whitfield: if she says cash cannot move this cycle, ask instead of conceding: 'Can we confirm the senior title now and put a dated cash review with VP sign\u2026"
+            },
+            {
+              "id": "5287d12d-cd2b-4e89-935c-cfca1f788e6b",
+              "kind": "memory",
+              "score": 0.5560513089024367,
+              "text": "Debrief lesson in this conversation with Dana Whitfield: Open objection: Dana stated flatly \"Cash cannot move this cycle\" \u2014 the $185k base is not resolved and no dated cash review\u2026"
+            },
+            {
+              "id": "fcaed01f-8e99-4822-8ddc-5a7835ad468b",
+              "kind": "memory",
+              "score": 0.5333834231020582,
+              "text": "Debrief lesson in this conversation with Dana Whitfield: Dana stated flatly that \"cash cannot move this cycle,\" leaving the $185k ask unresolved for this cycle."
+            },
+            {
+              "id": "29c6234d-2187-4ad6-b14d-25be0ed9813c",
+              "kind": "memory",
+              "score": 0.5299066894291257,
+              "text": "Debrief lesson in this conversation with Dana Whitfield: Next action: You should voice the prepared fallback (dated cash review in writing with VP sign-off criteria) before the cy\u2026"
+            },
+            {
+              "id": "65fe5275-a43b-4dfd-a1a3-439ef7b7e211",
+              "kind": "memory",
+              "score": 0.5294010619713795,
+              "text": "Debrief lesson in a prior rehearsal with Dana Whitfield: when cash cannot move this cycle, Dana can move the senior title faster than cash; do not accept the title without a dated\u2026"
+            },
+            {
+              "id": "0d2786ce-5279-4ed1-a399-37aa49f8353d",
+              "kind": "memory",
+              "score": 0.4899059799599259,
+              "text": "Debrief lesson in this conversation with Dana Whitfield: Dana stated \"cash cannot move this cycle,\" leaving the $185k base and any dated cash review unconfirmed."
+            },
+            {
+              "id": "75d2c082-d3df-5550-b80b-87f9dfc79176",
+              "kind": "knowledge",
+              "score": null,
+              "text": "Section: Mettle live-conversation tactics > Cash cannot move this cycle\n\nWhen the counterpart says cash cannot move this cycle, do not concede and do not accept a vague next-cycle\u2026"
+            },
+            {
+              "id": "e135cb81-2ee2-5fa9-9b25-64c90b477869",
+              "kind": "knowledge",
+              "score": null,
+              "text": "Section: Mettle negotiation playbook > When cash cannot move this cycle\n\nTreat \"cash cannot move this cycle\" as a process constraint, not as a final refusal. Separate what can mov\u2026"
+            }
+          ],
+          "counts": {
+            "conversation": 0,
+            "knowledge": 2,
+            "memory": 6
+          },
+          "query": "Live wingman question: She says cash cannot move this cycle. What should I ask for instead of conceding?. Relevant prior commitments, objections, counterpart preferences, and rehearsal outcomes.",
+          "status": "ready",
+          "token_savings": {
+            "knowledge_base": {
+              "tokens_saved": 0,
+              "tokens_sent": 2000
+            },
+            "memory": {
+              "tokens_saved": 0,
+              "tokens_sent": 10000
+            },
+            "tokens_saved": 10000,
+            "total_tokens": 2000
+          }
+        },
+        "schema": "mettle.decision_trace.v1"
+      },
+      "input": "She says cash cannot move this cycle. What should I ask for instead of conceding?",
+      "memory_ids": [],
+      "message_id": "00a8a25441b50ff4eb6c0869d176f15b",
+      "output": "Say: \"If cash can't move this cycle, can we confirm the senior title now and put a dated cash review in writing before the compensation cycle closes \u2014 including the VP sign-off criteria and the evidence you need from me?\" Title is the easier move for her, so don't trade it away without that dated cash path.",
+      "plan": [
+        "Recall only memory relevant to the urgent question.",
+        "Ground the answer in the current transcript and counterpart concerns.",
+        "Keep the response short enough to use mid-conversation."
+      ],
+      "reasoning": "Answered the immediate question with a say-out-loud response, using 8 selectively recalled shared-context item(s) instead of replaying the whole history.",
+      "scenario_id": "salary-review",
+      "ts": "2026-12-21 22:15:12.106000+00:00",
+      "workflow_run_id": null,
+      "workflow_stage": null
+    },
+    {
+      "agent": "wingman",
+      "agent_id": "mettle:wingman",
+      "artifact_hash": null,
+      "citation_ids": [
+        "7af484fb-09af-4a23-99fb-d56ef07575ab",
+        "5287d12d-cd2b-4e89-935c-cfca1f788e6b",
+        "fcaed01f-8e99-4822-8ddc-5a7835ad468b",
+        "29c6234d-2187-4ad6-b14d-25be0ed9813c",
+        "65fe5275-a43b-4dfd-a1a3-439ef7b7e211",
+        "0d2786ce-5279-4ed1-a399-37aa49f8353d",
+        "75d2c082-d3df-5550-b80b-87f9dfc79176",
+        "e135cb81-2ee2-5fa9-9b25-64c90b477869"
+      ],
+      "conversation_id": "3e3c76756d93afae02f17a5572e01793",
+      "decision_trace": {
+        "operations": [
+          {
+            "detail": "Broad hybrid retrieval over memories, knowledge, and prior turns.",
+            "kind": "retrieval",
+            "query": "Live wingman question: She says cash cannot move this cycle. What should I ask for instead of conceding?. Relevant prior commitments, objections, counterpart preferences, and rehearsal outcomes.",
+            "result_count": 52,
+            "result_counts": {
+              "conversation": 0,
+              "knowledge_base": 2,
+              "memory": 50
+            },
+            "selected_count": 8,
+            "status": "success",
+            "tool": "context_search"
+          },
+          {
+            "detail": "Targeted playbook retrieval after broad hybrid recall.",
+            "kind": "retrieval",
+            "query": "Live wingman question: She says cash cannot move this cycle. What should I ask for instead of conceding?. Relevant prior commitments, objections, counterpart preferences, and rehearsal outcomes.: compensation and leveling negotiation. Appl\u2026",
+            "result_count": 2,
+            "selected_count": 2,
+            "status": "success",
+            "tool": "knowledgebase_search"
+          },
+          {
+            "detail": "Provider-reported generation tokens for this decision.",
+            "input_tokens": 1091,
+            "kind": "generation",
+            "output_tokens": 68,
+            "status": "success",
+            "tool": "llm_generation"
+          }
+        ],
+        "retrieval": {
+          "citations": [
+            {
+              "id": "7af484fb-09af-4a23-99fb-d56ef07575ab",
+              "kind": "memory",
+              "score": 0.673445330247116,
+              "text": "Wingman lesson for Dana Whitfield: if she says cash cannot move this cycle, ask instead of conceding: 'Can we confirm the senior title now and put a dated cash review with VP sign\u2026"
+            },
+            {
+              "id": "5287d12d-cd2b-4e89-935c-cfca1f788e6b",
+              "kind": "memory",
+              "score": 0.5560147390182331,
+              "text": "Debrief lesson in this conversation with Dana Whitfield: Open objection: Dana stated flatly \"Cash cannot move this cycle\" \u2014 the $185k base is not resolved and no dated cash review\u2026"
+            },
+            {
+              "id": "fcaed01f-8e99-4822-8ddc-5a7835ad468b",
+              "kind": "memory",
+              "score": 0.533352330850138,
+              "text": "Debrief lesson in this conversation with Dana Whitfield: Dana stated flatly that \"cash cannot move this cycle,\" leaving the $185k ask unresolved for this cycle."
+            },
+            {
+              "id": "29c6234d-2187-4ad6-b14d-25be0ed9813c",
+              "kind": "memory",
+              "score": 0.5298892389830322,
+              "text": "Debrief lesson in this conversation with Dana Whitfield: Next action: You should voice the prepared fallback (dated cash review in writing with VP sign-off criteria) before the cy\u2026"
+            },
+            {
+              "id": "65fe5275-a43b-4dfd-a1a3-439ef7b7e211",
+              "kind": "memory",
+              "score": 0.5293385332208942,
+              "text": "Debrief lesson in a prior rehearsal with Dana Whitfield: when cash cannot move this cycle, Dana can move the senior title faster than cash; do not accept the title without a dated\u2026"
+            },
+            {
+              "id": "0d2786ce-5279-4ed1-a399-37aa49f8353d",
+              "kind": "memory",
+              "score": 0.48985171668911187,
+              "text": "Debrief lesson in this conversation with Dana Whitfield: Dana stated \"cash cannot move this cycle,\" leaving the $185k base and any dated cash review unconfirmed."
+            },
+            {
+              "id": "75d2c082-d3df-5550-b80b-87f9dfc79176",
+              "kind": "knowledge",
+              "score": null,
+              "text": "Section: Mettle live-conversation tactics > Cash cannot move this cycle\n\nWhen the counterpart says cash cannot move this cycle, do not concede and do not accept a vague next-cycle\u2026"
+            },
+            {
+              "id": "e135cb81-2ee2-5fa9-9b25-64c90b477869",
+              "kind": "knowledge",
+              "score": null,
+              "text": "Section: Mettle negotiation playbook > When cash cannot move this cycle\n\nTreat \"cash cannot move this cycle\" as a process constraint, not as a final refusal. Separate what can mov\u2026"
+            }
+          ],
+          "counts": {
+            "conversation": 0,
+            "knowledge": 2,
+            "memory": 6
+          },
+          "query": "Live wingman question: She says cash cannot move this cycle. What should I ask for instead of conceding?. Relevant prior commitments, objections, counterpart preferences, and rehearsal outcomes.",
+          "status": "ready",
+          "token_savings": {
+            "knowledge_base": {
+              "tokens_saved": 0,
+              "tokens_sent": 2000
+            },
+            "memory": {
+              "tokens_saved": 0,
+              "tokens_sent": 10000
+            },
+            "tokens_saved": 10000,
+            "total_tokens": 2000
+          }
+        },
+        "schema": "mettle.decision_trace.v1"
+      },
+      "input": "She says cash cannot move this cycle. What should I ask for instead of conceding?",
+      "memory_ids": [],
+      "message_id": "1b0d1289343831e78e0f9369f19bbd6c",
+      "output": "Say: \"If cash can't move this cycle, can we confirm the senior title now and put a dated cash review in writing before the compensation cycle closes \u2014 including the VP sign-off criteria and the evidence you need from me?\" Title is the easier move for her, so don't trade it away without that dated cash path.",
+      "plan": [
+        "Recall only memory relevant to the urgent question.",
+        "Ground the answer in the current transcript and counterpart concerns.",
+        "Keep the response short enough to use mid-conversation."
+      ],
+      "reasoning": "Answered the immediate question with a say-out-loud response, using 8 selectively recalled shared-context item(s) instead of replaying the whole history.",
+      "scenario_id": "salary-review",
+      "ts": "2026-12-21 22:17:50.944000+00:00",
       "workflow_run_id": null,
       "workflow_stage": null
     }

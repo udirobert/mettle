@@ -119,6 +119,12 @@ overrides, and `mettle-contextcon-datapack` for the synthetic public demo
 datapack pin. Keep ordinary production credentials in `mettle-env`; do not
 overwrite that secret when changing only the judge-demo configuration.
 
+The ContextCon audit implementation can also use `YSQL_AUDIT_DATABASE_URL` (or
+`YUGABYTE_YSQL_URL`) for an owner-gated YugabyteDB/YSQL evidence index. Leave it
+unset unless a secured durable YSQL endpoint exists; the public proof bundle is
+in `docs/contextcon-demo-episode/ysql/` and ordinary user content is not copied
+into a central SQL audit database.
+
 Set `OPENAI_API_KEY` as a Modal secret if you want LLM-backed output; otherwise
 the endpoints fall back to deterministic output. For Neon AI Gateway, also set
 `OPENAI_BASE_URL` to `<NEON_AI_GATEWAY_BASE_URL>/v1` and `OPENAI_MODEL`
