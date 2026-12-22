@@ -16,7 +16,7 @@ Five conversation agents share one durable Meko context layer — and every reco
 
 ## Video URL
 
-https://www.youtube.com/watch?v=fla7M0kFYf0
+https://www.youtube.com/watch?v=4kLS_urC7S4
 
 ## Presentation
 
@@ -105,7 +105,7 @@ After publication, the implementation was extended against the strongest prior-w
 - **Twelve distinct operation-traced decisions:** production replay (32 turns across 4 agent conversations) newest-first deduplication yields 12 distinct decisions across all four agents, and every one includes a granular trace. The audit artifact is `405312a40dfb61624ceeb02ddafc9a513e130eaa057bd3ea6cc5583f6e29b6bf`; its exported content is in the repository.
 - **Human-approved collective memory:** a synthetic Dana lesson was promoted only after explicit approval. Review certificate: `9629f29a5bd9295e9859dd903a2e00b1e8ac2919ad27883cc04eab7fe4255e94`; collective memory count incremented to 1.
 - **Checkpoint/resume:** Coach checkpoint artifact `1b362272af04fb571598785cfd41e87d06f86822a739ab7829c2fde2f0df08e4` was verified in a second process before Wingman continued; completion artifact `37c6ecdeb5a528b3a720a71908ef74104422e06458496e638088a6df696c6c05`.
-- **Memory causality:** the memory-on arm used six memories and two knowledge chunks; the memory-off arm was ephemeral and performed no retrieval/writeback. Comparison artifact: `9c2d4f68cd10ccabb684dd9d571f45f284e0098a3279a4ee0e9170a1ecc67440`.
+- **Memory causality:** the memory-on arm used six memories and two knowledge chunks; the memory-off arm was ephemeral and performed no retrieval/writeback. Comparison artifact: `9c2d4f68cd10ccabb684dd9d571f45f284e0098a3279a4ee0e9170a1ecc67440`. Repeated judge comparisons are now ephemeral for decision writeback as well, so exercising the control cannot displace the canonical replay evidence.
 - **External YugabyteDB/YSQL audit index:** a real YugabyteDB `PostgreSQL 15.12-YB-2026.1.3.2-b0` validation engine indexed **12 canonical decisions** from **32 replayed turns**. All 12 are operation-traced; verification reported **0 missing rows**, **0 evidence-hash mismatches**, and `exact_hash_match: true`. Fixed SQL outputs cover per-agent decisions/tokens, decision hashes, artifact references, checkpoint stages, and sync identity. The proof bundle and schema are in `docs/contextcon-demo-episode/ysql/`; the exported canonical row payloads allowed independent recomputation of all 12 evidence hashes (`verify_hashes.py`, zero mismatches); the JSON/proof were also written back into Meko as artifacts `c5d460d9ecec96cb0182cde5808188f342af563adda91409f643793d17378b51` and `5cddf8f2e99f1b6a5214a08e33b8186e81f32bdcdc99cecf85fbb3b7b3012da6`.
 - **AMP/YSQL inside the datapack:** still verified as a blocker rather than claimed. AMP discovery returned not-found and the datapack exposed no YSQL connection fields; probe artifact `13fa92cc964497709683ca352f9a898883bafde3063f43171546368b6f348671` documents the negative evidence. The SQL audit index is therefore explicitly external and keyed back to Meko evidence, not a misrepresented Meko-native SQL capability.
 

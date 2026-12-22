@@ -336,9 +336,12 @@ async def meko_memory_ablation(
 ) -> dict:
     """Run the fixed Wingman decision with and without shared memory.
 
-    The memory-off arm is ephemeral: it neither retrieves nor writes shared
-    memory. The comparison itself is stored once as a hash-addressed synthetic
-    artifact so judges can inspect the causal evidence without trusting prose.
+    Both decision arms are ephemeral so repeated judge comparisons do not
+    displace the canonical replay. The memory-off arm neither retrieves nor
+    writes shared memory; the memory-on arm retrieves shared memory but does
+    not write the comparison turn back. The comparison itself is stored once as
+    a hash-addressed synthetic artifact so judges can inspect the causal
+    evidence without trusting prose.
     """
     owner_id = memory.normalize_owner_id(x_mettle_client_id) or "demo"
     scenario = load_scenario("salary_review")
@@ -358,7 +361,7 @@ async def meko_memory_ablation(
         "open_reactive_query": query,
         "phase": "live",
     }
-    memory_on = answer_reactive_query(dict(base_state))
+    memory_on = answer_reactive_query({**base_state, "meko_ephemeral": True})
     memory_off = answer_reactive_query(
         {
             **base_state,
@@ -392,8 +395,8 @@ async def meko_memory_ablation(
         "memory_off": arm_summary(memory_off),
         "causal_claim": (
             "The only intended difference is shared-memory retrieval; scenario, transcript, "
-            "model, and prompt template are fixed. The memory-off arm is ephemeral and does "
-            "not write back into the datapack."
+            "model, and prompt template are fixed. Both arms are ephemeral for decision "
+            "writeback, and the memory-off arm additionally performs no retrieval."
         ),
     }
     artifact = meko.put_artifact(

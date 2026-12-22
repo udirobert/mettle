@@ -18,7 +18,7 @@ Visual: Scout → Coach → Opponent → Wingman → Debrief flowing into one Me
 
 Here is the live judge page after a real Wingman decision. First, the same fixed question is compared with memory on and memory off. The memory-on arm uses shared context; the memory-off arm is ephemeral and performs no retrieval or writeback. Pending lessons remain private until a person approves promotion, and the audit control writes a hash-addressed report covering twelve distinct decisions. Replay then reconstructs input, reasoning, output, citations, retrieval and write operations, token use, and checkpoint stages across Coach, Opponent, Wingman, and Debrief.
 
-Visual: `contextcon-live-demo.mp4` played at 0.92×. The curated recording moves through the completed memory comparison, human-review queue, generated audit artifact, operation-granular replay, token use, and resumed checkpoint stages without waiting through rate-limited generation spinner time.
+Visual: `contextcon-live-demo.mp4` played at 0.92×. The curated recording moves through the completed memory comparison, human-review queue, generated audit artifact, operation-granular replay, token use, resumed checkpoint stages, and the SQL decision-hash index without waiting through rate-limited generation spinner time.
 
 ## Scene 4 — verified artifact (about 12s)
 

@@ -145,7 +145,9 @@ KrevFoods won with a complete, understandable transactional workflow despite ope
 
 None of the public prior-winner descriptions show benchmark rigor comparable to Mettle's 10×10 paired token/quality/cost evidence. That is a genuine advantage. However, ContextCon is not only a benchmark contest: for Challenge 7, trace completeness, readability, replay/resume, and auditability are central.
 
-## How Mettle currently stacks up
+## How Mettle stacked up before the hardening build
+
+This table preserves the pre-build gap analysis. Do not read it as current implementation status; the post-analysis build update at the end supersedes the rows that were subsequently completed.
 
 | Dimension                | Prior-winner pattern                                                                        | Mettle position                                                                                                 | Assessment                                                |
 | ------------------------ | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
@@ -172,7 +174,7 @@ The public Challenge 7 brief emphasizes:
 - using traces to debug, replay, or resume;
 - third-party summaries of the brief report expected traces for at least 10 decisions and an audit report built from trace data (for example, [GTM Hackathons' Challenge 7 trace guide](https://gtmhackathons.com/blog/upcoming-hackathons/how-to-show-a-decision-trace-in-your-contextcon-demo)).
 
-Mettle currently has:
+Before the hardening build, Mettle had:
 
 - four agent conversations and, at the time of verification, 10 replayed turns in the public demo datapack;
 - readable input → reasoning → output cards;
@@ -180,7 +182,7 @@ Mettle currently has:
 - an audit artifact;
 - a live replay endpoint.
 
-Mettle does not yet clearly have:
+Before that build, Mettle did not yet clearly have:
 
 - a judge-readable per-decision timeline of retrieval query/results, memory writes, token usage, and tool operations;
 - explicit checkpoint/resume behavior;
@@ -194,6 +196,8 @@ That distinction matters. Ten turns across four agents is useful evidence, but i
 At least one public Challenge 7 repository, [`coo001/contextcon-access-handoff`](https://github.com/coo001/contextcon-access-handoff), already advertises 12 decisions, 10 verified drafts, replay/resume from a failed worker, an offline audit export, and direct YugabyteDB YSQL use. It is not a prior winner and may never be shortlisted, but it shows that the current field is converging on exactly the gaps above: decision-counted audit packages, resumability, and SQL-visible state.
 
 ## Recommended improvement order
+
+This was the original priority order. The implementation update below records which items have since been completed.
 
 ### P0 — highest judging leverage
 
