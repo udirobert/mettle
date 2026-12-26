@@ -8,11 +8,11 @@
 
 31 issues, ~15 submissions across every lane. Three accounts dominate:
 
-| Hunter | Lanes entered | $MEMORIA held | Pattern |
-|---|---|---|---|
-| @Radz91 | Framework (CrewAI), Build (Limit Scout), MCP guide (Windsurf), Walkthrough, Bug reports | 446,954 | Five lanes in one day, all with quantitative before/after evidence |
-| @creasylol | Demo agent, MCP guide (Muse CLI), Bug reports | 477,702 | Three lanes, stdlib-minimal tooling |
-| @Guzman0 | Framework (LangGraph — our exact lane+framework), Walkthrough | 442,620 | Deep single lane, cross-tool memory story |
+| Hunter     | Lanes entered                                                                           | $MEMORIA held | Pattern                                                            |
+| ---------- | --------------------------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------ |
+| @Radz91    | Framework (CrewAI), Build (Limit Scout), MCP guide (Windsurf), Walkthrough, Bug reports | 446,954       | Five lanes in one day, all with quantitative before/after evidence |
+| @creasylol | Demo agent, MCP guide (Muse CLI), Bug reports                                           | 477,702       | Three lanes, stdlib-minimal tooling                                |
+| @Guzman0   | Framework (LangGraph — our exact lane+framework), Walkthrough                           | 442,620       | Deep single lane, cross-tool memory story                          |
 
 Plus @Radenlingga (Cline guide), @Ryanmahrez44 (Testing & Docs, detailed
 onboarding-blocker report). Every one of them **already held 410k–480k
@@ -55,9 +55,9 @@ Where they are stronger — and these are the gaps that decide judging:
    Every strong entry has a quantified before/after: refused requests,
    extra drafts, duplicate model calls. Ours says "recalled 5 memories,
    answer grounded in them" — mechanically correct, economically silent.
-   *This is the single biggest fixable gap.*
+   _This is the single biggest fixable gap._
 2. **Cross-tool memory story.** Guzman0's Claude Code → LangGraph transfer
-   is a more compelling demonstration of *shared* memory than our
+   is a more compelling demonstration of _shared_ memory than our
    same-agent-two-sessions loop. We could replicate it cheaply: save in our
    agent, recall in Claude Code (officially supported), or the reverse.
 3. **Video.** Limit Scout has a tight 1:23 captioned demo. Ours is
@@ -67,14 +67,14 @@ Where they are stronger — and these are the gaps that decide judging:
 
 ## Lane-by-lane realistic assessment
 
-| Lane | Slots | State | Our realistic position |
-|---|---|---|---|
-| Framework Starter | 1 | 2 strong complete submissions (Guzman0 LangGraph, Radz91 CrewAI) | Lost unless both fail verification |
-| Build Lane Demo Agents | 2 | Limit Scout (strong) + creasylol (thinner: stdlib, offline tests) | Second slot possibly open; needs video + quantified demo |
-| MCP Client Guides | 2 | 3 submissions (Windsurf, Muse, Cline) | Probably full; low differentiation |
-| Bug Reports & Docs | 2 | 2 submissions, mixed depth | Open if theirs are shallow — we have a real one (anyio cancel-scope/httpx2 confusion, MEMORIA_URL inconsistency is taken by Ryanmahrez) |
-| Walkthrough | 2 | 3 claims | Crowded, lowest effort floor |
-| Testing & Docs | 1 | Ryanmahrez44, detailed and genuine | Probably taken |
+| Lane                   | Slots | State                                                             | Our realistic position                                                                                                                  |
+| ---------------------- | ----- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework Starter      | 1     | 2 strong complete submissions (Guzman0 LangGraph, Radz91 CrewAI)  | Lost unless both fail verification                                                                                                      |
+| Build Lane Demo Agents | 2     | Limit Scout (strong) + creasylol (thinner: stdlib, offline tests) | Second slot possibly open; needs video + quantified demo                                                                                |
+| MCP Client Guides      | 2     | 3 submissions (Windsurf, Muse, Cline)                             | Probably full; low differentiation                                                                                                      |
+| Bug Reports & Docs     | 2     | 2 submissions, mixed depth                                        | Open if theirs are shallow — we have a real one (anyio cancel-scope/httpx2 confusion, MEMORIA_URL inconsistency is taken by Ryanmahrez) |
+| Walkthrough            | 2     | 3 claims                                                          | Crowded, lowest effort floor                                                                                                            |
+| Testing & Docs         | 1     | Ryanmahrez44, detailed and genuine                                | Probably taken                                                                                                                          |
 
 ## The meta-lesson the post-mortems already taught us — and we re-learned
 
@@ -88,7 +88,7 @@ Where they are stronger — and these are the gaps that decide judging:
    late entrant. The honest EV calculation: our marginal cost to submit is
    small (tokens we may want anyway, one claim transaction, issue text
    mostly written), and verification does invalidate weak entries — so
-   submitting is still positive-EV, but the *expected* outcome is a loss in
+   submitting is still positive-EV, but the _expected_ outcome is a loss in
    the contested lanes. ContextCon, where we are already published with a
    differentiated evidence surface and a Jan 17 deadline, is the higher-EV
    target for the same work.
